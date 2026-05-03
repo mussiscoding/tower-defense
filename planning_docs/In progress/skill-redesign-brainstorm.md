@@ -86,12 +86,12 @@ Note: Fire and Ice base stats are nearly identical. Identity comes entirely from
 | 25 | **Vortex** (Earth+Air) | #1 Hit more | Pull enemies into tighter groups for better AoE | Working |
 | 35 | **Fissure** | #1 Hit more | Every Xth attack damages all enemies in a line | NEW (replaces Stone Skin) |
 | 45 | **Blizzard** (Ice+Earth) | #1 + #4 | Slow + damage circle on map | Shared with Ice L45 |
-| 55 | **Earthquake** | #1 + #4 | Damage + slow ALL enemies on screen | Redesigned (added slow) |
+| 55 | **Earthquake** | #1 + #5 | Damage ALL enemies on screen (no slow — ice is the slow element) | Redesigned |
 
 ### Earth Notes
 - Earth is the AoE king. Every single skill reinforces "hit more enemies."
 - Fissure at L35 replaces Stone Skin (defensive doesn't fit the Big 5 well).
-- Earthquake gets slow added — it should feel like a Big Moment, not just "damage everything a little."
+- Earthquake is pure AoE damage — no slow (ice is the slow element). It's Earth's Big Moment.
 - Smart Targeting is straightforward to implement — already have density scoring in targeting.ts.
 
 ---
@@ -103,7 +103,7 @@ Note: Fire and Ice base stats are nearly identical. Identity comes entirely from
 | 5 | **Burst** | #2 Hit faster | Periodic multi-shot attack | Working |
 | 10 | **Critical Hit** | #3 Breakpoint | Crit chance for big damage | Working |
 | 25 | **Vortex** (Air+Earth) | #1 Hit more | Pull enemies together | Working |
-| 35 | **Double Attack Speed** | #2 Hit faster | Buff neighboring mages' attack speed | Shell, implement |
+| 35 | **Double Attack Speed** | #2 Hit faster | Active: 2x attack speed for ALL mages (cooldown + duration) | Shell, implement |
 | 45 | **Crit Bounce** (Air+Fire) | #1 + #3 | Air attacks bounce whenever they crit | NEW (shared with Fire L45) |
 | 55 | **Tornado** | #5 Big moment | Spawns a fast-moving tornado that roams the map, dealing rapid small ticks of damage to enemies it touches. No slow — pure speed damage. Upgrade: tornado can crit | NEW |
 

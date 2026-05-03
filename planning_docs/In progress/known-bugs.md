@@ -2,17 +2,6 @@
 
 ## 🔥 Priority 1 (Critical)
 
-### Fire gets no exp from burn
-
-**Major bug.**
-Fire gets most of its damage from burn, but only exp from the initial hit.
-
-**Status**: Known issue, investigation needed
-**Priority**: Critical
-**Impact**: Game balance (fire severely underpowered)
-
----
-
 ## ⚠️ Priority 2 (Medium)
 
 ### Lightning Bolt Hitting Multiple Enemies
@@ -53,7 +42,7 @@ Earth arrows now create splash effects even when their target is already dead. U
 
 **Status: FIXED**
 
-Defenders were firing extra arrows at enemies predicted to die. Fixed with predicted damage tracking - `getEnemiesInRange` now filters out enemies where predicted arrow + burn damage >= health. Predicted damage is correctly reduced on hit and cleaned up on miss/death.
+Defenders were firing extra arrows at enemies predicted to die. Fixed with predicted damage tracking - `getEnemiesInRange` now filters out enemies where predicted arrow damage >= health. Predicted damage is correctly reduced on hit and cleaned up on miss/death.
 
 ---
 

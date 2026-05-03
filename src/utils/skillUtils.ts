@@ -47,6 +47,11 @@ export const getSkillState = (
     return "purchased";
   }
 
+  // Check if prerequisite skill is purchased
+  if (skill.prerequisiteSkill && !(purchases[skill.prerequisiteSkill] > 0)) {
+    return "locked";
+  }
+
   // Check if unlock requirements are met
   if (!areUnlockRequirementsMet(skill, elements)) {
     return "locked";

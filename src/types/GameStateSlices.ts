@@ -10,6 +10,7 @@ import type {
   FloatingText,
   DamageNumber,
   SplashEffect,
+  ConeEffect,
   LevelUpAnimation,
   UpgradeAnimation,
   MageProgress,
@@ -83,7 +84,6 @@ export interface EntityState {
 // Tracking state - used for targeting logic
 export interface TrackingState {
   predictedArrowDamage: Map<string, number>;
-  predictedBurnDamage: Map<string, number>;
 }
 
 // Visual effects - ephemeral, NOT saved
@@ -93,6 +93,7 @@ export interface VisualEffects {
   floatingTexts: FloatingText[];
   damageNumbers: DamageNumber[];
   splashEffects: SplashEffect[];
+  coneEffects: ConeEffect[];
   levelUpAnimations: LevelUpAnimation[];
   upgradeAnimations: UpgradeAnimation[];
   mergeAnimations: MergeAnimation[];

@@ -1,4 +1,5 @@
 import type { Enemy } from "../../types/GameState";
+import { SKILL_BASE_VALUES } from "../allSkills";
 
 // Ice Permafrost onHit handler - freezes enemy (speed = 0) for 1 second on first ice hit
 export const icePermafrostOnHit = (enemy: Enemy) => {
@@ -24,9 +25,7 @@ export const icePermafrostOnHit = (enemy: Enemy) => {
     return; // Enemy was already slowed before this hit, don't apply permafrost
   }
 
-  const freezeDuration = 1000; // 1 second in milliseconds
-
   // Apply complete freeze (100% slow = speed becomes 0)
   enemy.slowEffect = 100;
-  enemy.slowEndTime = currentTime + freezeDuration;
+  enemy.slowEndTime = currentTime + SKILL_BASE_VALUES.FREEZE_DURATION;
 };

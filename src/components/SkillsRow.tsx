@@ -3,6 +3,7 @@ import "./SkillsRow.css";
 import type { ElementData, Skill, SkillState } from "../types/GameState";
 import type { ElementType } from "../data/elements";
 import { getSkillStatesForElement } from "../utils/skillUtils";
+import { getSkillById } from "../utils/skills";
 import { formatNumber } from "../utils/formatNumber";
 
 interface SkillsRowProps {
@@ -103,6 +104,16 @@ const SkillsRow: React.FC<SkillsRowProps> = ({
                     </div>
 
                     <div className="skill-popup-requirements">
+                      {skill.prerequisiteSkill && (() => {
+                        const prereq = getSkillById(skill.prerequisiteSkill);
+                        const isPurchased = (purchases[skill.prerequisiteSkill] || 0) > 0;
+                        return (
+                          <span className={`requirement ${isPurchased ? "met" : "not-met"}`}>
+                            {prereq?.name || skill.prerequisiteSkill}
+                            {isPurchased ? " ✓" : ""}
+                          </span>
+                        );
+                      })()}
                       {Object.entries(skill.unlockRequirements).map(
                         ([element, level]) => {
                           const currentLevel =

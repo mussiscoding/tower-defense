@@ -69,7 +69,6 @@ export const createInitialEntityState = (): EntityState => ({
 
 export const createInitialTrackingState = (): TrackingState => ({
   predictedArrowDamage: new Map(),
-  predictedBurnDamage: new Map(),
 });
 
 export const createInitialVisuals = (): VisualEffects => ({
@@ -78,6 +77,7 @@ export const createInitialVisuals = (): VisualEffects => ({
   floatingTexts: [],
   damageNumbers: [],
   splashEffects: [],
+  coneEffects: [],
   levelUpAnimations: [],
   upgradeAnimations: [],
   mergeAnimations: [],

@@ -28,9 +28,6 @@ export const saveGame = (state: GameState): void => {
         predictedArrowDamage: Array.from(
           state.tracking.predictedArrowDamage.entries()
         ),
-        predictedBurnDamage: Array.from(
-          state.tracking.predictedBurnDamage.entries()
-        ),
       },
       // Visual effects are NOT saved - they're ephemeral
     });
@@ -147,7 +144,6 @@ export const loadGame = (): GameState | null => {
       },
       tracking: {
         predictedArrowDamage: new Map(parsed.tracking?.predictedArrowDamage ?? []),
-        predictedBurnDamage: new Map(parsed.tracking?.predictedBurnDamage ?? []),
       },
       visuals: createInitialVisuals(), // Always start fresh - visuals are ephemeral
     };

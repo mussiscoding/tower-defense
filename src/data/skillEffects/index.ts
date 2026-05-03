@@ -1,5 +1,6 @@
-export * from "./fireBurnOnHit";
+export * from "./fireChainOnHit";
 export * from "./firePercentageDamageOnHit";
+export * from "./shatterOnEnemyDeath";
 export * from "./fireLightningBoltOnAttack";
 export * from "./iceSlowOnHit";
 export * from "./icePermafrostOnHit";

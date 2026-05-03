@@ -59,7 +59,6 @@ export const updateDefenders = (
   enemies: Enemy[],
   currentTime: number,
   predictedArrowDamage: Map<string, number>,
-  predictedBurnDamage: Map<string, number>,
   purchases: Record<string, number> = {},
   elements: Record<string, ElementData> = {},
   attackSpeedMultiplier: number = 1
@@ -68,14 +67,12 @@ export const updateDefenders = (
   enemies: Enemy[];
   arrows: Arrow[];
   predictedArrowDamage: Map<string, number>;
-  predictedBurnDamage: Map<string, number>;
   vortexes: VortexData[];
 } => {
   const currentEnemies = [...enemies];
   const newArrows: Arrow[] = [];
   const updatedPredictedArrowDamage = new Map(predictedArrowDamage);
-  const updatedPredictedBurnDamage = new Map(predictedBurnDamage);
-  const newVortexes: VortexData[] = []; // Collect vortexes from skills
+  const newVortexes: VortexData[] = [];
 
   const updatedDefenders = defenders.map((defender) => {
     // Calculate animation frame for all defenders
@@ -95,7 +92,6 @@ export const updateDefenders = (
             defender,
             currentEnemies,
             updatedPredictedArrowDamage,
-            updatedPredictedBurnDamage,
             calculateSkillValue(
               SKILL_BASE_VALUES.EARTH_SPLASH_RADIUS,
               "earth_splash_radius_upgrade",
@@ -105,8 +101,7 @@ export const updateDefenders = (
         : findNearestEnemy(
             defender,
             currentEnemies,
-            updatedPredictedArrowDamage,
-            updatedPredictedBurnDamage
+            updatedPredictedArrowDamage
           );
     if (!target) {
       return {
@@ -155,7 +150,8 @@ export const updateDefenders = (
       bonusDamage: [], // Not used in defender context
       vortexes: [],
       predictedArrowDamage: updatedPredictedArrowDamage,
-      predictedBurnDamage: updatedPredictedBurnDamage,
+      damageNumbers: [],
+      coneEffects: [],
     };
 
     // Check for available active skills first (highest priority)
@@ -235,7 +231,6 @@ export const updateDefenders = (
     enemies: currentEnemies,
     arrows: newArrows,
     predictedArrowDamage: updatedPredictedArrowDamage,
-    predictedBurnDamage: updatedPredictedBurnDamage,
-    vortexes: newVortexes, // Return collected vortexes from skills
+    vortexes: newVortexes,
   };
 };

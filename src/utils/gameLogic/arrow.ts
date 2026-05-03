@@ -3,6 +3,7 @@ import type {
   Enemy,
   GoldPopup,
   SplashEffect,
+  ConeEffect,
   ElementData,
   MageProgress,
   DamageNumber,
@@ -12,11 +13,13 @@ import type {
 import type { ActivePowerUp } from "../../types/GameStateSlices";
 import type { ElementType } from "../../data/elements";
 import { getDamageMultiplier, getXPMultiplier } from "./powerups";
+import { getAllActiveSkills } from "../skillUtils";
 
 export interface KilledEnemy {
   enemy: Enemy;
   elementType: ElementType;
   damage: number;
+  isBounceKill?: boolean;
 }
 
 export interface AchievementEvents {
@@ -98,7 +101,6 @@ export const processArrowImpacts = (
   enemies: Enemy[],
   currentTime: number,
   predictedArrowDamage: Map<string, number>,
-  predictedBurnDamage: Map<string, number>,
   elements: Record<ElementType, ElementData>,
   purchases: Record<string, number>,
   activePowerUps: ActivePowerUp[] = [],
@@ -111,9 +113,9 @@ export const processArrowImpacts = (
   goldPopups: GoldPopup[];
   splashEffects: SplashEffect[];
   predictedArrowDamage: Map<string, number>;
-  predictedBurnDamage: Map<string, number>;
   elements: Record<ElementType, ElementData>;
   damageNumbers: DamageNumber[];
+  coneEffects: ConeEffect[];
   killedEnemies: KilledEnemy[];
   achievementEvents: AchievementEvents;
 } => {
@@ -122,8 +124,8 @@ export const processArrowImpacts = (
   let totalGoldGained = 0;
   const newGoldPopups: GoldPopup[] = [];
   const newSplashEffects: SplashEffect[] = [];
+  const newConeEffects: ConeEffect[] = [];
   const updatedPredictedArrowDamage = new Map(predictedArrowDamage);
-  const updatedPredictedBurnDamage = new Map(predictedBurnDamage);
   const updatedElements = {
     fire: { ...elements.fire },
     ice: { ...elements.ice },
@@ -134,6 +136,9 @@ export const processArrowImpacts = (
   const newDamageNumbers: DamageNumber[] = [];
   const killedEnemies: KilledEnemy[] = [];
   const collectedAchievementEvents: AchievementEvents = { criticalHitCount: 0 };
+  const deathSkills = getAllActiveSkills(purchases).filter(
+    (s) => s.onEnemyDeath
+  );
 
   arrows.forEach((arrow) => {
     // Skip if this arrow has already been processed
@@ -165,10 +170,10 @@ export const processArrowImpacts = (
       }
 
       if (targetEnemy) {
-        // Get damage from the element's current stats (with element-aware power-up multiplier)
+        // Get damage: use damageOverride for bounce arrows, otherwise element stats
         const element = updatedElements[arrow.elementType];
         const dmgMult = getDamageMultiplier(activePowerUps, currentTime, arrow.elementType);
-        const damage = Math.floor((element?.baseStats.damage || 1) * dmgMult);
+        const damage = arrow.damageOverride ?? Math.floor((element?.baseStats.damage || 1) * dmgMult);
         const { enemy: damagedEnemy, isDead } = damageEnemy(
           targetEnemy,
           damage
@@ -204,7 +209,8 @@ export const processArrowImpacts = (
             bonusDamage: [],
             vortexes: [],
             predictedArrowDamage: updatedPredictedArrowDamage,
-            predictedBurnDamage: updatedPredictedBurnDamage,
+            damageNumbers: newDamageNumbers,
+            coneEffects: newConeEffects,
             achievementEvents: collectedAchievementEvents,
           };
 
@@ -268,13 +274,34 @@ export const processArrowImpacts = (
             enemy: targetEnemy,
             elementType: arrow.elementType,
             damage,
+            isBounceKill: arrow.damageOverride !== undefined,
           });
+
+          // Fire onEnemyDeath skill handlers
+          if (deathSkills.length > 0) {
+            const deathContext: SkillContext = {
+              purchases,
+              elements: updatedElements,
+              enemies: updatedEnemies,
+              arrows: activeArrows,
+              splashEffects: newSplashEffects,
+              bonusDamage: [],
+              vortexes: [],
+              predictedArrowDamage: updatedPredictedArrowDamage,
+              damageNumbers: newDamageNumbers,
+              coneEffects: newConeEffects,
+              achievementEvents: collectedAchievementEvents,
+            };
+            deathSkills.forEach((skill) => {
+              skill.onEnemyDeath!(finalEnemy, deathContext);
+            });
+          }
+
           updatedEnemies = updatedEnemies.filter(
             (enemy) => enemy.id !== targetEnemy.id
           );
           // Remove predicted damage for dead enemies
           updatedPredictedArrowDamage.delete(targetEnemy.id);
-          updatedPredictedBurnDamage.delete(targetEnemy.id);
           const { goldGained, goldPopups: deathPopups } = handleEnemyDeath(
             targetEnemy,
             currentTime,
@@ -318,9 +345,9 @@ export const processArrowImpacts = (
     goldPopups: newGoldPopups,
     splashEffects: newSplashEffects,
     predictedArrowDamage: updatedPredictedArrowDamage,
-    predictedBurnDamage: updatedPredictedBurnDamage,
     elements: updatedElements,
     damageNumbers: newDamageNumbers,
+    coneEffects: newConeEffects,
     killedEnemies,
     achievementEvents: collectedAchievementEvents,
   };

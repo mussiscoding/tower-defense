@@ -6,7 +6,7 @@ This file provides guidance to WARP (warp.dev) when working with code in this re
 
 This is a tower defense idle game built with React 19, TypeScript, and Vite. Players defend a castle from waves of enemies using elemental mages (fire, ice, earth, air) that attack automatically. The game features:
 - Wave-based enemy spawning with scaling difficulty
-- Four element types with unique abilities (burn, slow, splash, burst)
+- Four element types with unique abilities (chain bounce, slow, splash, burst)
 - Skill trees unlocked by element level progression
 - XP/leveling system per element
 - Persistent save system using localStorage
@@ -25,7 +25,6 @@ npm run preview  # Preview production build locally
 ### State Management
 All game state lives in `App.tsx` as a single `GameState` object (see `src/types/GameState.ts`). State flows down via props to child components. The main game loop runs in `GameArea.tsx` at 50ms intervals and handles:
 - Enemy movement and vortex effects
-- Burn damage processing
 - Defender attacks and arrow creation
 - Arrow impacts and damage resolution
 - Element XP/level-up detection
@@ -44,7 +43,6 @@ Organized by domain:
 - `defender.ts` - Attack logic, cooldown management
 - `arrow.ts` - Projectile creation, flight progress, impact processing
 - `targeting.ts` - Nearest enemy and splash target selection
-- `effects.ts` - Burn damage over time processing
 - `waveGenerator.ts` - Difficulty-based enemy wave composition
 - `index.ts` - Re-exports all functions + mage slot calculations
 
@@ -59,7 +57,7 @@ Skill effect implementations live in `src/data/skillEffects/`. Skills use `Skill
 ### Key Patterns
 - Element types are: `"fire" | "ice" | "earth" | "air"` (see `ElementType`)
 - IDs use format: `type_timestamp_randomstring` (e.g., `defender_1234567890_abc123def`)
-- Predicted damage tracking via `predictedArrowDamage` and `predictedBurnDamage` Maps for accurate targeting
+- Predicted damage tracking via `predictedArrowDamage` Map for accurate targeting
 - Skill values calculate using `calculateSkillValue(baseValue, upgradeId, purchases)`
 - Save system serializes/deserializes Maps and Sets specially in `saveSystem.ts`
 

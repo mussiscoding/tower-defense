@@ -1,5 +1,6 @@
 import type {
   Enemy as EnemyType,
+  Arrow as ArrowType,
   LevelUpAnimation,
   FloatingText as FloatingTextType,
 } from "../types/GameState";
@@ -18,6 +19,7 @@ import FloatingText from "./FloatingText";
 import UpgradeFireworks from "./UpgradeFireworks";
 import DamageNumber from "./DamageNumber";
 import VortexEffect from "./VortexEffect";
+import ConeEffectComponent from "./ConeEffect";
 import MergeAnimationComponent from "./MergeAnimation";
 import { createLevelUpAnimation, createFloatingText } from "../utils/gameLogic";
 import {
@@ -30,7 +32,6 @@ import {
   updateDefenders,
   getArrowProgress,
   processArrowImpacts,
-  processBurnDamage,
   handleEnemyDeath,
   updateVortexEffectsInGameLoop,
   getDamageMultiplier,
@@ -51,6 +52,7 @@ import {
 } from "../constants/gameTiming";
 import { saveGame } from "../utils/saveSystem";
 import { tryUnlockAchievement, checkStateAchievements } from "../utils/achievementUtils";
+import { getAllActiveSkills } from "../utils/skillUtils";
 import AchievementPopup from "./AchievementPopup";
 import "./GameArea.css";
 
@@ -74,7 +76,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
 
       meta.tickCount++;
 
-      // POWER-UP MULTIPLIERS (compute once per tick; element-specific ones computed inside arrow/burn processing)
+      // POWER-UP MULTIPLIERS (compute once per tick; element-specific ones computed inside arrow processing)
       const goldMultiplier = getGoldMultiplier(state.core.activePowerUps, now);
       const attackSpeedMultiplier = getAttackSpeedMultiplier(state.core.activePowerUps, now);
 
@@ -145,39 +147,18 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
       // 5. MOVE ENEMIES (including vortex pull effects)
       const movedEnemies = moveEnemies(enemiesWithUpdatedVortexes, now);
 
-      // 6. PROCESS BURN DAMAGE
-      const enemiesWithBurnDamage = processBurnDamage(movedEnemies, now, state.core.activePowerUps);
-
-      // 7. HANDLE BURN KILLS + REMOVE DEAD ENEMIES
-      const burnKilled = enemiesWithBurnDamage.filter((e) => e.health <= 0);
-      const burnSlimeChildren: typeof enemiesWithBurnDamage = [];
-      burnKilled.forEach((enemy) => {
-        state.core.totalEnemiesKilled++;
-        const { goldGained: burnGold, goldPopups: burnPopups } = handleEnemyDeath(enemy, now, goldMultiplier);
-        state.core.gold += burnGold;
-        state.core.totalGoldEarned += burnGold;
-        state.visuals.goldPopups.push(...burnPopups);
-        tryUnlockAchievement("burn_kill", state);
-        if (enemy.isGiant) tryUnlockAchievement("giant_killer", state);
-        if (enemy.enemyType === "beast") tryUnlockAchievement("fast_killer", state);
-        burnSlimeChildren.push(...spawnSplitterChildren(enemy));
-      });
-      const aliveEnemies = [...removeDeadEnemies(enemiesWithBurnDamage), ...burnSlimeChildren];
-
-      // 8. DEFENDER ATTACKS
+      // 6. DEFENDER ATTACKS
       const {
         defenders: updatedDefenders,
         enemies: enemiesAfterDefenderAttacks,
         arrows: newArrows,
         predictedArrowDamage: updatedPredictedArrowDamage,
-        predictedBurnDamage: updatedPredictedBurnDamage,
         vortexes: newVortexes,
       } = updateDefenders(
         state.entities.defenders,
-        aliveEnemies,
+        movedEnemies,
         now,
         state.tracking.predictedArrowDamage,
-        state.tracking.predictedBurnDamage,
         state.core.purchases,
         state.core.elements,
         attackSpeedMultiplier
@@ -185,7 +166,6 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
 
       state.entities.defenders = updatedDefenders;
       state.tracking.predictedArrowDamage = updatedPredictedArrowDamage;
-      state.tracking.predictedBurnDamage = updatedPredictedBurnDamage;
 
       // Capture previous element levels before arrow processing
       const previousElementLevels = {
@@ -195,7 +175,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         air: state.core.elements.air?.level || 1,
       };
 
-      // 9. PROCESS ARROW IMPACTS
+      // 7. PROCESS ARROW IMPACTS
       const {
         arrows: activeArrows,
         enemies: enemiesAfterArrowImpacts,
@@ -203,8 +183,8 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         goldPopups: newGoldPopups,
         splashEffects: newSplashEffects,
         damageNumbers: newDamageNumbers,
+        coneEffects: arrowConeEffects,
         predictedArrowDamage: finalPredictedArrowDamage,
-        predictedBurnDamage: finalPredictedBurnDamage,
         elements: updatedElements,
         killedEnemies,
         achievementEvents,
@@ -213,7 +193,6 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         enemiesAfterDefenderAttacks,
         now,
         updatedPredictedArrowDamage,
-        updatedPredictedBurnDamage,
         state.core.elements,
         state.core.purchases,
         state.core.activePowerUps,
@@ -221,7 +200,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         state.core.mageProgress
       );
 
-      // 10. CHECK FOR LEVEL-UPS
+      // 8. CHECK FOR LEVEL-UPS
       const newLevelUpAnimations: LevelUpAnimation[] = [];
       const newFloatingTexts: FloatingTextType[] = [];
       const elementTypes: ElementType[] = ["fire", "ice", "earth", "air"];
@@ -262,9 +241,10 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
       const arrowSlimeChildren: EnemyType[] = [];
       state.core.totalEnemiesKilled += killedEnemies.length;
       state.core.totalGoldEarned += goldGained;
-      killedEnemies.forEach(({ enemy, damage }) => {
+      killedEnemies.forEach(({ enemy, damage, isBounceKill }) => {
         if (enemy.isGiant) tryUnlockAchievement("giant_killer", state);
         if (enemy.enemyType === "beast") tryUnlockAchievement("fast_killer", state);
+        if (isBounceKill) tryUnlockAchievement("chain_kill", state);
         if (damage >= enemy.maxHealth * 100) tryUnlockAchievement("overkill", state);
         if (enemy.slowEffect && enemy.slowEndTime && now < enemy.slowEndTime) {
           tryUnlockAchievement("slow_kill", state);
@@ -284,8 +264,30 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
 
       // 10c. HANDLE SPLASH KILLS (enemies killed by splash damage mutation)
       const splashKilled = enemiesAfterArrowImpacts.filter((e) => e.health <= 0);
+      const deathSkills = getAllActiveSkills(state.core.purchases).filter(
+        (s) => s.onEnemyDeath
+      );
       const splashSlimeChildren: EnemyType[] = [];
+      const splashDeathContext = deathSkills.length > 0 ? {
+        purchases: state.core.purchases,
+        elements: updatedElements,
+        enemies: enemiesAfterArrowImpacts,
+        arrows: [] as ArrowType[],
+        splashEffects: state.visuals.splashEffects,
+        bonusDamage: [],
+        vortexes: [],
+        predictedArrowDamage: finalPredictedArrowDamage,
+        damageNumbers: state.visuals.damageNumbers,
+        coneEffects: state.visuals.coneEffects,
+        achievementEvents: { criticalHitCount: 0 },
+      } : null;
       splashKilled.forEach((enemy) => {
+        // Fire onEnemyDeath skill handlers (e.g. shatter)
+        if (splashDeathContext) {
+          deathSkills.forEach((skill) => {
+            skill.onEnemyDeath!(enemy, splashDeathContext);
+          });
+        }
         state.core.totalEnemiesKilled++;
         const { goldGained: splashGold, goldPopups: splashPopups } = handleEnemyDeath(enemy, now, goldMultiplier);
         state.core.gold += splashGold;
@@ -296,14 +298,14 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         splashSlimeChildren.push(...spawnSplitterChildren(enemy));
       });
 
-      // 11. REMOVE DEAD ENEMIES (after arrow impacts) + ADD SLIME CHILDREN
+      // 9. REMOVE DEAD ENEMIES (after arrow impacts) + ADD SLIME CHILDREN
       const finalEnemies = [
         ...removeDeadEnemies(enemiesAfterArrowImpacts),
         ...arrowSlimeChildren,
         ...splashSlimeChildren,
       ];
 
-      // 12. CASTLE DAMAGE CHECK
+      // 10. CASTLE DAMAGE CHECK
       const {
         castleHealth,
         enemies: enemiesAfterCastle,
@@ -321,7 +323,6 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         state.entities.spawnedPowerUp = null;
         state.core.activePowerUps = [];
         state.tracking.predictedArrowDamage = new Map();
-        state.tracking.predictedBurnDamage = new Map();
         state.visuals.goldPopups = [];
         state.visuals.xpPopups = [];
         state.visuals.damageNumbers = [];
@@ -337,16 +338,16 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
       state.core.castleHealth = castleHealth;
       state.core.elements = updatedElements;
       state.tracking.predictedArrowDamage = finalPredictedArrowDamage;
-      state.tracking.predictedBurnDamage = finalPredictedBurnDamage;
 
       // Update visuals
       state.visuals.goldPopups.push(...newGoldPopups);
       state.visuals.splashEffects.push(...newSplashEffects);
       state.visuals.damageNumbers.push(...newDamageNumbers);
+      state.visuals.coneEffects.push(...arrowConeEffects);
       state.visuals.levelUpAnimations.push(...newLevelUpAnimations);
       state.visuals.floatingTexts.push(...newFloatingTexts);
 
-      // 13. CLEANUP VISUALS (every 200ms)
+      // 11. CLEANUP VISUALS (every 200ms)
       if (meta.tickCount - meta.lastCleanupTick >= GAME_TIMING.CLEANUP_TICKS) {
         const visuals = state.visuals;
         visuals.splashEffects = visuals.splashEffects.filter(
@@ -357,6 +358,9 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         );
         visuals.damageNumbers = visuals.damageNumbers.filter(
           (dn) => now - dn.startTime < 1500
+        );
+        visuals.coneEffects = visuals.coneEffects.filter(
+          (ce) => now - ce.startTime < ce.duration
         );
         visuals.upgradeAnimations = visuals.upgradeAnimations.filter(
           (animation) => now - animation.startTime < animation.duration
@@ -371,19 +375,19 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         meta.lastCleanupTick = meta.tickCount;
       }
 
-      // 14. CHECK ACHIEVEMENTS (every 20 ticks)
+      // 12. CHECK ACHIEVEMENTS (every 20 ticks)
       if (meta.tickCount % 20 === 0) {
         checkStateAchievements(state);
       }
 
-      // 15. AUTO-SAVE (every 5 seconds)
+      // 13. AUTO-SAVE (every 5 seconds)
       if (meta.tickCount - meta.lastSaveTick >= GAME_TIMING.SAVE_TICKS) {
         saveGame(state);
         state.core.lastSave = now;
         meta.lastSaveTick = meta.tickCount;
       }
 
-      // 15. TRIGGER RENDER
+      // 14. TRIGGER RENDER
       triggerRender();
     }, GAME_TIMING.TICK_MS);
 
@@ -620,6 +624,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
           />
         ))}
 
+
         {entities.spawnedPowerUp && (
           <SpawnedPowerUpComponent
             powerUp={entities.spawnedPowerUp}
@@ -674,6 +679,10 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
             text={text}
             onComplete={handleFloatingTextComplete}
           />
+        ))}
+
+        {visuals.coneEffects?.map((effect) => (
+          <ConeEffectComponent key={effect.id} effect={effect} />
         ))}
 
         {entities.vortexes?.map((vortex) => (

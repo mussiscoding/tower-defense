@@ -1,7 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import type { Enemy as EnemyType } from "../types/GameState";
-import BurnDamageNumber from "./BurnDamageNumber";
-import FireParticles from "./FireParticles";
 import IceBlockEffect from "./IceBlockEffect";
 import EnemySprite from "./EnemySprite";
 import "./Enemy.css";
@@ -14,42 +12,8 @@ interface EnemyProps {
 
 const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
   const healthPercentage = (enemy.health / enemy.maxHealth) * 100;
-  const [burnDamageNumbers, setBurnDamageNumbers] = useState<
-    Array<{
-      id: string;
-      damage: number;
-      x: number;
-      y: number;
-    }>
-  >([]);
 
-  // Check for burn damage ticks and show damage numbers
-  useEffect(() => {
-    if (enemy.burnDamage && enemy.burnEndTime) {
-      const currentTime = Date.now();
-      const burnTickInterval = 500;
-      const burnStartTime = enemy.burnEndTime - 2000; // 2 second duration
-      const timeSinceBurnStart = currentTime - burnStartTime;
-      const currentTick = Math.floor(timeSinceBurnStart / burnTickInterval);
-
-      // Show damage number if we're on a new tick
-      if (currentTick > 0 && timeSinceBurnStart % burnTickInterval < 50) {
-        const newDamageNumber = {
-          id: `${enemy.id}_burn_${currentTime}`,
-          damage: enemy.burnDamage,
-          x: enemy.x + 20,
-          y: enemy.y - 10,
-        };
-        setBurnDamageNumbers((prev) => [...prev, newDamageNumber]);
-      }
-    }
-  }, [enemy.burnDamage, enemy.burnEndTime, enemy.id, enemy.x, enemy.y]);
-
-  const removeBurnDamageNumber = (id: string) => {
-    setBurnDamageNumbers((prev) => prev.filter((num) => num.id !== id));
-  };
-
-  // Check if enemy is slowed (same pattern as burn effects)
+  // Check if enemy is slowed
   const isSlowed = !!(
     enemy.slowEffect &&
     enemy.slowEndTime &&
@@ -76,52 +40,30 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
   }
 
   return (
-    <>
-      <div
-        className={`enemy ${isSlowed ? "enemy-slow" : ""} ${isGiant ? "enemy-giant" : ""}`}
-        style={{
-          left: `${enemy.x}px`,
-          top: `${enemy.y}px`,
-          transform: `translateY(${spawnOffsetY}px) scale(${scale})`,
-          transformOrigin: "center center",
-        }}
-        onClick={() => onClick(enemy)}
-      >
-        <div className="enemy-health-bar">
-          <div
-            className="enemy-health-fill"
-            style={{ width: `${healthPercentage}%` }}
-          ></div>
-        </div>
-        <div className="enemy-sprite-area">
-          <EnemySprite colorIndex={enemy.colorIndex} enemyType={enemy.enemyType} isPaused={isPaused} />
-          <IceBlockEffect isFrozen={isFrozen} />
-          <FireParticles
-            isBurning={
-              !!(
-                enemy.burnDamage &&
-                enemy.burnEndTime &&
-                Date.now() < enemy.burnEndTime
-              )
-            }
-          />
-        </div>
-        <div className="enemy-health-text">
-          {enemy.health}/{enemy.maxHealth}
-        </div>
+    <div
+      className={`enemy ${isSlowed ? "enemy-slow" : ""} ${isGiant ? "enemy-giant" : ""}`}
+      style={{
+        left: `${enemy.x}px`,
+        top: `${enemy.y}px`,
+        transform: `translateY(${spawnOffsetY}px) scale(${scale})`,
+        transformOrigin: "center center",
+      }}
+      onClick={() => onClick(enemy)}
+    >
+      <div className="enemy-health-bar">
+        <div
+          className="enemy-health-fill"
+          style={{ width: `${healthPercentage}%` }}
+        ></div>
       </div>
-
-      {/* Burn damage numbers */}
-      {burnDamageNumbers.map((damageNumber) => (
-        <BurnDamageNumber
-          key={damageNumber.id}
-          damage={damageNumber.damage}
-          x={damageNumber.x}
-          y={damageNumber.y}
-          onComplete={() => removeBurnDamageNumber(damageNumber.id)}
-        />
-      ))}
-    </>
+      <div className="enemy-sprite-area">
+        <EnemySprite colorIndex={enemy.colorIndex} enemyType={enemy.enemyType} isPaused={isPaused} />
+        <IceBlockEffect isFrozen={isFrozen} />
+      </div>
+      <div className="enemy-health-text">
+        {enemy.health}/{enemy.maxHealth}
+      </div>
+    </div>
   );
 };
 

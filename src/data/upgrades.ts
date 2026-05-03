@@ -53,13 +53,12 @@ const createUpgrade = (config: {
 export const allUpgrades: UpgradeShopItem[] = [
   // Fire element ability upgrades
   createUpgrade({
-    id: "fire_burn_damage_upgrade",
-    name: "Burn Damage",
-    upgradeAmount: 1,
+    id: "fire_chain_radius_upgrade",
+    name: "Chain Radius",
+    upgradeAmount: 10,
     cost: 1000,
-    prerequisiteSkill: "fire_burn",
-    descriptionSuffix: " of tower damage",
-    unit: "%",
+    prerequisiteSkill: "fire_chain",
+    unit: "px",
   }),
   createUpgrade({
     id: "fire_percentage_damage_upgrade",

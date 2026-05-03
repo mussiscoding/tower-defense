@@ -70,7 +70,7 @@ Every ability is a combination of these facets. To design a new ability, pick on
 | Chain (Fire L5) | Enemy | Chain | N/A | Instant | #1 Hit more |
 | % Health Dmg (Fire L10) | Enemy | Single | N/A | Instant | #3 Breakpoint |
 | Shatter (Fire+Ice L25) | Enemy | Circle | Outward | Instant + Lingering | #1 + #4 |
-| Flame Burst (Fire L35) | Mage | Cone | Toward castle | Instant | #1 Hit more |
+| Flame Burst (Fire L35) | Mage | Cone | Toward enemies | Instant | #1 Hit more |
 | Lightning Bolt (Fire L55) | Global | Single | N/A | Instant | #5 Big moment |
 | Slow (Ice L5) | Enemy | Single | N/A | Lingering | #4 Buy time |
 | Permafrost (Ice L10) | Enemy | Single | N/A | Lingering | #4 Buy time |
@@ -80,15 +80,15 @@ Every ability is a combination of these facets. To design a new ability, pick on
 | Smart Targeting (Earth L10) | Mage | Single | N/A | Permanent | #1 Hit more |
 | Vortex (Earth+Air L25) | Enemy | Circle | Inward | Lingering | #1 Hit more |
 | Fissure (Earth L35) | Mage | Line | Horizontal | Instant | #1 Hit more |
-| Earthquake (Earth L55) | Global | Global | N/A | Instant | #1 + #4 + #5 |
+| Earthquake (Earth L55) | Global | Global | N/A | Instant | #1 + #5 |
 | Burst (Air L5) | Mage | Single | N/A | Instant | #2 Hit faster |
 | Crit (Air L10) | Enemy | Single | N/A | Instant | #3 Breakpoint |
-| Dbl Atk Speed (Air L35) | Mage | Single* | N/A | Lingering | #2 Hit faster |
+| Dbl Atk Speed (Air L35) | Global | Global | N/A | Lingering | #2 Hit faster |
 | Blizzard (Ice+Earth L45) | Map point | Circle | N/A | Lingering | #1 + #4 |
 | Crit Bounce (Fire+Air L45) | Enemy | Chain | N/A | Instant | #1 + #3 |
 | Tornado (Air L55) | Roaming | Circle | N/A | Moving | #1 + #5 Big moment |
 
-*Dbl Atk Speed targets neighboring mages, not enemies
+*Dbl Atk Speed targets ALL mages on the field, not enemies
 
 ---
 
@@ -96,7 +96,6 @@ Every ability is a combination of these facets. To design a new ability, pick on
 
 ### Unused Origins
 - **Cursor** — no player-targeted abilities yet
-- **Roaming** — no spawned moving entities (tornado, etc.)
 
 ### Unused Shapes
 - **Diagonal line** — e.g. pierce through target to enemies behind
@@ -107,13 +106,11 @@ Every ability is a combination of these facets. To design a new ability, pick on
 |--------|-------|-----------|-------------|
 | Cursor | Circle | Outward | Player-targeted AoE nuke |
 | Mage | Line | Vertical | Beam down the enemy path |
-| Roaming | Circle | N/A | Tornado wandering the map |
 | Enemy | Cone | Away from castle | Shockwave behind the killed enemy |
 | Enemy | Line | Diagonal | Pierce shot through target |
 | Mage | Rectangle | Horizontal | Wall of damage across the map |
 
 ### Duration Gaps
-- No **moving** duration abilities yet (roaming tornado, rolling boulder, etc.)
 - Most abilities are instant — more lingering zone effects could be interesting
 
 ---

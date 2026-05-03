@@ -42,8 +42,6 @@ export interface Enemy {
   enemyType?: EnemyType; // Enemy type for sprite/behavior selection
   isGiant?: boolean; // Giant enemies are 2x size (legacy, derived from enemyType)
   spawnTime?: number; // When this enemy should spawn (for pending enemies)
-  burnDamage?: number;
-  burnEndTime?: number;
   slowEffect?: number;
   slowEndTime?: number;
   spawnAnimation?: {
@@ -82,8 +80,6 @@ export interface ElementBaseStats {
 }
 
 export interface ElementAbilities {
-  burnDamagePercent?: number;
-  burnDuration?: number;
   slowEffect?: number;
   slowDuration?: number;
   splashDamage?: number;
@@ -160,7 +156,6 @@ export interface GameState {
   purchases: Record<string, number>;
   difficultyLevel: number; // 1-10000, controls wave intensity and unlocks enemy types
   predictedArrowDamage: Map<string, number>;
-  predictedBurnDamage: Map<string, number>;
   elements: Record<ElementType, ElementData>;
 }
 
@@ -175,6 +170,7 @@ export interface Arrow {
   targetEnemyId?: string; // Optional target enemy ID for precise targeting
   elementType: ElementType; // Element type of the defender that fired this arrow
   onHitEffects?: Skill[]; // Skills that should trigger when this arrow hits
+  damageOverride?: number; // Override damage (e.g. bounce arrows deal reduced damage)
 }
 
 export interface GoldPopup {
@@ -212,6 +208,17 @@ export interface VortexData {
   startTime: number;
   duration: number;
   affectedEnemyIds: Set<string>;
+}
+
+export interface ConeEffect {
+  id: string;
+  originX: number;
+  originY: number;
+  direction: number; // angle in radians (0 = right)
+  range: number;
+  spreadAngle: number; // total cone angle in radians
+  startTime: number;
+  duration: number;
 }
 
 export interface BonusDamage {
@@ -253,7 +260,8 @@ export interface SkillContext {
   vortexes: VortexData[]; // For skills that create vortex effects
   bonusDamage: BonusDamage[];
   predictedArrowDamage: Map<string, number>;
-  predictedBurnDamage: Map<string, number>;
+  damageNumbers: DamageNumber[];
+  coneEffects: ConeEffect[];
   achievementEvents?: {
     criticalHitCount: number;
     splashHitCounts?: number[];
@@ -268,12 +276,13 @@ export interface Skill {
   unlockRequirements: SkillUnlockRequirement;
   icon: string; // 1-10 for now, real icons later
   category: SkillCategory;
+  prerequisiteSkill?: string; // Skill ID that must be purchased first
   priority?: number; // For actives - higher priority casts first
   cooldown?: number; // For actives and spells - milliseconds
   cooldownUpgradeId?: string; // ID of upgrade that reduces this skill's cooldown
 
   // UI display properties - for showing skill stats in Mages component
-  statName?: string; // e.g. "Burn Damage", "Slow Effect", "Splash Radius"
+  statName?: string; // e.g. "Bounce Radius", "Slow Effect", "Splash Radius"
   statValue?:
     | string
     | number
@@ -282,6 +291,6 @@ export interface Skill {
   // Event handlers - optional, only implement what the skill needs
   onAttack?: (defender: Defender, target: Enemy, context: SkillContext) => void;
   onHit?: (enemy: Enemy, damage: number, context: SkillContext) => void;
-  onEnemyDeath?: (enemy: Enemy, killer: Arrow, context: SkillContext) => void;
+  onEnemyDeath?: (enemy: Enemy, context: SkillContext) => void;
   canCast?: (defender: Defender, context: SkillContext) => boolean;
 }

@@ -492,9 +492,9 @@ export const achievements: AchievementDef[] = [
     check: () => true,
   },
   {
-    id: "burn_kill",
-    name: "Burn Notice",
-    description: "Kill an enemy with burn damage",
+    id: "chain_kill",
+    name: "Chain Reaction",
+    description: "Kill an enemy with a bounce arrow",
     icon: "🔥",
     reward: 200,
     category: "combat",

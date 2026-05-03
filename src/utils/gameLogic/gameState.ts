@@ -10,6 +10,5 @@ export const handleCastleDestruction = (gameState: GameState): GameState => {
     goldPopups: [],
     gold: Math.floor(gameState.gold / 2),
     predictedArrowDamage: new Map(),
-    predictedBurnDamage: new Map(),
   };
 };

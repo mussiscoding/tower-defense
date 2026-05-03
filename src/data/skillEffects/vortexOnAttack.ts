@@ -32,7 +32,6 @@ export const vortexOnAttack = (
     defender,
     context.enemies,
     dummyPredictedDamage,
-    dummyPredictedDamage,
     pullRadius
   );
 

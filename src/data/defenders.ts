@@ -22,7 +22,7 @@ export const defenders: DefenderData[] = [
     range: elements.fire.baseStats.range,
     cost: 100,
 
-    description: "Fire mage with burn abilities.",
+    description: "Fire mage with chain abilities.",
   },
   {
     id: "ice",

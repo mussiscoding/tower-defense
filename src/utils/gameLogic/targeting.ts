@@ -8,8 +8,7 @@ import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 const getEnemiesInRange = (
   defender: Defender,
   enemies: Enemy[],
-  predictedArrowDamage: Map<string, number>,
-  predictedBurnDamage: Map<string, number>
+  predictedArrowDamage: Map<string, number>
 ): Enemy[] => {
   return enemies.filter((enemy) => {
     const distanceFromCastle = enemy.x - GAME_DIMENSIONS.CASTLE_WIDTH; // Castle is at x=75
@@ -20,10 +19,7 @@ const getEnemiesInRange = (
     }
 
     // Check if enemy will be dead from predicted damage
-    const arrowPredictedDamage = predictedArrowDamage.get(enemy.id) || 0;
-    const burnPredictedDamage = predictedBurnDamage.get(enemy.id) || 0;
-    const totalPredictedDamage = arrowPredictedDamage + burnPredictedDamage;
-
+    const totalPredictedDamage = predictedArrowDamage.get(enemy.id) || 0;
     const finalPredictedHealth = enemy.health - totalPredictedDamage;
 
     return finalPredictedHealth > 0;
@@ -37,14 +33,12 @@ const getEnemiesInRange = (
 export const findNearestEnemy = (
   defender: Defender,
   enemies: Enemy[],
-  predictedArrowDamage: Map<string, number>,
-  predictedBurnDamage: Map<string, number>
+  predictedArrowDamage: Map<string, number>
 ): Enemy | null => {
   const enemiesInRange = getEnemiesInRange(
     defender,
     enemies,
-    predictedArrowDamage,
-    predictedBurnDamage
+    predictedArrowDamage
   );
 
   if (enemiesInRange.length === 0) {
@@ -90,7 +84,6 @@ export const findBestSplashEnemy = (
   defender: Defender,
   enemies: Enemy[],
   predictedArrowDamage: Map<string, number>,
-  predictedBurnDamage: Map<string, number>,
   splashRadius: number
 ): Enemy | null => {
   if (!splashRadius) {
@@ -98,8 +91,7 @@ export const findBestSplashEnemy = (
     return findNearestEnemy(
       defender,
       enemies,
-      predictedArrowDamage,
-      predictedBurnDamage
+      predictedArrowDamage
     );
   }
 
@@ -107,8 +99,7 @@ export const findBestSplashEnemy = (
   const enemiesInRange = getEnemiesInRange(
     defender,
     enemies,
-    predictedArrowDamage,
-    predictedBurnDamage
+    predictedArrowDamage
   );
 
   if (enemiesInRange.length === 0) {
@@ -131,8 +122,7 @@ export const findBestSplashEnemy = (
     return findNearestEnemy(
       defender,
       enemies,
-      predictedArrowDamage,
-      predictedBurnDamage
+      predictedArrowDamage
     );
   }
 

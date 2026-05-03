@@ -35,9 +35,6 @@ export {
   createLevelUpAnimation,
 } from "./uiUtils";
 
-// Effect functions
-export { processBurnDamage } from "./effects";
-
 // Game state functions
 export { handleCastleDestruction } from "./gameState";
 

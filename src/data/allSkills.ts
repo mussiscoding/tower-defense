@@ -8,7 +8,8 @@ import type {
 
 import { calculateSkillValue } from "../utils/skills";
 import {
-  fireBurnOnHit,
+  fireChainOnHit,
+  shatterOnEnemyDeath,
   iceSlowOnHit,
   icePermafrostOnHit,
   earthSplashOnHit,
@@ -21,8 +22,10 @@ import {
 
 // Centralized skill base values - single source of truth
 export const SKILL_BASE_VALUES = {
-  FIRE_BURN_DAMAGE: 20,
+  FIRE_CHAIN_RADIUS: 80,
+  FIRE_CHAIN_DAMAGE: 50,
   FIRE_PERCENTAGE_DAMAGE: 5,
+  FIRE_FLAME_BURST_RANGE: 80,
   FIRE_LIGHTNING_BOLT_COOLDOWN: 30000,
   ICE_SLOW_EFFECT: 5,
   EARTH_SPLASH_DAMAGE: 20,
@@ -32,6 +35,8 @@ export const SKILL_BASE_VALUES = {
   AIR_BURST_COOLDOWN: 8000,
   AIR_CRITICAL_HIT_MULTIPLIER: 2,
   AIR_CRITICAL_HIT_CHANCE: 10,
+  SHATTER_RADIUS: 60,
+  FREEZE_DURATION: 1000,
   VORTEX_PULL_RADIUS: 50,
   VORTEX_PULL_STRENGTH: 0.6,
   VORTEX_DURATION: 1000,
@@ -40,18 +45,18 @@ export const SKILL_BASE_VALUES = {
 
 export const allSkills: Skill[] = [
   createSkill({
-    id: "fire_burn",
-    name: "Fire Burns",
-    description: "Fire attacks apply burn damage over time to enemies",
+    id: "fire_chain",
+    name: "Flame Chain",
+    description: "Fire arrows bounce to a nearby enemy for 50% damage",
     cost: 1000,
     unlockRequirements: { fire: 5 },
     icon: "1",
     category: "attack_modifier",
-    statName: "Burn Damage",
-    baseValue: SKILL_BASE_VALUES.FIRE_BURN_DAMAGE,
-    upgradeId: "fire_burn_damage_upgrade",
-    unit: "%",
-    onHit: fireBurnOnHit,
+    statName: "Bounce Radius",
+    baseValue: SKILL_BASE_VALUES.FIRE_CHAIN_RADIUS,
+    upgradeId: "fire_chain_radius_upgrade",
+    unit: "px",
+    onHit: fireChainOnHit,
   }),
   createSkill({
     id: "ice_slow",
@@ -101,7 +106,7 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "fire_percentage_damage",
     name: "Percentage Health Damage",
-    description: "Fire arrows do % health damage to non-burning enemies",
+    description: "Fire arrows deal bonus damage based on % of enemy max health",
     cost: 20000,
     unlockRequirements: { fire: 10 },
     icon: "2",
@@ -113,13 +118,17 @@ export const allSkills: Skill[] = [
     onHit: firePercentageDamageOnHit,
   }),
   createSkill({
-    id: "fire_burn_stacking",
-    name: "Burn Stacking",
-    description: "Fire arrows stack burn damage instead of refreshing duration",
-    cost: 75000,
-    unlockRequirements: { fire: 35 },
+    id: "fire_flame_burst",
+    name: "Flame Burst",
+    description: "20% chance fire bounces explode in a cone instead",
+    cost: 500,
+    unlockRequirements: { fire: 3 },
+    prerequisiteSkill: "fire_chain",
     icon: "4",
     category: "attack_modifier",
+    statName: "Cone Range",
+    baseValue: SKILL_BASE_VALUES.FIRE_FLAME_BURST_RANGE,
+    unit: "px",
   }),
   createSkill({
     id: "fire_lightning_bolt",
@@ -316,22 +325,25 @@ export const allSkills: Skill[] = [
 
   // Multi-element synergy skills (no duplicates!)
   createSkill({
-    id: "freezeburn",
-    name: "Freezeburn",
-    description: "Frozen enemies take double burn damage",
+    id: "shatter",
+    name: "Shatter",
+    description: "Frozen enemies explode on death, freezing nearby enemies",
     cost: 50000,
     unlockRequirements: { fire: 25, ice: 25 },
-
+    prerequisiteSkill: "ice_permafrost",
     icon: "3",
     category: "attack_modifier",
+    statName: "Shatter Radius",
+    baseValue: SKILL_BASE_VALUES.SHATTER_RADIUS,
+    unit: "px",
+    onEnemyDeath: shatterOnEnemyDeath,
   }),
   createSkill({
-    id: "firewave",
-    name: "Firewave",
-    description: "Sends out a semi-circle of fire arrows",
+    id: "crit_bounce",
+    name: "Crit Bounce",
+    description: "Air attacks bounce to a nearby enemy whenever they crit",
     cost: 100000,
     unlockRequirements: { fire: 45, air: 45 },
-
     icon: "5",
     category: "attack_modifier",
   }),
@@ -391,6 +403,7 @@ function createSkill(config: {
   description: string;
   cost: number;
   unlockRequirements: Record<string, number>;
+  prerequisiteSkill?: string;
   icon: string;
   category: SkillCategory;
   statName?: string;
@@ -403,6 +416,8 @@ function createSkill(config: {
   cooldownUpgradeId?: string; // For cooldown upgrades
   onHit?: (enemy: Enemy, damage: number, context: SkillContext) => void;
   onAttack?: (defender: Defender, target: Enemy, context: SkillContext) => void;
+  onEnemyDeath?: (enemy: Enemy, context: SkillContext) => void;
+  canCast?: (defender: Defender, context: SkillContext) => boolean;
 }): Skill {
   const skill: Skill = {
     id: config.id,
@@ -415,9 +430,12 @@ function createSkill(config: {
   };
 
   // Add optional fields
+  if (config.prerequisiteSkill) skill.prerequisiteSkill = config.prerequisiteSkill;
   if (config.priority !== undefined) skill.priority = config.priority;
   if (config.onHit) skill.onHit = config.onHit;
   if (config.onAttack) skill.onAttack = config.onAttack;
+  if (config.onEnemyDeath) skill.onEnemyDeath = config.onEnemyDeath;
+  if (config.canCast) skill.canCast = config.canCast;
 
   // Add static cooldown - dynamic calculation happens in defender logic
   if (config.cooldown !== undefined) {

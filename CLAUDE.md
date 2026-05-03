@@ -44,7 +44,6 @@ src/
 │   │   ├── defender.ts   # Attack logic, cooldowns, targeting
 │   │   ├── arrow.ts      # Arrow creation, flight, impact
 │   │   ├── targeting.ts  # Nearest enemy, splash optimization
-│   │   ├── effects.ts    # Burn damage over time
 │   │   └── waveGenerator.ts  # Difficulty-based wave composition
 │   ├── saveSystem.ts     # localStorage serialization
 │   └── skillUtils.ts     # Skill purchasing, cooldowns
@@ -57,10 +56,10 @@ src/
 ### Elements
 | Element | Damage | Speed | Signature |
 |---------|--------|-------|-----------|
-| Fire | 9 | 0.9 | Burn DoT (20%/sec, 2s) |
-| Ice | 8 | 1.0 | Slow (5%, 3s) |
-| Earth | 15 | 0.5 | Splash (20% radius 50px) |
-| Air | 5 | 1.5 | Burst shots (2x attack) |
+| Fire | 9 | 0.45 | Chain bounce (50% dmg to nearest) |
+| Ice | 8 | 0.50 | Slow (5%, 3s) |
+| Earth | 15 | 0.25 | Splash (20% radius 50px) |
+| Air | 5 | 0.75 | Burst shots (2x attack) |
 
 ### Progression
 - **Mage slots unlock** every 10 element levels (1 at L1, 2 at L10, etc.)
@@ -77,7 +76,7 @@ Skills have event handlers:
 Active skills have cooldowns stored in defender's `skillCooldowns` map.
 
 ### Targeting
-- **Predicted damage tracking:** Maps store predicted arrow/burn damage per enemy to prevent overkilling
+- **Predicted damage tracking:** Maps store predicted arrow damage per enemy to prevent overkilling
 - **Smart splash:** Earth defenders can target for max splash damage
 
 ## Key Patterns
@@ -113,7 +112,6 @@ See `planning_docs/In progress/known-bugs.md` for current bug list.
 ## Known Bugs (Priority Order)
 
 ### Critical
-- **Fire XP bug** - Fire only gets XP from initial hit, not burn damage
 - **Defender over-targeting** - Defenders fire extra arrows at predicted-dead enemies
 - **Multiple arrows bug** - Same arrow processed twice (React state batching)
 

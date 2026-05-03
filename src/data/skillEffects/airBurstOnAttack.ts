@@ -39,18 +39,14 @@ export const airBurstOnAttack = (
     .filter((e) => {
       if (e.health <= 0) return false;
       if (e.x - GAME_DIMENSIONS.CASTLE_WIDTH > defender.range) return false;
-      const predictedDmg =
-        (context.predictedArrowDamage.get(e.id) || 0) +
-        (context.predictedBurnDamage.get(e.id) || 0);
+      const predictedDmg = context.predictedArrowDamage.get(e.id) || 0;
       return e.health - predictedDmg > 0;
     })
     .sort((a, b) => a.x - b.x);
 
   // Start with original target if it's still worth shooting
   const targets: Enemy[] = [];
-  const targetPredictedDmg =
-    (context.predictedArrowDamage.get(target.id) || 0) +
-    (context.predictedBurnDamage.get(target.id) || 0);
+  const targetPredictedDmg = context.predictedArrowDamage.get(target.id) || 0;
   if (target.health - targetPredictedDmg > 0) {
     targets.push(target);
   }

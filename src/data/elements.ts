@@ -17,8 +17,8 @@ export const elements: Record<ElementType, ElementDefinition> = {
   fire: {
     name: "Fire",
     baseStats: { damage: 9, attackSpeed: 0.45, range: 700 },
-    abilities: { burnDamagePercent: 20, burnDuration: 2 },
-    upgradeFactors: { burnDamagePercent: 1 },
+    abilities: {},
+    upgradeFactors: {},
   },
   ice: {
     name: "Ice",
