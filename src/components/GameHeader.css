@@ -102,11 +102,11 @@
   transform: scale(0.95);
 }
 
-.difficulty-stat {
+.level-stat {
   gap: 4px;
 }
 
-.difficulty-btn {
+.level-btn {
   background: rgba(0, 0, 0, 0.4);
   border: 1px solid #3d6b3d;
   border-radius: 4px;
@@ -119,16 +119,42 @@
   min-width: 28px;
 }
 
-.difficulty-btn:hover {
+.level-btn:hover {
   background: rgba(0, 0, 0, 0.6);
 }
 
-.difficulty-btn:active {
+.level-btn:active {
   transform: scale(0.95);
 }
 
-.wave-hp {
+.wave-info {
   color: #ccc;
   font-size: 0.8em;
   margin-left: 4px;
+}
+
+.level-tooltip {
+  position: fixed;
+  transform: translateX(-50%);
+  background: #1a2e1a;
+  border: 1px solid #3d6b3d;
+  border-radius: 6px;
+  padding: 8px 12px;
+  z-index: 1000;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+
+.level-tooltip-title {
+  color: #ffd700;
+  font-weight: bold;
+  font-size: 0.9em;
+  margin-bottom: 4px;
+}
+
+.level-tooltip-stat {
+  color: #ccc;
+  font-size: 0.8em;
+  line-height: 1.4;
 }

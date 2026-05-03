@@ -126,6 +126,7 @@ export const loadGame = (): GameState | null => {
         totalMerges: parsed.core?.totalMerges ?? defaultCore.totalMerges,
         totalPowerUpsCollected: parsed.core?.totalPowerUpsCollected ?? defaultCore.totalPowerUpsCollected,
         totalCriticalHits: parsed.core?.totalCriticalHits ?? defaultCore.totalCriticalHits,
+        totalCastleDeaths: parsed.core?.totalCastleDeaths ?? defaultCore.totalCastleDeaths,
         collectedPowerUpTypes: parsed.core?.collectedPowerUpTypes ?? defaultCore.collectedPowerUpTypes,
         activePowerUps: (parsed.core?.activePowerUps ?? []).filter(
           (p: { startTime: number; duration: number }) => Date.now() < p.startTime + p.duration

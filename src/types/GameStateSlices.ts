@@ -65,6 +65,7 @@ export interface CoreState {
   totalMerges: number;
   totalPowerUpsCollected: number;
   totalCriticalHits: number;
+  totalCastleDeaths: number;
   collectedPowerUpTypes: string[];
   activePowerUps: ActivePowerUp[];
 }

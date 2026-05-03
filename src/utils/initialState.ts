@@ -53,6 +53,7 @@ export const createInitialCoreState = (): CoreState => ({
   totalMerges: 0,
   totalPowerUpsCollected: 0,
   totalCriticalHits: 0,
+  totalCastleDeaths: 0,
   collectedPowerUpTypes: [],
   activePowerUps: [],
 });

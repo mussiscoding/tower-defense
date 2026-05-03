@@ -208,7 +208,7 @@ const AchievementGrid: React.FC<AchievementGridProps> = ({ state }) => {
             )}
             {!unlocked && !isHidden && (
               <div className="achievement-tooltip-reward">
-                Reward: {formatNumber(def.reward)}g
+                Reward: 💰 {formatNumber(def.reward)}
               </div>
             )}
             {progress && progress.current > 0 && !unlocked && (

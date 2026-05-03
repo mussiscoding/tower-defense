@@ -13,6 +13,7 @@ import { GAME_DIMENSIONS, MAGE_POSITIONS } from "../constants/gameDimensions";
 import { purchaseSkillSliced } from "../utils/skillUtils";
 import { advanceStar, getStarUpgradeCost, getTrainMageCost } from "../utils/starSystem";
 import { recalculateElementDamage } from "../utils/gameLogic/mutations";
+import { formatNumber } from "../utils/formatNumber";
 
 import { tryUnlockAchievement } from "../utils/achievementUtils";
 import AchievementGrid from "./AchievementGrid";
@@ -257,6 +258,21 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
               <span className="stat-icon">🖱️</span>
               <span className="stat-label">Click Damage:</span>
               <span className="stat-value">{core.clickDamage}</span>
+            </div>
+            <div className="stat-row">
+              <span className="stat-icon">💀</span>
+              <span className="stat-label">Enemies Killed:</span>
+              <span className="stat-value">{formatNumber(core.totalEnemiesKilled)}</span>
+            </div>
+            <div className="stat-row">
+              <span className="stat-icon">💰</span>
+              <span className="stat-label">Total Gold Earned:</span>
+              <span className="stat-value">{formatNumber(core.totalGoldEarned)}</span>
+            </div>
+            <div className="stat-row">
+              <span className="stat-icon">🏰</span>
+              <span className="stat-label">Castle Deaths:</span>
+              <span className="stat-value">{core.totalCastleDeaths}</span>
             </div>
           </div>
 

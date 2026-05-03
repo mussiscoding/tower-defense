@@ -113,6 +113,7 @@ export const allUpgrades: UpgradeShopItem[] = [
     name: "Burst Shots",
     upgradeAmount: 1,
     cost: 1000,
+    costScalingFactor: 10,
     prerequisiteSkill: "air_burst",
     unit: "",
     descriptionSuffix: " shot",
@@ -160,7 +161,7 @@ export function getStrongestMageDamage(
 export const empowerClickUpgrade: UpgradeShopItem = {
   id: "empower_click",
   name: "Empower Click",
-  description: "Set click damage to your strongest mage's damage",
+  description: "Set click damage to half your strongest mage's damage",
   shortName: "Empower",
   cost: 1000,
   type: "upgrade",

@@ -311,6 +311,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
       } = damageCastle(finalEnemies, state.core.castleHealth);
 
       if (castleDestroyed) {
+        state.core.totalCastleDeaths += 1;
         state.core.castleHealth = 100;
         state.core.gold = Math.floor(state.core.gold / 2);
         state.entities.enemies = [];

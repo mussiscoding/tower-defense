@@ -1,7 +1,14 @@
+import { useState, useRef } from "react";
 import type { GameState } from "../types/GameStateSlices";
 import { formatNumber } from "../utils/formatNumber";
 import { WAVE_BASE_HP, WAVE_GROWTH_RATE } from "../utils/gameLogic/waveGenerator";
 import "./GameHeader.css";
+
+const getWaveStats = (level: number) => {
+  const hp = Math.floor(WAVE_BASE_HP * Math.pow(WAVE_GROWTH_RATE, level - 1));
+  const gold = Math.ceil(hp / 2);
+  return { hp, gold };
+};
 
 interface GameHeaderProps {
   stateRef: React.MutableRefObject<GameState>;
@@ -19,9 +26,16 @@ const GameHeader: React.FC<GameHeaderProps> = ({
   onDifficultyChange,
 }) => {
   const core = stateRef.current.core;
+  const [tooltipInfo, setTooltipInfo] = useState<{ level: number; x: number; y: number } | null>(null);
+  const btnRef = useRef<{ minus: HTMLButtonElement | null; plus: HTMLButtonElement | null }>({ minus: null, plus: null });
 
+  const currentStats = getWaveStats(core.difficultyLevel);
 
-  const waveBudget = Math.floor(WAVE_BASE_HP * Math.pow(WAVE_GROWTH_RATE, core.difficultyLevel - 1));
+  const handleMouseEnter = (delta: number, btn: HTMLButtonElement) => {
+    const level = Math.max(1, Math.min(10000, core.difficultyLevel + delta));
+    const rect = btn.getBoundingClientRect();
+    setTooltipInfo({ level, x: rect.left + rect.width / 2, y: rect.bottom + 8 });
+  };
 
   return (
     <header className="game-header">
@@ -37,23 +51,41 @@ const GameHeader: React.FC<GameHeaderProps> = ({
         <span className="stat-value">{core.castleHealth}/100</span>
       </div>
 
-      <div className="header-stat difficulty-stat">
+      <div className="header-stat level-stat">
         <span className="stat-icon">⚔️</span>
-        <span className="stat-label">Difficulty:</span>
+        <span className="stat-label">Level:</span>
         <button
-          className="difficulty-btn"
-          onClick={() => onDifficultyChange(-1)}
+          className="level-btn"
+          ref={(el) => { btnRef.current.minus = el; }}
+          onClick={(e) => { onDifficultyChange(-1); handleMouseEnter(-1, e.currentTarget); }}
+          onMouseEnter={(e) => handleMouseEnter(-1, e.currentTarget)}
+          onMouseLeave={() => setTooltipInfo(null)}
         >
           -
         </button>
         <span className="stat-value">{core.difficultyLevel}</span>
         <button
-          className="difficulty-btn"
-          onClick={() => onDifficultyChange(1)}
+          className="level-btn"
+          ref={(el) => { btnRef.current.plus = el; }}
+          onClick={(e) => { onDifficultyChange(1); handleMouseEnter(1, e.currentTarget); }}
+          onMouseEnter={(e) => handleMouseEnter(1, e.currentTarget)}
+          onMouseLeave={() => setTooltipInfo(null)}
         >
           +
         </button>
-        <span className="wave-hp">({formatNumber(waveBudget)} total HP)</span>
+        <span className="wave-info">
+          💰 {formatNumber(currentStats.gold)} / ❤️ {formatNumber(currentStats.hp)}
+        </span>
+        {tooltipInfo && (
+          <div
+            className="level-tooltip"
+            style={{ left: tooltipInfo.x, top: tooltipInfo.y }}
+          >
+            <div className="level-tooltip-title">Level {tooltipInfo.level}</div>
+            <div className="level-tooltip-stat">💰 {formatNumber(getWaveStats(tooltipInfo.level).gold)}</div>
+            <div className="level-tooltip-stat">❤️ {formatNumber(getWaveStats(tooltipInfo.level).hp)}</div>
+          </div>
+        )}
       </div>
 
       <button className="pause-button" onClick={onPauseToggle}>

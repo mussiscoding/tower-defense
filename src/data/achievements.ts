@@ -852,7 +852,7 @@ export const achievements: AchievementDef[] = [
   {
     id: "diff_2",
     name: "Getting Warmer",
-    description: "Reach difficulty 2",
+    description: "Reach level 2",
     icon: "🛡️",
     reward: 100,
     category: "difficulty",
@@ -869,7 +869,7 @@ export const achievements: AchievementDef[] = [
   {
     id: "diff_5",
     name: "Brave",
-    description: "Reach difficulty 5",
+    description: "Reach level 5",
     icon: "🛡️",
     reward: 500,
     category: "difficulty",
@@ -886,7 +886,7 @@ export const achievements: AchievementDef[] = [
   {
     id: "diff_10",
     name: "Fearless",
-    description: "Reach difficulty 10",
+    description: "Reach level 10",
     icon: "🛡️",
     reward: 2000,
     category: "difficulty",
@@ -903,7 +903,7 @@ export const achievements: AchievementDef[] = [
   {
     id: "diff_20",
     name: "Veteran",
-    description: "Reach difficulty 20",
+    description: "Reach level 20",
     icon: "🛡️",
     reward: 10000,
     category: "difficulty",
@@ -920,7 +920,7 @@ export const achievements: AchievementDef[] = [
   {
     id: "diff_30",
     name: "Hardened",
-    description: "Reach difficulty 30",
+    description: "Reach level 30",
     icon: "🛡️",
     reward: 50000,
     category: "difficulty",
@@ -937,7 +937,7 @@ export const achievements: AchievementDef[] = [
   {
     id: "diff_40",
     name: "Mythic",
-    description: "Reach difficulty 40",
+    description: "Reach level 40",
     icon: "🛡️",
     reward: 250000,
     category: "difficulty",
@@ -954,7 +954,7 @@ export const achievements: AchievementDef[] = [
   {
     id: "diff_50",
     name: "Legendary",
-    description: "Reach difficulty 50",
+    description: "Reach level 50",
     icon: "🛡️",
     reward: 1000000,
     category: "difficulty",
@@ -1135,6 +1135,17 @@ export const achievements: AchievementDef[] = [
     checkType: "state",
     check: (state) =>
       state.core.collectedPowerUpTypes.length >= POWER_UP_DEFS.length,
+  },
+  {
+    id: "first_castle_death",
+    name: "Death Is Not The End",
+    description: "Lose the castle for the first time",
+    icon: "💀",
+    reward: 1,
+    category: "hidden",
+    hidden: true,
+    checkType: "state",
+    check: (state) => state.core.totalCastleDeaths >= 1,
   },
 ];
 
