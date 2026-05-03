@@ -129,7 +129,12 @@ export const POWER_UP_DEFS: PowerUpDef[] = [
       const et = getLowestLevelElement(state);
       const element = state.core.elements[et];
       if (!element) return;
-      const xpGrant = Math.floor(getXPForNextLevel(element.level) * 0.3);
+      let highestXP = 0;
+      for (const e of ALL_ELEMENTS) {
+        const td = state.core.elements[e]?.totalDamage ?? 0;
+        if (td > highestXP) highestXP = td;
+      }
+      const xpGrant = Math.max(1, Math.floor((highestXP - element.totalDamage) * 0.2));
       element.xp += xpGrant;
       element.totalDamage += xpGrant;
       // Level recalc happens next tick via normal XP processing
