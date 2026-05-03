@@ -30,6 +30,7 @@ import {
   damageCastle,
   spawnSplitterChildren,
   updateDefenders,
+  processGlobalSkills,
   getArrowProgress,
   processArrowImpacts,
   handleEnemyDeath,
@@ -154,6 +155,8 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         arrows: newArrows,
         predictedArrowDamage: updatedPredictedArrowDamage,
         vortexes: newVortexes,
+        splashEffects: defenderSplashEffects,
+        damageNumbers: defenderDamageNumbers,
       } = updateDefenders(
         state.entities.defenders,
         movedEnemies,
@@ -166,6 +169,21 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
 
       state.entities.defenders = updatedDefenders;
       state.tracking.predictedArrowDamage = updatedPredictedArrowDamage;
+      state.visuals.splashEffects.push(...defenderSplashEffects);
+      state.visuals.damageNumbers.push(...defenderDamageNumbers);
+
+      // 6b. GLOBAL SKILLS (earthquake, lightning bolt, vortex)
+      const globalResults = processGlobalSkills(
+        enemiesAfterDefenderAttacks,
+        state.core.purchases,
+        state.core.elements,
+        state.tracking.globalSkillCooldowns,
+        now,
+        state.core.mageProgress
+      );
+      state.visuals.splashEffects.push(...globalResults.splashEffects);
+      state.visuals.damageNumbers.push(...globalResults.damageNumbers);
+      state.entities.vortexes.push(...globalResults.vortexes);
 
       // Capture previous element levels before arrow processing
       const previousElementLevels = {
@@ -578,8 +596,12 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
   // Read current state for rendering
   const { core, entities, visuals } = stateRef.current;
 
+  const hasEarthquake = visuals.splashEffects.some(
+    (e) => e.style === "earthquake"
+  );
+
   return (
-    <div className="game-area" ref={gameAreaRef}>
+    <div className={`game-area${hasEarthquake ? " game-area-shake" : ""}`} ref={gameAreaRef}>
       <div className="battlefield">
         <div
           className="castle-area"

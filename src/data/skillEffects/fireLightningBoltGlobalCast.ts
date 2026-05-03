@@ -1,9 +1,7 @@
-import type { Defender, Enemy, SkillContext } from "../../types/GameState";
+import type { SkillContext } from "../../types/GameState";
 
-// Fire Lightning Bolt onAttack handler - instantly kills highest HP enemy on map
-export const fireLightningBoltOnAttack = (
-  _defender: Defender,
-  _target: Enemy, // This target is ignored - we find our own
+// Fire Lightning Bolt - instantly kills highest HP enemy on map
+export const fireLightningBoltGlobalCast = (
   context: SkillContext
 ) => {
   // Find the enemy with the highest current health
@@ -16,7 +14,16 @@ export const fireLightningBoltOnAttack = (
   }
 
   // Instantly kill the highest HP enemy by setting health to 0
+  const damage = highestHpEnemy.health;
   highestHpEnemy.health = 0;
+
+  // Grant XP via bonusDamage for the kill
+  context.bonusDamage.push({
+    amount: damage,
+    x: highestHpEnemy.x + 10,
+    y: highestHpEnemy.y - 10,
+    elementType: "fire",
+  });
 
   // TODO: Add visual lightning bolt effect here when we implement visual effects
   console.log(

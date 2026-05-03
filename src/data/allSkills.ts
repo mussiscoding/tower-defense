@@ -16,9 +16,11 @@ import {
   airBurstOnAttack,
   airCriticalHitOnHit,
   firePercentageDamageOnHit,
-  fireLightningBoltOnAttack,
-  vortexOnAttack,
+  fireLightningBoltGlobalCast,
+  vortexGlobalCast,
 } from "./skillEffects";
+import { earthFissureOnAttack, earthFissureCanCast } from "./skillEffects/earthFissureOnAttack";
+import { earthEarthquakeGlobalCast } from "./skillEffects/earthEarthquakeGlobalCast";
 
 // Centralized skill base values - single source of truth
 export const SKILL_BASE_VALUES = {
@@ -40,6 +42,9 @@ export const SKILL_BASE_VALUES = {
   VORTEX_PULL_STRENGTH: 0.6,
   VORTEX_DURATION: 1000,
   VORTEX_COOLDOWN: 20000,
+  EARTH_FISSURE_HITS: 5,
+  EARTH_FISSURE_BAND: 30, // +/- pixels from defender Y
+  EARTH_EARTHQUAKE_COOLDOWN: 90000,
 } as const;
 
 export const allSkills: Skill[] = [
@@ -151,7 +156,8 @@ export const allSkills: Skill[] = [
     priority: 2,
     cooldown: SKILL_BASE_VALUES.FIRE_LIGHTNING_BOLT_COOLDOWN,
     cooldownUpgradeId: "fire_lightning_bolt_cooldown_upgrade",
-    onAttack: fireLightningBoltOnAttack,
+    global: true,
+    onGlobalCast: fireLightningBoltGlobalCast,
   }),
   createSkill({
     id: "fire_bonus_1",
@@ -250,34 +256,33 @@ export const allSkills: Skill[] = [
     category: "attack_modifier",
   }),
   createSkill({
-    id: "earth_stone_skin",
-    name: "Stone Skin",
-    description: "Reduces all incoming damage to castle",
+    id: "earth_fissure",
+    name: "Fissure",
+    description: "Every 5th attack sends a shockwave damaging all enemies in a horizontal line",
     cost: 75000,
     unlockRequirements: { earth: 35 },
-
+    prerequisiteSkill: "earth_splash",
     icon: "4",
-    category: "attack_modifier",
+    category: "active",
+    statName: "Hits Required",
+    baseValue: SKILL_BASE_VALUES.EARTH_FISSURE_HITS,
+    unit: " hits",
+    onAttack: earthFissureOnAttack,
+    canCast: earthFissureCanCast,
   }),
   createSkill({
     id: "earth_earthquake",
     name: "Earthquake",
-    description: "Hit all enemies on the map",
+    description: "Damages all enemies on the map",
     cost: 250000,
     unlockRequirements: { earth: 55 },
-
     icon: "6",
-    category: "attack_modifier",
-  }),
-  createSkill({
-    id: "earth_fissure",
-    name: "Fissure",
-    description: "Damage all enemies in a horizontal line in front of the mage",
-    cost: 1000000,
-    unlockRequirements: { earth: 75 },
-
-    icon: "8",
-    category: "attack_modifier",
+    category: "active",
+    priority: 3,
+    cooldown: SKILL_BASE_VALUES.EARTH_EARTHQUAKE_COOLDOWN,
+    cooldownUpgradeId: "earth_earthquake_cooldown_upgrade",
+    global: true,
+    onGlobalCast: earthEarthquakeGlobalCast,
   }),
   createSkill({
     id: "earth_fragment_explosion",
@@ -398,10 +403,11 @@ export const allSkills: Skill[] = [
     category: "active",
     priority: 1,
     cooldown: SKILL_BASE_VALUES.VORTEX_COOLDOWN,
+    global: true,
     statName: "Pull Radius",
     baseValue: SKILL_BASE_VALUES.VORTEX_PULL_RADIUS,
     unit: "px",
-    onAttack: vortexOnAttack,
+    onGlobalCast: vortexGlobalCast,
   }),
 ];
 
@@ -423,8 +429,10 @@ function createSkill(config: {
   priority?: number;
   cooldown?: number;
   cooldownUpgradeId?: string; // For cooldown upgrades
+  global?: boolean;
   onHit?: (enemy: Enemy, damage: number, context: SkillContext) => void;
   onAttack?: (defender: Defender, target: Enemy, context: SkillContext) => void;
+  onGlobalCast?: (context: SkillContext) => void;
   onEnemyDeath?: (enemy: Enemy, context: SkillContext) => void;
   canCast?: (defender: Defender, context: SkillContext) => boolean;
 }): Skill {
@@ -441,8 +449,10 @@ function createSkill(config: {
   // Add optional fields
   if (config.prerequisiteSkill) skill.prerequisiteSkill = config.prerequisiteSkill;
   if (config.priority !== undefined) skill.priority = config.priority;
+  if (config.global) skill.global = true;
   if (config.onHit) skill.onHit = config.onHit;
   if (config.onAttack) skill.onAttack = config.onAttack;
+  if (config.onGlobalCast) skill.onGlobalCast = config.onGlobalCast;
   if (config.onEnemyDeath) skill.onEnemyDeath = config.onEnemyDeath;
   if (config.canCast) skill.canCast = config.canCast;
 

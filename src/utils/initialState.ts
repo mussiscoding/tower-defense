@@ -69,6 +69,7 @@ export const createInitialEntityState = (): EntityState => ({
 
 export const createInitialTrackingState = (): TrackingState => ({
   predictedArrowDamage: new Map(),
+  globalSkillCooldowns: {},
 });
 
 export const createInitialVisuals = (): VisualEffects => ({

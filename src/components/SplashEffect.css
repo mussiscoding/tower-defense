@@ -9,13 +9,56 @@
   animation: splashArrowGlow 0.3s ease-out;
 }
 
-.splash-ice-circle {
+.splash-fissure-line {
   position: absolute;
-  border-radius: 50%;
-  border: 2px solid rgba(100, 180, 255, 0.8);
-  background: radial-gradient(circle, rgba(100, 180, 255, 0.2) 0%, transparent 70%);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(139, 90, 43, 0.6) 30%,
+    rgba(180, 120, 50, 0.8) 50%,
+    rgba(139, 90, 43, 0.6) 70%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 14;
+}
+
+.splash-ice-shatter {
+  position: absolute;
   pointer-events: none;
   z-index: 15;
+  image-rendering: pixelated;
+}
+
+.splash-earthquake-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(139, 90, 43, 0.7) 0%,
+    rgba(101, 67, 33, 0.5) 40%,
+    rgba(60, 40, 20, 0.3) 70%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 20;
+}
+
+.game-area-shake {
+  animation: screenShake 0.6s ease-out;
+}
+
+@keyframes screenShake {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-4px, 3px); }
+  20% { transform: translate(5px, -4px); }
+  30% { transform: translate(-6px, 2px); }
+  40% { transform: translate(4px, -3px); }
+  50% { transform: translate(-3px, 5px); }
+  60% { transform: translate(5px, -2px); }
+  70% { transform: translate(-4px, 3px); }
+  80% { transform: translate(3px, -4px); }
+  90% { transform: translate(-2px, 2px); }
 }
 
 @keyframes splashArrowGlow {

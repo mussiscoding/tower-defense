@@ -84,7 +84,8 @@ export const createSplashEffect = (
   centerX: number,
   centerY: number,
   radius: number,
-  currentTime: number
+  currentTime: number,
+  options?: { style?: SplashEffect["style"]; duration?: number; width?: number; angle?: number }
 ): SplashEffect => {
   return {
     id: generateSplashEffectId(),
@@ -92,7 +93,10 @@ export const createSplashEffect = (
     centerY,
     radius,
     startTime: currentTime,
-    duration: 300, // 0.3 seconds duration for faster splash effect
+    duration: options?.duration ?? 300,
+    style: options?.style,
+    width: options?.width,
+    angle: options?.angle,
   };
 };
 

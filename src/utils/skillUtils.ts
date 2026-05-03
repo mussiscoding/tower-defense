@@ -301,7 +301,7 @@ export const isSkillOffCooldown = (
 /**
  * Calculate the actual cooldown for a skill based on upgrades
  */
-const calculateActualCooldown = (
+export const calculateActualCooldown = (
   skillId: string,
   purchases: Record<string, number>
 ): number => {
@@ -350,6 +350,9 @@ export const getBestActiveSkill = (
 
   const availableSkills = activeSkills
     .filter((skill) => {
+      // Global skills are handled by processGlobalSkills, not per-defender
+      if (skill.global) return false;
+
       // Check if skill is off cooldown
       if (!isSkillOffCooldown(skill.id, defender, currentTime)) {
         return false;

@@ -1,6 +1,7 @@
 import React from "react";
 import type { SplashEffect } from "../types/GameState";
 import "./SplashEffect.css";
+import iceShatterSprite from "../assets/effects/iceShatter.png";
 
 interface SplashEffectProps {
   effect: SplashEffect;
@@ -14,16 +15,69 @@ const SplashEffectComponent: React.FC<SplashEffectProps> = ({
   const elapsed = currentTime - effect.startTime;
   const progress = Math.min(elapsed / effect.duration, 1);
 
-  // Calculate corner positions - use actual radius for visual effect
+  // Early exits for styles that don't need corner/arrow calculations
+  if (effect.style === "earthquake") {
+    return (
+      <div
+        className="splash-earthquake-overlay"
+        style={{
+          opacity: (1 - progress) * 0.4,
+        }}
+      />
+    );
+  }
+
+  if (effect.style === "fissure") {
+    // Use diagonal length so the line always reaches the edge at any angle
+    const gameWidth = effect.width || 800;
+    const lineWidth = Math.sqrt(gameWidth * gameWidth + 600 * 600);
+    const angleDeg = (effect.angle || 0) * (180 / Math.PI);
+    return (
+      <div
+        className="splash-fissure-line"
+        style={{
+          left: `${effect.centerX}px`,
+          top: `${effect.centerY - effect.radius}px`,
+          width: `${lineWidth}px`,
+          height: `${effect.radius * 2}px`,
+          opacity: 1 - progress,
+          transformOrigin: `0% 50%`,
+          transform: `rotate(${angleDeg}deg)`,
+        }}
+      />
+    );
+  }
+
+  if (effect.style === "ice") {
+    const frameCount = 4;
+    const frameIndex = Math.min(Math.floor(progress * frameCount), frameCount - 1);
+    const size = effect.radius * 2;
+    return (
+      <div
+        className="splash-ice-shatter"
+        style={{
+          left: `${effect.centerX - size / 2}px`,
+          top: `${effect.centerY - size / 2}px`,
+          width: `${size}px`,
+          height: `${size}px`,
+          backgroundImage: `url(${iceShatterSprite})`,
+          backgroundSize: `${frameCount * size}px ${size}px`,
+          backgroundPosition: `-${frameIndex * size}px 0`,
+          opacity: progress > 0.8 ? 1 - (progress - 0.8) / 0.2 : 1,
+        }}
+      />
+    );
+  }
+
+  // Earth splash: calculate corner positions and arrow animations
   const visualRadius = effect.radius;
   const corners = [
-    { x: effect.centerX - visualRadius, y: effect.centerY - visualRadius }, // Top-left
-    { x: effect.centerX + visualRadius, y: effect.centerY - visualRadius }, // Top-right
-    { x: effect.centerX + visualRadius, y: effect.centerY + visualRadius }, // Bottom-right
-    { x: effect.centerX - visualRadius, y: effect.centerY + visualRadius }, // Bottom-left
+    { x: effect.centerX - visualRadius, y: effect.centerY - visualRadius },
+    { x: effect.centerX + visualRadius, y: effect.centerY - visualRadius },
+    { x: effect.centerX + visualRadius, y: effect.centerY + visualRadius },
+    { x: effect.centerX - visualRadius, y: effect.centerY + visualRadius },
   ];
 
-  // Calculate arrow positions based on progress
   const arrowPositions = corners.map((corner) => {
     const startX = effect.centerX;
     const startY = effect.centerY;
@@ -33,27 +87,10 @@ const SplashEffectComponent: React.FC<SplashEffectProps> = ({
     const currentX = startX + (endX - startX) * progress;
     const currentY = startY + (endY - startY) * progress;
 
-    // Calculate angle for arrow rotation
     const angle = Math.atan2(endY - startY, endX - startX) * (180 / Math.PI);
 
     return { currentX, currentY, angle };
   });
-
-  if (effect.style === "ice") {
-    const size = visualRadius * 2;
-    return (
-      <div
-        className="splash-ice-circle"
-        style={{
-          left: `${effect.centerX - visualRadius}px`,
-          top: `${effect.centerY - visualRadius}px`,
-          width: `${size}px`,
-          height: `${size}px`,
-          opacity: 1 - progress,
-        }}
-      />
-    );
-  }
 
   return (
     <>

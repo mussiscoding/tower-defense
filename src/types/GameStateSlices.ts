@@ -84,6 +84,7 @@ export interface EntityState {
 // Tracking state - used for targeting logic
 export interface TrackingState {
   predictedArrowDamage: Map<string, number>;
+  globalSkillCooldowns: Record<string, number>; // skill_id -> ready_at timestamp
 }
 
 // Visual effects - ephemeral, NOT saved

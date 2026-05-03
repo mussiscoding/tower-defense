@@ -71,6 +71,7 @@ export interface Defender {
   cost: number;
   currentAnimationFrame?: number; // Current animation frame (1-7)
   skillCooldowns?: Record<string, number>; // skill_id -> end_time mapping for active cooldowns
+  attackCount?: number; // Total normal attacks fired, for skills that trigger every Nth attack
 }
 
 export interface ElementBaseStats {
@@ -197,7 +198,9 @@ export interface SplashEffect {
   radius: number;
   startTime: number;
   duration: number; // milliseconds
-  style?: "earth" | "ice"; // Visual style (defaults to earth)
+  style?: "earth" | "ice" | "fissure" | "earthquake"; // Visual style (defaults to earth)
+  width?: number; // For fissure-style effects (line length)
+  angle?: number; // Rotation in radians (0 = pointing right)
 }
 
 export interface VortexData {
@@ -280,6 +283,7 @@ export interface Skill {
   prerequisiteSkill?: string; // Skill ID that must be purchased first
   priority?: number; // For actives - higher priority casts first
   cooldown?: number; // For actives and spells - milliseconds
+  global?: boolean; // If true, skill fires on its own cooldown independent of any defender
   cooldownUpgradeId?: string; // ID of upgrade that reduces this skill's cooldown
 
   // UI display properties - for showing skill stats in Mages component
@@ -291,6 +295,7 @@ export interface Skill {
 
   // Event handlers - optional, only implement what the skill needs
   onAttack?: (defender: Defender, target: Enemy, context: SkillContext) => void;
+  onGlobalCast?: (context: SkillContext) => void; // For global skills (no defender)
   onHit?: (enemy: Enemy, damage: number, context: SkillContext) => void;
   onEnemyDeath?: (enemy: Enemy, context: SkillContext) => void;
   canCast?: (defender: Defender, context: SkillContext) => boolean;

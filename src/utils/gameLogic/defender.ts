@@ -4,6 +4,8 @@ import type {
   Arrow,
   SkillContext,
   VortexData,
+  SplashEffect,
+  DamageNumber,
 } from "../../types/GameState";
 import type { ElementType } from "../../data/elements";
 import { getDefenderData } from "../../data/defenders";
@@ -17,7 +19,7 @@ import {
   setSkillCooldown,
   getActiveSkillsForElement,
 } from "../skillUtils";
-import { calculatePredictedEnemyPosition } from "./uiUtils";
+import { calculatePredictedEnemyPosition, createDamageNumber } from "./uiUtils";
 import { findNearestEnemy, findBestSplashEnemy } from "./targeting";
 import { SKILL_BASE_VALUES } from "../../data/allSkills";
 import { calculateSkillValue } from "../skills";
@@ -43,6 +45,7 @@ export const createDefender = (
     lastAttack: 0,
     level: 1,
     cost: data.cost,
+    attackCount: 0,
   };
 };
 
@@ -68,11 +71,15 @@ export const updateDefenders = (
   arrows: Arrow[];
   predictedArrowDamage: Map<string, number>;
   vortexes: VortexData[];
+  splashEffects: SplashEffect[];
+  damageNumbers: DamageNumber[];
 } => {
   const currentEnemies = [...enemies];
   const newArrows: Arrow[] = [];
   const updatedPredictedArrowDamage = new Map(predictedArrowDamage);
   const newVortexes: VortexData[] = [];
+  const newSplashEffects: SplashEffect[] = [];
+  const newDamageNumbers: DamageNumber[] = [];
 
   const updatedDefenders = defenders.map((defender) => {
     // Calculate animation frame for all defenders
@@ -146,8 +153,8 @@ export const updateDefenders = (
       elements,
       enemies: currentEnemies,
       arrows: newArrows,
-      splashEffects: [], // Not used in defender context
-      bonusDamage: [], // Not used in defender context
+      splashEffects: [],
+      bonusDamage: [],
       vortexes: [],
       predictedArrowDamage: updatedPredictedArrowDamage,
       damageNumbers: [],
@@ -172,10 +179,18 @@ export const updateDefenders = (
       if (activeSkill.onAttack) {
         activeSkill.onAttack(defender, target, skillContext);
 
-        // Collect vortexes created by the skill
+        // Collect effects created by the skill
         if (skillContext.vortexes && skillContext.vortexes.length > 0) {
           newVortexes.push(...skillContext.vortexes);
         }
+        newSplashEffects.push(...skillContext.splashEffects);
+        skillContext.splashEffects = [];
+        for (const bonus of skillContext.bonusDamage) {
+          newDamageNumbers.push(
+            createDamageNumber(bonus.amount, bonus.x, bonus.y, bonus.elementType, currentTime)
+          );
+        }
+        skillContext.bonusDamage = [];
 
         // Set cooldown for this skill
         if (activeSkill.cooldown) {
@@ -223,6 +238,10 @@ export const updateDefenders = (
       ...defender,
       lastAttack: currentTime,
       currentAnimationFrame: frame,
+      // Increment attack counter on normal earth attacks (for skills like fissure)
+      attackCount: !activeSkill && defender.type === "earth"
+        ? (defender.attackCount || 0) + 1
+        : defender.attackCount,
     };
   });
 
@@ -232,5 +251,7 @@ export const updateDefenders = (
     arrows: newArrows,
     predictedArrowDamage: updatedPredictedArrowDamage,
     vortexes: newVortexes,
+    splashEffects: newSplashEffects,
+    damageNumbers: newDamageNumbers,
   };
 };

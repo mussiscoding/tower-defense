@@ -1,17 +1,31 @@
 import type {
-  Defender,
   Enemy,
   SkillContext,
   VortexData,
 } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { calculateSkillValue } from "../../utils/skills";
-import { findBestSplashEnemy } from "../../utils/gameLogic/targeting";
+import { calculateEnemyDensityScore } from "../../utils/gameLogic/targeting";
 
-// Vortex onAttack handler - creates a wind vortex that pulls enemies together
-export const vortexOnAttack = (
-  defender: Defender,
-  _target: Enemy, // This target is ignored - we find our own
+// Find the enemy surrounded by the most other enemies (for vortex center)
+const findDensestEnemy = (enemies: Enemy[], radius: number): Enemy | null => {
+  const alive = enemies.filter((e) => e.health > 0);
+  if (alive.length === 0) return null;
+
+  let best: Enemy = alive[0];
+  let bestScore = 0;
+  for (const e of alive) {
+    const score = calculateEnemyDensityScore(e, alive, radius);
+    if (score > bestScore) {
+      bestScore = score;
+      best = e;
+    }
+  }
+  return best;
+};
+
+// Vortex - creates a wind vortex that pulls enemies together
+export const vortexGlobalCast = (
   context: SkillContext
 ) => {
   // Calculate vortex properties using centralized skill value calculator
@@ -25,15 +39,7 @@ export const vortexOnAttack = (
   const duration = SKILL_BASE_VALUES.VORTEX_DURATION;
   const currentTime = Date.now();
 
-  // Find the best target for vortex using the existing splash targeting logic
-  // We use a dummy predicted damage map since vortex doesn't deal direct damage
-  const dummyPredictedDamage = new Map<string, number>();
-  const target = findBestSplashEnemy(
-    defender,
-    context.enemies,
-    dummyPredictedDamage,
-    pullRadius
-  );
+  const target = findDensestEnemy(context.enemies, pullRadius);
 
   if (!target) {
     return; // No enemies on map

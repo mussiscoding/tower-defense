@@ -38,6 +38,9 @@ export {
 // Game state functions
 export { handleCastleDestruction } from "./gameState";
 
+// Global skills
+export { processGlobalSkills } from "./globalSkills";
+
 // Power-up functions
 export {
   getDamageMultiplier,

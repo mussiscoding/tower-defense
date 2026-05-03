@@ -59,7 +59,7 @@ export const findNearestEnemy = (
  * Calculate enemy density score for Earth defenders
  * Higher score means more enemies within splash radius
  */
-const calculateEnemyDensityScore = (
+export const calculateEnemyDensityScore = (
   enemy: Enemy,
   allEnemies: Enemy[],
   splashRadius: number
