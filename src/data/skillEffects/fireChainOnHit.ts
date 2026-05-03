@@ -2,12 +2,16 @@ import type { Enemy, SkillContext } from "../../types/GameState";
 import { createArrow } from "../../utils/gameLogic/arrow";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { calculateSkillValue } from "../../utils/skills";
+import { getActiveSkillsForElement } from "../../utils/skillUtils";
 
 export const fireChainOnHit = (
   enemy: Enemy,
   damage: number,
   context: SkillContext
 ) => {
+  // 50% chance to bounce
+  if (Math.random() >= 0.5) return;
+
   // If flame burst is purchased, 20% chance to cone instead of bounce
   const hasFlameBurst = (context.purchases["fire_flame_burst"] || 0) > 0;
   if (hasFlameBurst && Math.random() < 0.2) {
@@ -15,20 +19,18 @@ export const fireChainOnHit = (
     return;
   }
 
-  // Normal bounce
-  bounce(enemy, damage, context);
+  // Check if chain bounces can chain again (fire_chain_recursive skill)
+  const canChainAgain = (context.purchases["fire_chain_recursive"] || 0) > 0;
+
+  bounce(enemy, damage, context, canChainAgain);
 };
 
-const bounce = (enemy: Enemy, damage: number, context: SkillContext) => {
+const bounce = (enemy: Enemy, damage: number, context: SkillContext, canChainAgain: boolean) => {
   const bounceRadius = calculateSkillValue(
     SKILL_BASE_VALUES.FIRE_CHAIN_RADIUS,
     "fire_chain_radius_upgrade",
     context.purchases
   );
-  const bounceDamagePercent = SKILL_BASE_VALUES.FIRE_CHAIN_DAMAGE;
-  const bounceDamage = Math.floor((damage * bounceDamagePercent) / 100);
-
-  if (bounceDamage <= 0) return;
 
   // Find nearest enemy using squared distance (skip sqrt)
   const radiusSq = bounceRadius * bounceRadius;
@@ -50,8 +52,11 @@ const bounce = (enemy: Enemy, damage: number, context: SkillContext) => {
   }
 
   if (nearestEnemy) {
-    // Create a real arrow from hit enemy to bounce target
-    // Empty onHitEffects prevents further chaining (no infinite loops)
+    // Attach all fire onHit skills to bounce arrows (e.g. percentage damage)
+    // Exclude fire_chain unless canChainAgain to prevent infinite loops
+    const onHitEffects = getActiveSkillsForElement("fire", context.purchases, "attack_modifier")
+      .filter((s) => s.onHit && (s.id !== "fire_chain" || canChainAgain));
+
     const arrow = createArrow(
       enemy.x + 10,
       enemy.y + 15,
@@ -60,14 +65,14 @@ const bounce = (enemy: Enemy, damage: number, context: SkillContext) => {
       Date.now(),
       "fire",
       nearestEnemy.id,
-      [] // no further chaining
+      onHitEffects
     );
-    arrow.damageOverride = bounceDamage;
+    arrow.damageOverride = damage; // Full damage on bounce
     context.arrows.push(arrow);
 
     // Update predicted damage
     const current = context.predictedArrowDamage.get(nearestEnemy.id) || 0;
-    context.predictedArrowDamage.set(nearestEnemy.id, current + bounceDamage);
+    context.predictedArrowDamage.set(nearestEnemy.id, current + damage);
   }
 };
 

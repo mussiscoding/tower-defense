@@ -23,7 +23,6 @@ import {
 // Centralized skill base values - single source of truth
 export const SKILL_BASE_VALUES = {
   FIRE_CHAIN_RADIUS: 80,
-  FIRE_CHAIN_DAMAGE: 50,
   FIRE_PERCENTAGE_DAMAGE: 5,
   FIRE_FLAME_BURST_RANGE: 80,
   FIRE_LIGHTNING_BOLT_COOLDOWN: 30000,
@@ -47,7 +46,7 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "fire_chain",
     name: "Flame Chain",
-    description: "Fire arrows bounce to a nearby enemy for 50% damage",
+    description: "50% chance fire arrows bounce to a nearby enemy",
     cost: 1000,
     unlockRequirements: { fire: 5 },
     icon: "1",
@@ -118,11 +117,21 @@ export const allSkills: Skill[] = [
     onHit: firePercentageDamageOnHit,
   }),
   createSkill({
+    id: "fire_chain_recursive",
+    name: "Chain Reaction",
+    description: "Each fire bounce can bounce again",
+    cost: 50000,
+    unlockRequirements: { fire: 25 },
+    prerequisiteSkill: "fire_chain",
+    icon: "3",
+    category: "attack_modifier",
+  }),
+  createSkill({
     id: "fire_flame_burst",
     name: "Flame Burst",
     description: "20% chance fire bounces explode in a cone instead",
-    cost: 500,
-    unlockRequirements: { fire: 3 },
+    cost: 75000,
+    unlockRequirements: { fire: 35 },
     prerequisiteSkill: "fire_chain",
     icon: "4",
     category: "attack_modifier",
@@ -174,6 +183,20 @@ export const allSkills: Skill[] = [
     icon: "2",
     category: "attack_modifier",
     onHit: icePermafrostOnHit,
+  }),
+  createSkill({
+    id: "shatter",
+    name: "Shatter",
+    description: "Frozen enemies explode on death, freezing nearby enemies",
+    cost: 50000,
+    unlockRequirements: { ice: 25 },
+    prerequisiteSkill: "ice_permafrost",
+    icon: "3",
+    category: "attack_modifier",
+    statName: "Shatter Radius",
+    baseValue: SKILL_BASE_VALUES.SHATTER_RADIUS,
+    unit: "px",
+    onEnemyDeath: shatterOnEnemyDeath,
   }),
   createSkill({
     id: "ice_damage_upgrade",
@@ -324,20 +347,6 @@ export const allSkills: Skill[] = [
   }),
 
   // Multi-element synergy skills (no duplicates!)
-  createSkill({
-    id: "shatter",
-    name: "Shatter",
-    description: "Frozen enemies explode on death, freezing nearby enemies",
-    cost: 50000,
-    unlockRequirements: { fire: 25, ice: 25 },
-    prerequisiteSkill: "ice_permafrost",
-    icon: "3",
-    category: "attack_modifier",
-    statName: "Shatter Radius",
-    baseValue: SKILL_BASE_VALUES.SHATTER_RADIUS,
-    unit: "px",
-    onEnemyDeath: shatterOnEnemyDeath,
-  }),
   createSkill({
     id: "crit_bounce",
     name: "Crit Bounce",

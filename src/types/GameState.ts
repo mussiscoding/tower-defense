@@ -197,6 +197,7 @@ export interface SplashEffect {
   radius: number;
   startTime: number;
   duration: number; // milliseconds
+  style?: "earth" | "ice"; // Visual style (defaults to earth)
 }
 
 export interface VortexData {

@@ -9,6 +9,15 @@
   animation: splashArrowGlow 0.3s ease-out;
 }
 
+.splash-ice-circle {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid rgba(100, 180, 255, 0.8);
+  background: radial-gradient(circle, rgba(100, 180, 255, 0.2) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 15;
+}
+
 @keyframes splashArrowGlow {
   0% {
     opacity: 0;

@@ -39,6 +39,22 @@ const SplashEffectComponent: React.FC<SplashEffectProps> = ({
     return { currentX, currentY, angle };
   });
 
+  if (effect.style === "ice") {
+    const size = visualRadius * 2;
+    return (
+      <div
+        className="splash-ice-circle"
+        style={{
+          left: `${effect.centerX - visualRadius}px`,
+          top: `${effect.centerY - visualRadius}px`,
+          width: `${size}px`,
+          height: `${size}px`,
+          opacity: 1 - progress,
+        }}
+      />
+    );
+  }
+
   return (
     <>
       {arrowPositions.map((arrow, index) => (

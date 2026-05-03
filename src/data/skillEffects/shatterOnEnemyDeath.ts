@@ -28,4 +28,15 @@ export const shatterOnEnemyDeath = (
     e.slowEffect = 100;
     e.slowEndTime = now + SKILL_BASE_VALUES.FREEZE_DURATION;
   }
+
+  // Visual: blue circle showing shatter radius
+  context.splashEffects.push({
+    id: `shatter_${now}_${Math.random().toString(36).substr(2, 9)}`,
+    centerX: enemy.x + 10,
+    centerY: enemy.y + 15,
+    radius,
+    startTime: now,
+    duration: 400,
+    style: "ice",
+  });
 };
