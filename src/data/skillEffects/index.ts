@@ -14,3 +14,4 @@ export * from "./airTornadoGlobalCast";
 export * from "./iceSnowBankGlobalCast";
 export * from "./iceBlizzardGlobalCast";
 export * from "./fireFirestormGlobalCast";
+export * from "./iceAbsoluteZeroGlobalCast";

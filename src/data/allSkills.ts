@@ -19,7 +19,10 @@ import {
   fireLightningBoltGlobalCast,
   vortexGlobalCast,
 } from "./skillEffects";
-import { earthFissureOnAttack, earthFissureCanCast } from "./skillEffects/earthFissureOnAttack";
+import {
+  earthFissureOnAttack,
+  earthFissureCanCast,
+} from "./skillEffects/earthFissureOnAttack";
 import { earthEarthquakeGlobalCast } from "./skillEffects/earthEarthquakeGlobalCast";
 import { airTornadoGlobalCast } from "./skillEffects/airTornadoGlobalCast";
 import { airDoubleAttackSpeedGlobalCast } from "./skillEffects/airDoubleAttackSpeedGlobalCast";
@@ -67,6 +70,7 @@ export const SKILL_BASE_VALUES = {
   FIRE_FIRESTORM_COOLDOWN: 25000,
   FIRE_FIRESTORM_DURATION: 5000,
   FIRE_FIRESTORM_RADIUS: 40,
+  ICE_ABSOLUTE_ZERO_DURATION: 2000,
 } as const;
 
 export const allSkills: Skill[] = [
@@ -169,7 +173,8 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "fire_firestorm",
     name: "Firestorm",
-    description: "Periodically summons a firestorm that damages enemies in an area",
+    description:
+      "Periodically summons a firestorm that damages enemies in an area",
     cost: 250000,
     unlockRequirements: { fire: 35 },
     icon: "5",
@@ -235,7 +240,8 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "ice_blizzard",
     name: "Blizzard",
-    description: "Periodically summons a blizzard that slows and damages enemies in an area",
+    description:
+      "Periodically summons a blizzard that slows and damages enemies in an area",
     cost: 60000,
     unlockRequirements: { ice: 15 },
     icon: "3",
@@ -265,7 +271,8 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "ice_snow_bank",
     name: "Snow Bank",
-    description: "Creates a vertical wall that slows and damages enemies passing through",
+    description:
+      "Creates a vertical wall that slows and damages enemies passing through",
     cost: 250000,
     unlockRequirements: { ice: 35 },
     prerequisiteSkill: "ice_slow",
@@ -328,7 +335,8 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "earth_land_mines",
     name: "Land Mines",
-    description: "When no enemies are in range, plant a land mine that explodes for AOE damage when triggered",
+    description:
+      "When no enemies are in range, plant a land mine that explodes for AOE damage when triggered",
     cost: 60000,
     unlockRequirements: { earth: 15 },
     icon: "3",
@@ -346,7 +354,8 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "earth_fissure",
     name: "Fissure",
-    description: "Every 5th attack sends a shockwave damaging all enemies in a horizontal line",
+    description:
+      "Every 5th attack sends a shockwave damaging all enemies in a horizontal line",
     cost: 250000,
     unlockRequirements: { earth: 35 },
     prerequisiteSkill: "earth_splash",
@@ -445,7 +454,8 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "air_tornado",
     name: "Tornado",
-    description: "Summons a tornado that bounces across the battlefield damaging enemies",
+    description:
+      "Summons a tornado that bounces across the battlefield damaging enemies",
     cost: 250000,
     unlockRequirements: { air: 35 },
     icon: "5",
@@ -589,7 +599,8 @@ function createSkill(config: {
   };
 
   // Add optional fields
-  if (config.prerequisiteSkill) skill.prerequisiteSkill = config.prerequisiteSkill;
+  if (config.prerequisiteSkill)
+    skill.prerequisiteSkill = config.prerequisiteSkill;
   if (config.priority !== undefined) skill.priority = config.priority;
   if (config.global) skill.global = true;
   if (config.onHit) skill.onHit = config.onHit;
@@ -617,7 +628,7 @@ function createSkill(config: {
           config.baseValue!,
           config.upgradeId!,
           purchases,
-          config.maxValue
+          config.maxValue,
         );
         return `${finalValue}${config.unit || ""}`;
       };
