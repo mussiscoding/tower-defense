@@ -2,20 +2,13 @@ import type { Enemy, SnowBankData, DamageNumber } from "../../types/GameState";
 import type { ElementType } from "../../data/elements";
 import type { ElementData, MageProgress } from "../../types/GameState";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
-import { createDamageNumber } from "./uiUtils";
-import { grantElementXP } from "./mutations";
+import { flushAccumulatedDamage, type DamageFlushState } from "./damageFlush";
 
-const FLUSH_INTERVAL = 5; // Flush accumulated damage every 5 ticks (250ms)
 const GROW_DURATION = 1000; // 1s to extend from top to bottom
 const SHRINK_DURATION = 1000; // 1s to disappear from top to bottom
 
-interface SnowBankProcessing {
-  accumulatedDamage: Map<string, number>;
-  ticksSinceFlush: number;
-}
-
 // Module-level tracking for damage batching (transient, not saved)
-const snowBankTracking = new Map<string, SnowBankProcessing>();
+const snowBankTracking = new Map<string, DamageFlushState>();
 
 /** Call on game reset to prevent stale tracking entries. */
 export const resetSnowBankTracking = () => {
@@ -102,21 +95,7 @@ export const processSnowBanks = (
     }
   }
 
-  // Flush accumulated damage numbers periodically
-  tracking.ticksSinceFlush++;
-  if (tracking.ticksSinceFlush >= FLUSH_INTERVAL) {
-    tracking.ticksSinceFlush = 0;
-    for (const [enemyId, accumulated] of tracking.accumulatedDamage) {
-      const enemy = enemies.find((e) => e.id === enemyId);
-      if (enemy && accumulated > 0) {
-        damageNumbers.push(
-          createDamageNumber(accumulated, enemy.x + 10, enemy.y - 10, "ice", currentTime)
-        );
-        grantElementXP(elements, "ice", accumulated, mageProgress?.ice);
-      }
-    }
-    tracking.accumulatedDamage.clear();
-  }
+  flushAccumulatedDamage(tracking, enemies, "ice", elements, currentTime, damageNumbers, mageProgress?.ice);
 
   return { activeSnowBanks: [bank], damageNumbers };
 };

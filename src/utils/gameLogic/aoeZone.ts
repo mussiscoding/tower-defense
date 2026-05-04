@@ -1,18 +1,10 @@
 import type { Enemy, AoeZoneData, DamageNumber } from "../../types/GameState";
 import type { ElementType } from "../../data/elements";
 import type { ElementData, MageProgress } from "../../types/GameState";
-import { createDamageNumber } from "./uiUtils";
-import { grantElementXP } from "./mutations";
-
-const FLUSH_INTERVAL = 5; // Flush accumulated damage every 5 ticks (250ms)
-
-interface AoeZoneProcessing {
-  accumulatedDamage: Map<string, number>;
-  ticksSinceFlush: number;
-}
+import { flushAccumulatedDamage, type DamageFlushState } from "./damageFlush";
 
 // Module-level tracking for damage batching (transient, not saved)
-const aoeZoneTracking = new Map<string, AoeZoneProcessing>();
+const aoeZoneTracking = new Map<string, DamageFlushState>();
 
 /** Call on game reset to prevent stale tracking entries. */
 export const resetAoeZoneTracking = () => {
@@ -78,21 +70,7 @@ export const processAoeZones = (
       }
     }
 
-    // Flush accumulated damage numbers periodically
-    tracking.ticksSinceFlush++;
-    if (tracking.ticksSinceFlush >= FLUSH_INTERVAL) {
-      tracking.ticksSinceFlush = 0;
-      for (const [enemyId, accumulated] of tracking.accumulatedDamage) {
-        const enemy = enemies.find((e) => e.id === enemyId);
-        if (enemy && accumulated > 0) {
-          damageNumbers.push(
-            createDamageNumber(accumulated, enemy.x + 10, enemy.y - 10, zone.elementType, currentTime)
-          );
-          grantElementXP(elements, zone.elementType, accumulated, mageProgress?.[zone.elementType]);
-        }
-      }
-      tracking.accumulatedDamage.clear();
-    }
+    flushAccumulatedDamage(tracking, enemies, zone.elementType, elements, currentTime, damageNumbers, mageProgress?.[zone.elementType]);
   }
 
   return { activeZones, damageNumbers };

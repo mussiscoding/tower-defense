@@ -2,10 +2,8 @@ import type { Enemy, TornadoData, DamageNumber } from "../../types/GameState";
 import type { ElementType } from "../../data/elements";
 import type { ElementData, MageProgress } from "../../types/GameState";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
-import { createDamageNumber } from "./uiUtils";
-import { grantElementXP } from "./mutations";
+import { flushAccumulatedDamage } from "./damageFlush";
 
-const FLUSH_INTERVAL = 5; // Flush accumulated damage every 5 ticks (250ms)
 const BOUNCE_MARGIN = 50; // Keep tornado away from top/bottom edges
 
 /**
@@ -54,22 +52,7 @@ export const processTornados = (
       }
     }
 
-    // Flush accumulated damage numbers periodically
-    tornado.ticksSinceFlush++;
-    if (tornado.ticksSinceFlush >= FLUSH_INTERVAL) {
-      tornado.ticksSinceFlush = 0;
-      for (const [enemyId, accumulated] of tornado.accumulatedDamage) {
-        const enemy = enemies.find((e) => e.id === enemyId);
-        if (enemy && accumulated > 0) {
-          damageNumbers.push(
-            createDamageNumber(accumulated, enemy.x + 10, enemy.y - 10, "air", currentTime)
-          );
-          // Grant XP for the accumulated damage
-          grantElementXP(elements, "air", accumulated, mageProgress?.air);
-        }
-      }
-      tornado.accumulatedDamage.clear();
-    }
+    flushAccumulatedDamage(tornado, enemies, "air", elements, currentTime, damageNumbers, mageProgress?.air);
   }
 
   return { activeTornados, damageNumbers };
