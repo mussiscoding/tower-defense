@@ -198,7 +198,7 @@ export interface SplashEffect {
   radius: number;
   startTime: number;
   duration: number; // milliseconds
-  style?: "earth" | "ice" | "fissure" | "earthquake"; // Visual style (defaults to earth)
+  style?: "earth" | "ice" | "fissure" | "earthquake" | "mortar"; // Visual style (defaults to earth)
   width?: number; // For fissure-style effects (line length)
   angle?: number; // Rotation in radians (0 = pointing right)
 }

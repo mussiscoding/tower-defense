@@ -353,6 +353,9 @@ export const getBestActiveSkill = (
       // Global skills are handled by processGlobalSkills, not per-defender
       if (skill.global) return false;
 
+      // Only skills with onAttack can be used when attacking a target
+      if (!skill.onAttack) return false;
+
       // Check if skill is off cooldown
       if (!isSkillOffCooldown(skill.id, defender, currentTime)) {
         return false;

@@ -257,7 +257,7 @@ const Mages: React.FC<MagesProps> = ({
                   <div className="stat-item">
                     <span className="stat-label">Effective Damage:</span>
                     <span className="stat-value">
-                      {elementData.baseStats.damage}
+                      {formatNumber(elementData.baseStats.damage)}
                     </span>
                   </div>
                   <div className="stat-item">

@@ -13,6 +13,7 @@ const SplashEffectComponent: React.FC<SplashEffectProps> = ({
   currentTime,
 }) => {
   const elapsed = currentTime - effect.startTime;
+  if (elapsed < 0) return null; // Not started yet (staggered effects)
   const progress = Math.min(elapsed / effect.duration, 1);
 
   // Early exits for styles that don't need corner/arrow calculations
@@ -45,6 +46,40 @@ const SplashEffectComponent: React.FC<SplashEffectProps> = ({
           transform: `rotate(${angleDeg}deg)`,
         }}
       />
+    );
+  }
+
+  if (effect.style === "mortar") {
+    const size = effect.radius * 1.5; // Visual slightly smaller than full splash area
+    // Targeting ring contracts from 1.5x to 1x over the first half, then impact fades
+    const ringScale = progress < 0.5 ? 1.5 - progress : 1;
+    const impactOpacity = progress >= 0.5 ? 1 - (progress - 0.5) / 0.5 : 0;
+    const ringOpacity = progress < 0.5 ? 0.6 : 0;
+    return (
+      <>
+        {/* Contracting targeting ring */}
+        <div
+          className="splash-mortar-ring"
+          style={{
+            left: `${effect.centerX - (size * ringScale) / 2}px`,
+            top: `${effect.centerY - (size * ringScale) / 2}px`,
+            width: `${size * ringScale}px`,
+            height: `${size * ringScale}px`,
+            opacity: ringOpacity,
+          }}
+        />
+        {/* Impact circle */}
+        <div
+          className="splash-mortar-impact"
+          style={{
+            left: `${effect.centerX - size / 2}px`,
+            top: `${effect.centerY - size / 2}px`,
+            width: `${size}px`,
+            height: `${size}px`,
+            opacity: impactOpacity,
+          }}
+        />
+      </>
     );
   }
 

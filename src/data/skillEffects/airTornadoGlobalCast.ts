@@ -1,6 +1,6 @@
 import type { SkillContext, TornadoData } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
-import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
+
 
 export const airTornadoGlobalCast = (
   context: SkillContext
@@ -12,9 +12,12 @@ export const airTornadoGlobalCast = (
 
   const now = Date.now();
 
-  // Spawn at random position in the play area
-  const startX = GAME_DIMENSIONS.CASTLE_WIDTH + 50 + Math.random() * (GAME_DIMENSIONS.WIDTH - GAME_DIMENSIONS.CASTLE_WIDTH - 100);
-  const startY = 50 + Math.random() * (GAME_DIMENSIONS.HEIGHT - 100);
+  // Spawn on a random alive enemy
+  const aliveEnemies = context.enemies.filter((e) => e.health > 0);
+  if (aliveEnemies.length === 0) return;
+  const target = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
+  const startX = target.x + 10;
+  const startY = target.y + 15;
   const angle = (Math.random() * Math.PI) - Math.PI / 2; // -90 to +90 degrees (always rightward)
 
   const tornado: TornadoData = {

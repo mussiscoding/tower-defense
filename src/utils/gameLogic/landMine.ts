@@ -17,6 +17,9 @@ export const processLandMines = (
 ): { activeMines: LandMineData[]; damageNumbers: DamageNumber[] } => {
   const damageNumbers: DamageNumber[] = [];
   const activeMines: LandMineData[] = [];
+  const contactRadiusSq =
+    SKILL_BASE_VALUES.LAND_MINE_CONTACT_RADIUS *
+    SKILL_BASE_VALUES.LAND_MINE_CONTACT_RADIUS;
 
   for (const mine of mines) {
     // Detonated mine: keep during explosion animation, remove after
@@ -29,9 +32,6 @@ export const processLandMines = (
     }
 
     // Not detonated: check for enemy contact
-    const contactRadiusSq =
-      SKILL_BASE_VALUES.LAND_MINE_CONTACT_RADIUS *
-      SKILL_BASE_VALUES.LAND_MINE_CONTACT_RADIUS;
     const splashRadiusSq = mine.splashRadius * mine.splashRadius;
 
     for (const enemy of enemies) {

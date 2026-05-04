@@ -42,6 +42,9 @@ export const processAoeZones = (
   }
 
   for (const zone of activeZones) {
+    // Skip zones that haven't started yet (delayed mortars, etc.)
+    if (currentTime < zone.startTime) continue;
+
     // Get or create tracking
     if (!aoeZoneTracking.has(zone.id)) {
       aoeZoneTracking.set(zone.id, {

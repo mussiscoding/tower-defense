@@ -64,13 +64,13 @@ export const calculateEnemyDensityScore = (
   allEnemies: Enemy[],
   splashRadius: number
 ): number => {
+  const splashRadiusSq = splashRadius * splashRadius;
   const nearbyEnemies = allEnemies.filter((other) => {
     if (other.id === enemy.id) return false;
 
-    const distance = Math.sqrt(
-      Math.pow(other.x - enemy.x, 2) + Math.pow(other.y - enemy.y, 2)
-    );
-    return distance <= splashRadius;
+    const dx = other.x - enemy.x;
+    const dy = other.y - enemy.y;
+    return dx * dx + dy * dy <= splashRadiusSq;
   });
 
   return nearbyEnemies.length;

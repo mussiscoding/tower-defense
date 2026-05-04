@@ -174,7 +174,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         vortexes: newVortexes,
         splashEffects: defenderSplashEffects,
         damageNumbers: defenderDamageNumbers,
-        landMines: newLandMines,
+        landMines: updatedLandMines,
       } = updateDefenders(
         state.entities.defenders,
         movedEnemies,
@@ -182,14 +182,15 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         state.tracking.predictedArrowDamage,
         state.core.purchases,
         state.core.elements,
-        attackSpeedMultiplier
+        attackSpeedMultiplier,
+        state.entities.landMines
       );
 
       state.entities.defenders = updatedDefenders;
       state.tracking.predictedArrowDamage = updatedPredictedArrowDamage;
       state.visuals.splashEffects.push(...defenderSplashEffects);
       state.visuals.damageNumbers.push(...defenderDamageNumbers);
-      state.entities.landMines.push(...newLandMines);
+      state.entities.landMines = updatedLandMines;
 
       // 6b. GLOBAL SKILLS (earthquake, lightning bolt, vortex)
       const globalResults = processGlobalSkills(

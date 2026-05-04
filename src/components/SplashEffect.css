@@ -61,6 +61,27 @@
   90% { transform: translate(-2px, 2px); }
 }
 
+.splash-mortar-ring {
+  position: absolute;
+  border: 2px solid rgba(180, 120, 50, 0.8);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.splash-mortar-impact {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(200, 140, 50, 0.7) 0%,
+    rgba(139, 90, 43, 0.4) 60%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 15;
+}
+
 @keyframes splashArrowGlow {
   0% {
     opacity: 0;

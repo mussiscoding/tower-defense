@@ -65,7 +65,8 @@ export const updateDefenders = (
   predictedArrowDamage: Map<string, number>,
   purchases: Record<string, number> = {},
   elements: Record<string, ElementData> = {},
-  attackSpeedMultiplier: number = 1
+  attackSpeedMultiplier: number = 1,
+  existingLandMines: LandMineData[] = []
 ): {
   defenders: Defender[];
   enemies: Enemy[];
@@ -82,7 +83,8 @@ export const updateDefenders = (
   const newVortexes: VortexData[] = [];
   const newSplashEffects: SplashEffect[] = [];
   const newDamageNumbers: DamageNumber[] = [];
-  const newLandMines: LandMineData[] = [];
+  // Copy existing mines so onIdle handlers can see + evict the full set
+  const allLandMines: LandMineData[] = [...existingLandMines];
 
   const updatedDefenders = defenders.map((defender) => {
     // Calculate animation frame for all defenders
@@ -122,6 +124,26 @@ export const updateDefenders = (
       ANIMATION_CONFIG.FRAME_DURATION *
       (ANIMATION_CONFIG.POST_ATTACK_FRAMES + 1);
 
+    // Helper: check if defender needs wind-up animation (was idle too long)
+    const needsWindUp = timeSinceLastAttack > attackCooldown + postAttackWindow;
+    const tryWindUp = () => {
+      if (!needsWindUp) return null;
+      const windUpDuration = Math.min(
+        ANIMATION_CONFIG.FRAME_DURATION * ANIMATION_CONFIG.PRE_ATTACK_FRAMES,
+        attackCooldown
+      );
+      const adjustedLastAttack = currentTime - (attackCooldown - windUpDuration);
+      const windUpFrame = calculateAnimationFrame(
+        { ...defender, lastAttack: adjustedLastAttack },
+        currentTime
+      );
+      return {
+        ...defender,
+        lastAttack: adjustedLastAttack,
+        currentAnimationFrame: windUpFrame,
+      };
+    };
+
     if (!target) {
       // No enemies in range — check for onIdle skills (e.g. land mines)
       const idleSkill = getActiveSkillsForElement(
@@ -137,25 +159,11 @@ export const updateDefenders = (
         };
       }
 
-      // Play wind-up animation before planting (same as normal attack)
-      if (timeSinceLastAttack > attackCooldown + postAttackWindow) {
-        const windUpDuration = Math.min(
-          ANIMATION_CONFIG.FRAME_DURATION * ANIMATION_CONFIG.PRE_ATTACK_FRAMES,
-          attackCooldown
-        );
-        const adjustedLastAttack = currentTime - (attackCooldown - windUpDuration);
-        const windUpFrame = calculateAnimationFrame(
-          { ...defender, lastAttack: adjustedLastAttack },
-          currentTime
-        );
-        return {
-          ...defender,
-          lastAttack: adjustedLastAttack,
-          currentAnimationFrame: windUpFrame,
-        };
-      }
+      // Play wind-up animation before planting
+      const windUpResult = tryWindUp();
+      if (windUpResult) return windUpResult;
 
-      // Wind-up done (or wasn't needed) — fire the onIdle handler
+      // Wind-up done — fire the onIdle handler
       const idleContext: SkillContext = {
         purchases,
         elements,
@@ -167,7 +175,7 @@ export const updateDefenders = (
         tornados: [],
         snowBanks: [],
         aoeZones: [],
-        landMines: newLandMines,
+        landMines: allLandMines,
         predictedArrowDamage: updatedPredictedArrowDamage,
         damageNumbers: [],
         coneEffects: [],
@@ -181,22 +189,9 @@ export const updateDefenders = (
       };
     }
 
-    if (timeSinceLastAttack > attackCooldown + postAttackWindow) {
-      const windUpDuration = Math.min(
-        ANIMATION_CONFIG.FRAME_DURATION * ANIMATION_CONFIG.PRE_ATTACK_FRAMES,
-        attackCooldown
-      );
-      const adjustedLastAttack = currentTime - (attackCooldown - windUpDuration);
-      const windUpFrame = calculateAnimationFrame(
-        { ...defender, lastAttack: adjustedLastAttack },
-        currentTime
-      );
-      return {
-        ...defender,
-        lastAttack: adjustedLastAttack,
-        currentAnimationFrame: windUpFrame,
-      };
-    }
+    // Play wind-up animation before attacking if needed
+    const windUpResult = tryWindUp();
+    if (windUpResult) return windUpResult;
 
     // Calculate current damage based on element level
     const element = elements[defender.type];
@@ -214,7 +209,7 @@ export const updateDefenders = (
       tornados: [],
       snowBanks: [],
       aoeZones: [],
-      landMines: newLandMines,
+      landMines: allLandMines,
       predictedArrowDamage: updatedPredictedArrowDamage,
       damageNumbers: [],
       coneEffects: [],
@@ -312,6 +307,6 @@ export const updateDefenders = (
     vortexes: newVortexes,
     splashEffects: newSplashEffects,
     damageNumbers: newDamageNumbers,
-    landMines: newLandMines,
+    landMines: allLandMines,
   };
 };
