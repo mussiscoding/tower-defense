@@ -956,7 +956,7 @@ export const achievements: AchievementDef[] = [
     name: "Legendary",
     description: "Reach level 50",
     icon: "🛡️",
-    reward: 1000000,
+    reward: 100000000,
     category: "difficulty",
     hidden: false,
     tieredGroup: "diff",

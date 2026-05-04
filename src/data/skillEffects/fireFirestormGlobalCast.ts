@@ -13,8 +13,8 @@ export const fireFirestormGlobalCast = (context: SkillContext) => {
 
   const element = context.elements["fire"];
   const baseDamage = element?.baseStats.damage || 9;
-  // Higher damage than blizzard since no slow — deal ~3x base over duration
-  const damagePerTick = Math.max(1, Math.floor((baseDamage * 3) / 100));
+  // Higher damage than blizzard since no slow — deal ~9x base over duration
+  const damagePerTick = Math.max(1, Math.floor((baseDamage * 9) / 100));
 
   const firestorm: AoeZoneData = {
     id: `firestorm_${now}_${Math.random().toString(36).substr(2, 9)}`,
