@@ -1,6 +1,6 @@
 .game-area {
-  width: 1000px; /* Fixed width for consistent gameplay */
-  height: 600px; /* Fixed height for consistent gameplay */
+  width: 1000px; /* Must match GAME_DIMENSIONS.WIDTH in gameDimensions.ts */
+  height: 600px; /* Must match GAME_DIMENSIONS.HEIGHT in gameDimensions.ts */
   background: linear-gradient(135deg, #3a5f3a 0%, #2d4a2d 100%);
   position: relative;
   overflow: hidden;

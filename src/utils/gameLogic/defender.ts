@@ -158,6 +158,7 @@ export const updateDefenders = (
       vortexes: [],
       tornados: [],
       snowBanks: [],
+      aoeZones: [],
       predictedArrowDamage: updatedPredictedArrowDamage,
       damageNumbers: [],
       coneEffects: [],

@@ -21,6 +21,7 @@ import DamageNumber from "./DamageNumber";
 import VortexEffect from "./VortexEffect";
 import TornadoEffect from "./TornadoEffect";
 import SnowBankEffect from "./SnowBankEffect";
+import AoeZoneEffect from "./AoeZoneEffect";
 import ConeEffectComponent from "./ConeEffect";
 import MergeAnimationComponent from "./MergeAnimation";
 import { createLevelUpAnimation, createFloatingText } from "../utils/gameLogic";
@@ -36,6 +37,8 @@ import {
   processTornados,
   processSnowBanks,
   resetSnowBankTracking,
+  processAoeZones,
+  resetAoeZoneTracking,
   getArrowProgress,
   processArrowImpacts,
   handleEnemyDeath,
@@ -198,6 +201,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
       state.entities.vortexes.push(...globalResults.vortexes);
       state.entities.tornados.push(...globalResults.tornados);
       state.entities.snowBanks.push(...globalResults.snowBanks);
+      state.entities.aoeZones.push(...globalResults.aoeZones);
       if (globalResults.attackSpeedBuff) {
         state.entities.attackSpeedBuff = globalResults.attackSpeedBuff;
       }
@@ -223,6 +227,17 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
       );
       state.entities.snowBanks = snowBankResults.activeSnowBanks;
       state.visuals.damageNumbers.push(...snowBankResults.damageNumbers);
+
+      // 6e. PROCESS AOE ZONES (blizzard, firestorm — slow + damage enemies in radius)
+      const aoeZoneResults = processAoeZones(
+        state.entities.aoeZones,
+        enemiesAfterDefenderAttacks,
+        state.core.elements,
+        now,
+        state.core.mageProgress
+      );
+      state.entities.aoeZones = aoeZoneResults.activeZones;
+      state.visuals.damageNumbers.push(...aoeZoneResults.damageNumbers);
 
       // Capture previous element levels before arrow processing
       const previousElementLevels = {
@@ -335,6 +350,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         vortexes: [],
         tornados: [],
         snowBanks: [],
+        aoeZones: [],
         predictedArrowDamage: finalPredictedArrowDamage,
         damageNumbers: state.visuals.damageNumbers,
         coneEffects: state.visuals.coneEffects,
@@ -381,7 +397,9 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         state.entities.vortexes = [];
         state.entities.tornados = [];
         state.entities.snowBanks = [];
+        state.entities.aoeZones = [];
         resetSnowBankTracking();
+        resetAoeZoneTracking();
         state.entities.spawnedPowerUp = null;
         state.core.activePowerUps = [];
         state.tracking.predictedArrowDamage = new Map();
@@ -772,6 +790,14 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
           <SnowBankEffect
             key={snowBank.id}
             snowBank={snowBank}
+            currentTime={Date.now()}
+          />
+        ))}
+
+        {entities.aoeZones?.map((zone) => (
+          <AoeZoneEffect
+            key={zone.id}
+            zone={zone}
             currentTime={Date.now()}
           />
         ))}

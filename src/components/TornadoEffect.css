@@ -9,11 +9,11 @@
   width: 64px;
   height: 64px;
   background-image: url("../assets/effects/tornadoBlue.png");
-  background-size: 256px 64px; /* 4 frames scaled 2x */
+  background-size: 320px 64px; /* 5 frames at 125x125, scaled to 64px */
   background-repeat: no-repeat;
   image-rendering: pixelated;
   filter: drop-shadow(0 0 8px rgba(100, 200, 255, 0.5));
-  animation: tornadoSpin 0.4s steps(4) infinite;
+  animation: tornadoSpin 0.5s steps(5) infinite;
 }
 
 @keyframes tornadoSpin {
@@ -21,7 +21,7 @@
     background-position-x: 0;
   }
   to {
-    background-position-x: -256px;
+    background-position-x: -320px;
   }
 }
 

@@ -47,6 +47,9 @@ export { processTornados } from "./tornado";
 // Snow Bank
 export { processSnowBanks, getSnowBankYExtent, resetSnowBankTracking } from "./snowBank";
 
+// AOE Zones (blizzard, firestorm, etc.)
+export { processAoeZones, resetAoeZoneTracking } from "./aoeZone";
+
 // Power-up functions
 export {
   getDamageMultiplier,

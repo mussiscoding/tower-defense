@@ -25,9 +25,7 @@ export const saveGame = (state: GameState): void => {
         // Don't save vortexes - they're transient
       },
       tracking: {
-        predictedArrowDamage: Array.from(
-          state.tracking.predictedArrowDamage.entries()
-        ),
+        // predictedArrowDamage not saved - invalid without arrows which are transient
         globalSkillCooldowns: state.tracking.globalSkillCooldowns,
       },
       // Visual effects are NOT saved - they're ephemeral
@@ -143,10 +141,11 @@ export const loadGame = (): GameState | null => {
         vortexes: [], // Always start fresh - vortexes are transient
         tornados: [], // Always start fresh - tornados are transient
         snowBanks: [], // Always start fresh - snow banks are transient
+        aoeZones: [], // Always start fresh - AOE zones are transient
         spawnedPowerUp: null, // Transient - not saved
       },
       tracking: {
-        predictedArrowDamage: new Map(parsed.tracking?.predictedArrowDamage ?? []),
+        predictedArrowDamage: new Map(), // Always start fresh - predictions are invalid without arrows
         globalSkillCooldowns: parsed.tracking?.globalSkillCooldowns ?? {},
       },
       visuals: createInitialVisuals(), // Always start fresh - visuals are ephemeral

@@ -1,6 +1,6 @@
-// Game area dimensions
+// Game area dimensions — must match .game-area in GameArea.css
 export const GAME_DIMENSIONS = {
-  WIDTH: 800,
+  WIDTH: 1000,
   HEIGHT: 600,
   CASTLE_WIDTH: 75,
   DEFENDER_SPAWN_X: 30, // X position where defenders spawn (50% of castle width)

@@ -7,6 +7,7 @@ import type {
   VortexData,
   TornadoData,
   SnowBankData,
+  AoeZoneData,
   AttackSpeedBuff,
   GoldPopup,
   XpPopup,
@@ -83,6 +84,7 @@ export interface EntityState {
   vortexes: VortexData[];
   tornados: TornadoData[];
   snowBanks: SnowBankData[];
+  aoeZones: AoeZoneData[];
   attackSpeedBuff?: AttackSpeedBuff;
   spawnedPowerUp: SpawnedPowerUp | null;
 }

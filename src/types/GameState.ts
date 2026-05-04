@@ -250,6 +250,18 @@ export interface SnowBankData {
   damagePerTick: number; // damage per game tick (50ms)
 }
 
+export interface AoeZoneData {
+  id: string;
+  x: number;
+  y: number;
+  radius: number;
+  startTime: number;
+  duration: number;
+  slowEffect: number;
+  damagePerTick: number;
+  elementType: ElementType;
+}
+
 export interface AttackSpeedBuff {
   startTime: number;
   duration: number;
@@ -295,6 +307,7 @@ export interface SkillContext {
   vortexes: VortexData[]; // For skills that create vortex effects
   tornados: TornadoData[]; // For skills that create tornado effects
   snowBanks: SnowBankData[]; // For skills that create snow bank zones
+  aoeZones: AoeZoneData[]; // For skills that create AOE zone effects (blizzard, firestorm, etc.)
   attackSpeedBuff?: AttackSpeedBuff; // For skills that apply attack speed buffs
   bonusDamage: BonusDamage[];
   predictedArrowDamage: Map<string, number>;

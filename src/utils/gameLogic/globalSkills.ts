@@ -1,4 +1,4 @@
-import type { Enemy, SkillContext, SplashEffect, DamageNumber, VortexData, TornadoData, SnowBankData, AttackSpeedBuff, MageProgress } from "../../types/GameState";
+import type { Enemy, SkillContext, SplashEffect, DamageNumber, VortexData, TornadoData, SnowBankData, AoeZoneData, AttackSpeedBuff, MageProgress } from "../../types/GameState";
 import type { ElementType } from "../../data/elements";
 import type { ElementData } from "../../types/GameState";
 import { allSkills } from "../../data/allSkills";
@@ -12,6 +12,7 @@ export interface GlobalSkillResults {
   vortexes: VortexData[];
   tornados: TornadoData[];
   snowBanks: SnowBankData[];
+  aoeZones: AoeZoneData[];
   attackSpeedBuff?: AttackSpeedBuff;
 }
 
@@ -72,6 +73,7 @@ export const processGlobalSkills = (
     vortexes: [],
     tornados: [],
     snowBanks: [],
+    aoeZones: [],
   };
 
   // Only process if there are enemies alive
@@ -93,6 +95,7 @@ export const processGlobalSkills = (
       vortexes: [],
       tornados: [],
       snowBanks: [],
+      aoeZones: [],
       predictedArrowDamage: new Map(),
       damageNumbers: [],
       coneEffects: [],
@@ -105,6 +108,7 @@ export const processGlobalSkills = (
     results.vortexes.push(...skillContext.vortexes);
     results.tornados.push(...skillContext.tornados);
     results.snowBanks.push(...skillContext.snowBanks);
+    results.aoeZones.push(...skillContext.aoeZones);
     if (skillContext.attackSpeedBuff) {
       results.attackSpeedBuff = skillContext.attackSpeedBuff;
     }

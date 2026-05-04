@@ -1,0 +1,16 @@
+.aoe-zone-effect {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(100, 180, 255, 0.6) 0%, rgba(60, 140, 220, 0.3) 60%, rgba(40, 100, 200, 0) 100%);
+  border: 2px solid rgba(120, 200, 255, 0.5);
+  pointer-events: none;
+}
+
+.aoe-zone-effect--ice {
+  /* Default blue style — same as base, explicit for clarity */
+}
+
+.aoe-zone-effect--fire {
+  background: radial-gradient(circle, rgba(255, 140, 50, 0.6) 0%, rgba(220, 80, 30, 0.3) 60%, rgba(200, 50, 10, 0) 100%);
+  border: 2px solid rgba(255, 160, 80, 0.5);
+}
