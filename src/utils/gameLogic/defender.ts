@@ -6,6 +6,7 @@ import type {
   VortexData,
   SplashEffect,
   DamageNumber,
+  LandMineData,
 } from "../../types/GameState";
 import type { ElementType } from "../../data/elements";
 import { getDefenderData } from "../../data/defenders";
@@ -73,6 +74,7 @@ export const updateDefenders = (
   vortexes: VortexData[];
   splashEffects: SplashEffect[];
   damageNumbers: DamageNumber[];
+  landMines: LandMineData[];
 } => {
   const currentEnemies = [...enemies];
   const newArrows: Arrow[] = [];
@@ -80,6 +82,7 @@ export const updateDefenders = (
   const newVortexes: VortexData[] = [];
   const newSplashEffects: SplashEffect[] = [];
   const newDamageNumbers: DamageNumber[] = [];
+  const newLandMines: LandMineData[] = [];
 
   const updatedDefenders = defenders.map((defender) => {
     // Calculate animation frame for all defenders
@@ -110,13 +113,6 @@ export const updateDefenders = (
             currentEnemies,
             updatedPredictedArrowDamage
           );
-    if (!target) {
-      return {
-        ...defender,
-        currentAnimationFrame: frame,
-      };
-    }
-
     // If the defender was idle (cooldown expired long ago), start the wind-up
     // animation instead of attacking instantly. Set lastAttack so the cooldown
     // expires after the wind-up plays, then the next tick will fire normally.
@@ -125,6 +121,65 @@ export const updateDefenders = (
     const postAttackWindow =
       ANIMATION_CONFIG.FRAME_DURATION *
       (ANIMATION_CONFIG.POST_ATTACK_FRAMES + 1);
+
+    if (!target) {
+      // No enemies in range — check for onIdle skills (e.g. land mines)
+      const idleSkill = getActiveSkillsForElement(
+        defender.type,
+        purchases,
+        "active"
+      ).find((skill) => skill.onIdle && !skill.global);
+
+      if (!idleSkill) {
+        return {
+          ...defender,
+          currentAnimationFrame: frame,
+        };
+      }
+
+      // Play wind-up animation before planting (same as normal attack)
+      if (timeSinceLastAttack > attackCooldown + postAttackWindow) {
+        const windUpDuration = Math.min(
+          ANIMATION_CONFIG.FRAME_DURATION * ANIMATION_CONFIG.PRE_ATTACK_FRAMES,
+          attackCooldown
+        );
+        const adjustedLastAttack = currentTime - (attackCooldown - windUpDuration);
+        const windUpFrame = calculateAnimationFrame(
+          { ...defender, lastAttack: adjustedLastAttack },
+          currentTime
+        );
+        return {
+          ...defender,
+          lastAttack: adjustedLastAttack,
+          currentAnimationFrame: windUpFrame,
+        };
+      }
+
+      // Wind-up done (or wasn't needed) — fire the onIdle handler
+      const idleContext: SkillContext = {
+        purchases,
+        elements,
+        enemies: currentEnemies,
+        arrows: newArrows,
+        splashEffects: [],
+        bonusDamage: [],
+        vortexes: [],
+        tornados: [],
+        snowBanks: [],
+        aoeZones: [],
+        landMines: newLandMines,
+        predictedArrowDamage: updatedPredictedArrowDamage,
+        damageNumbers: [],
+        coneEffects: [],
+      };
+      idleSkill.onIdle!(defender, idleContext);
+
+      return {
+        ...defender,
+        lastAttack: currentTime,
+        currentAnimationFrame: frame,
+      };
+    }
 
     if (timeSinceLastAttack > attackCooldown + postAttackWindow) {
       const windUpDuration = Math.min(
@@ -159,6 +214,7 @@ export const updateDefenders = (
       tornados: [],
       snowBanks: [],
       aoeZones: [],
+      landMines: newLandMines,
       predictedArrowDamage: updatedPredictedArrowDamage,
       damageNumbers: [],
       coneEffects: [],
@@ -256,5 +312,6 @@ export const updateDefenders = (
     vortexes: newVortexes,
     splashEffects: newSplashEffects,
     damageNumbers: newDamageNumbers,
+    landMines: newLandMines,
   };
 };

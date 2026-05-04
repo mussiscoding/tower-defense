@@ -50,6 +50,9 @@ export { processSnowBanks, getSnowBankYExtent, resetSnowBankTracking } from "./s
 // AOE Zones (blizzard, firestorm, etc.)
 export { processAoeZones, resetAoeZoneTracking } from "./aoeZone";
 
+// Land Mines
+export { processLandMines } from "./landMine";
+
 // Power-up functions
 export {
   getDamageMultiplier,

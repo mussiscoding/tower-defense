@@ -29,6 +29,7 @@ import { airDoubleAttackSpeedGlobalCast } from "./skillEffects/airDoubleAttackSp
 import { iceSnowBankGlobalCast } from "./skillEffects/iceSnowBankGlobalCast";
 import { iceBlizzardGlobalCast } from "./skillEffects/iceBlizzardGlobalCast";
 import { fireFirestormGlobalCast } from "./skillEffects/fireFirestormGlobalCast";
+import { earthLandMinesOnIdle } from "./skillEffects/earthLandMinesOnIdle";
 
 // Centralized skill base values - single source of truth
 export const SKILL_BASE_VALUES = {
@@ -71,6 +72,10 @@ export const SKILL_BASE_VALUES = {
   FIRE_FIRESTORM_DURATION: 5000,
   FIRE_FIRESTORM_RADIUS: 40,
   ICE_ABSOLUTE_ZERO_DURATION: 2000,
+  EARTH_LAND_MINE_CAP: 3,
+  LAND_MINE_CONTACT_RADIUS: 20,
+  LAND_MINE_SPLASH_RADIUS: 50,
+  LAND_MINE_EXPLOSION_DURATION: 320, // 4 frames at 80ms
 } as const;
 
 export const allSkills: Skill[] = [
@@ -341,6 +346,10 @@ export const allSkills: Skill[] = [
     unlockRequirements: { earth: 15 },
     icon: "3",
     category: "active",
+    statName: "Max Mines",
+    baseValue: SKILL_BASE_VALUES.EARTH_LAND_MINE_CAP,
+    unit: "",
+    onIdle: earthLandMinesOnIdle,
   }),
   createSkill({
     id: "earth_smart_targeting",
@@ -587,6 +596,7 @@ function createSkill(config: {
   onGlobalCast?: (context: SkillContext) => void;
   onEnemyDeath?: (enemy: Enemy, context: SkillContext) => void;
   canCast?: (defender: Defender, context: SkillContext) => boolean;
+  onIdle?: (defender: Defender, context: SkillContext) => void;
 }): Skill {
   const skill: Skill = {
     id: config.id,
@@ -608,6 +618,7 @@ function createSkill(config: {
   if (config.onGlobalCast) skill.onGlobalCast = config.onGlobalCast;
   if (config.onEnemyDeath) skill.onEnemyDeath = config.onEnemyDeath;
   if (config.canCast) skill.canCast = config.canCast;
+  if (config.onIdle) skill.onIdle = config.onIdle;
 
   // Add static cooldown - dynamic calculation happens in defender logic
   if (config.cooldown !== undefined) {

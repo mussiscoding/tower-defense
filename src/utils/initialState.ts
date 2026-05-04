@@ -67,6 +67,7 @@ export const createInitialEntityState = (): EntityState => ({
   tornados: [],
   snowBanks: [],
   aoeZones: [],
+  landMines: [],
   spawnedPowerUp: null,
 });
 

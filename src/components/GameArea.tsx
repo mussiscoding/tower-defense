@@ -22,6 +22,7 @@ import VortexEffect from "./VortexEffect";
 import TornadoEffect from "./TornadoEffect";
 import SnowBankEffect from "./SnowBankEffect";
 import AoeZoneEffect from "./AoeZoneEffect";
+import LandMineEffect from "./LandMineEffect";
 import ConeEffectComponent from "./ConeEffect";
 import MergeAnimationComponent from "./MergeAnimation";
 import { createLevelUpAnimation, createFloatingText } from "../utils/gameLogic";
@@ -39,6 +40,7 @@ import {
   resetSnowBankTracking,
   processAoeZones,
   resetAoeZoneTracking,
+  processLandMines,
   getArrowProgress,
   processArrowImpacts,
   handleEnemyDeath,
@@ -172,6 +174,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         vortexes: newVortexes,
         splashEffects: defenderSplashEffects,
         damageNumbers: defenderDamageNumbers,
+        landMines: newLandMines,
       } = updateDefenders(
         state.entities.defenders,
         movedEnemies,
@@ -186,6 +189,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
       state.tracking.predictedArrowDamage = updatedPredictedArrowDamage;
       state.visuals.splashEffects.push(...defenderSplashEffects);
       state.visuals.damageNumbers.push(...defenderDamageNumbers);
+      state.entities.landMines.push(...newLandMines);
 
       // 6b. GLOBAL SKILLS (earthquake, lightning bolt, vortex)
       const globalResults = processGlobalSkills(
@@ -238,6 +242,17 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
       );
       state.entities.aoeZones = aoeZoneResults.activeZones;
       state.visuals.damageNumbers.push(...aoeZoneResults.damageNumbers);
+
+      // 6f. PROCESS LAND MINES (contact detonation, splash damage)
+      const landMineResults = processLandMines(
+        state.entities.landMines,
+        enemiesAfterDefenderAttacks,
+        state.core.elements,
+        now,
+        state.core.mageProgress
+      );
+      state.entities.landMines = landMineResults.activeMines;
+      state.visuals.damageNumbers.push(...landMineResults.damageNumbers);
 
       // Capture previous element levels before arrow processing
       const previousElementLevels = {
@@ -351,6 +366,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         tornados: [],
         snowBanks: [],
         aoeZones: [],
+        landMines: [],
         predictedArrowDamage: finalPredictedArrowDamage,
         damageNumbers: state.visuals.damageNumbers,
         coneEffects: state.visuals.coneEffects,
@@ -398,6 +414,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         state.entities.tornados = [];
         state.entities.snowBanks = [];
         state.entities.aoeZones = [];
+        state.entities.landMines = [];
         resetSnowBankTracking();
         resetAoeZoneTracking();
         state.entities.spawnedPowerUp = null;
@@ -798,6 +815,14 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
           <AoeZoneEffect
             key={zone.id}
             zone={zone}
+            currentTime={Date.now()}
+          />
+        ))}
+
+        {entities.landMines?.map((mine) => (
+          <LandMineEffect
+            key={mine.id}
+            mine={mine}
             currentTime={Date.now()}
           />
         ))}

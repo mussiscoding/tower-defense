@@ -15,3 +15,4 @@ export * from "./iceSnowBankGlobalCast";
 export * from "./iceBlizzardGlobalCast";
 export * from "./fireFirestormGlobalCast";
 export * from "./iceAbsoluteZeroGlobalCast";
+export * from "./earthLandMinesOnIdle";

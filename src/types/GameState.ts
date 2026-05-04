@@ -250,6 +250,16 @@ export interface SnowBankData {
   damagePerTick: number; // damage per game tick (50ms)
 }
 
+export interface LandMineData {
+  id: string;
+  x: number;
+  y: number;
+  damage: number;
+  splashRadius: number;
+  plantedTime: number;
+  detonatedTime?: number; // When set, mine has detonated — explosion animation plays before removal
+}
+
 export interface AoeZoneData {
   id: string;
   x: number;
@@ -308,6 +318,7 @@ export interface SkillContext {
   tornados: TornadoData[]; // For skills that create tornado effects
   snowBanks: SnowBankData[]; // For skills that create snow bank zones
   aoeZones: AoeZoneData[]; // For skills that create AOE zone effects (blizzard, firestorm, etc.)
+  landMines: LandMineData[]; // For skills that create land mines
   attackSpeedBuff?: AttackSpeedBuff; // For skills that apply attack speed buffs
   bonusDamage: BonusDamage[];
   predictedArrowDamage: Map<string, number>;
@@ -346,4 +357,5 @@ export interface Skill {
   onHit?: (enemy: Enemy, damage: number, context: SkillContext) => void;
   onEnemyDeath?: (enemy: Enemy, context: SkillContext) => void;
   canCast?: (defender: Defender, context: SkillContext) => boolean;
+  onIdle?: (defender: Defender, context: SkillContext) => void;
 }

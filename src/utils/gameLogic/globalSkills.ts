@@ -96,6 +96,7 @@ export const processGlobalSkills = (
       tornados: [],
       snowBanks: [],
       aoeZones: [],
+      landMines: [],
       predictedArrowDamage: new Map(),
       damageNumbers: [],
       coneEffects: [],
