@@ -1,0 +1,12 @@
+.snow-bank-container {
+  position: absolute;
+  pointer-events: none;
+}
+
+.snow-bank-tile {
+  position: absolute;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  opacity: 1;
+}

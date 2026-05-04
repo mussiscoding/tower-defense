@@ -225,6 +225,37 @@ export interface ConeEffect {
   duration: number;
 }
 
+export interface TornadoData {
+  id: string;
+  x: number;
+  y: number;
+  radius: number;
+  damagePerTick: number;
+  speed: number;
+  startTime: number;
+  duration: number;
+  directionX: number;
+  directionY: number;
+  accumulatedDamage: Map<string, number>; // enemy_id -> accumulated damage for batching
+  ticksSinceFlush: number;
+}
+
+export interface SnowBankData {
+  id: string;
+  x: number;           // X position of the vertical line center
+  width: number;       // thickness of the wall (e.g. 40px)
+  startTime: number;
+  duration: number;    // how long it persists (e.g. 5s)
+  slowEffect: number;  // slow percentage while inside
+  damagePerTick: number; // damage per game tick (50ms)
+}
+
+export interface AttackSpeedBuff {
+  startTime: number;
+  duration: number;
+  multiplier: number;
+}
+
 export interface BonusDamage {
   amount: number;
   x: number;
@@ -262,6 +293,9 @@ export interface SkillContext {
   elements: Record<ElementType, ElementData>;
   splashEffects: SplashEffect[]; // For skills that create splash effects
   vortexes: VortexData[]; // For skills that create vortex effects
+  tornados: TornadoData[]; // For skills that create tornado effects
+  snowBanks: SnowBankData[]; // For skills that create snow bank zones
+  attackSpeedBuff?: AttackSpeedBuff; // For skills that apply attack speed buffs
   bonusDamage: BonusDamage[];
   predictedArrowDamage: Map<string, number>;
   damageNumbers: DamageNumber[];

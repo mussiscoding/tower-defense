@@ -41,6 +41,12 @@ export { handleCastleDestruction } from "./gameState";
 // Global skills
 export { processGlobalSkills } from "./globalSkills";
 
+// Tornado
+export { processTornados } from "./tornado";
+
+// Snow Bank
+export { processSnowBanks, getSnowBankYExtent, resetSnowBankTracking } from "./snowBank";
+
 // Power-up functions
 export {
   getDamageMultiplier,

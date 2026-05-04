@@ -1,4 +1,4 @@
-import type { Enemy, SkillContext, SplashEffect, DamageNumber, VortexData, MageProgress } from "../../types/GameState";
+import type { Enemy, SkillContext, SplashEffect, DamageNumber, VortexData, TornadoData, SnowBankData, AttackSpeedBuff, MageProgress } from "../../types/GameState";
 import type { ElementType } from "../../data/elements";
 import type { ElementData } from "../../types/GameState";
 import { allSkills } from "../../data/allSkills";
@@ -10,6 +10,9 @@ export interface GlobalSkillResults {
   splashEffects: SplashEffect[];
   damageNumbers: DamageNumber[];
   vortexes: VortexData[];
+  tornados: TornadoData[];
+  snowBanks: SnowBankData[];
+  attackSpeedBuff?: AttackSpeedBuff;
 }
 
 /**
@@ -67,6 +70,8 @@ export const processGlobalSkills = (
     splashEffects: [],
     damageNumbers: [],
     vortexes: [],
+    tornados: [],
+    snowBanks: [],
   };
 
   // Only process if there are enemies alive
@@ -86,6 +91,8 @@ export const processGlobalSkills = (
       splashEffects: [],
       bonusDamage: [],
       vortexes: [],
+      tornados: [],
+      snowBanks: [],
       predictedArrowDamage: new Map(),
       damageNumbers: [],
       coneEffects: [],
@@ -96,6 +103,11 @@ export const processGlobalSkills = (
     // Collect results
     results.splashEffects.push(...skillContext.splashEffects);
     results.vortexes.push(...skillContext.vortexes);
+    results.tornados.push(...skillContext.tornados);
+    results.snowBanks.push(...skillContext.snowBanks);
+    if (skillContext.attackSpeedBuff) {
+      results.attackSpeedBuff = skillContext.attackSpeedBuff;
+    }
 
     // Grant XP and create damage numbers from bonus damage
     for (const bonus of skillContext.bonusDamage) {

@@ -141,6 +141,8 @@ export const loadGame = (): GameState | null => {
         defenders,
         arrows: [], // Always start fresh - arrows are transient
         vortexes: [], // Always start fresh - vortexes are transient
+        tornados: [], // Always start fresh - tornados are transient
+        snowBanks: [], // Always start fresh - snow banks are transient
         spawnedPowerUp: null, // Transient - not saved
       },
       tracking: {

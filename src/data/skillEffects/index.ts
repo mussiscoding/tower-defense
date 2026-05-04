@@ -7,5 +7,8 @@ export * from "./icePermafrostOnHit";
 export * from "./earthSplashOnHit";
 export * from "./airBurstOnAttack";
 export * from "./airCriticalHitOnHit";
+export * from "./airDoubleAttackSpeedGlobalCast";
 export * from "./vortexGlobalCast";
 export * from "./earthEarthquakeGlobalCast";
+export * from "./airTornadoGlobalCast";
+export * from "./iceSnowBankGlobalCast";

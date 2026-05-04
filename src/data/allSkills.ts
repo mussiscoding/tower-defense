@@ -21,6 +21,9 @@ import {
 } from "./skillEffects";
 import { earthFissureOnAttack, earthFissureCanCast } from "./skillEffects/earthFissureOnAttack";
 import { earthEarthquakeGlobalCast } from "./skillEffects/earthEarthquakeGlobalCast";
+import { airTornadoGlobalCast } from "./skillEffects/airTornadoGlobalCast";
+import { airDoubleAttackSpeedGlobalCast } from "./skillEffects/airDoubleAttackSpeedGlobalCast";
+import { iceSnowBankGlobalCast } from "./skillEffects/iceSnowBankGlobalCast";
 
 // Centralized skill base values - single source of truth
 export const SKILL_BASE_VALUES = {
@@ -45,6 +48,16 @@ export const SKILL_BASE_VALUES = {
   EARTH_FISSURE_HITS: 5,
   EARTH_FISSURE_BAND: 30, // +/- pixels from defender Y
   EARTH_EARTHQUAKE_COOLDOWN: 90000,
+  AIR_DOUBLE_SPEED_COOLDOWN: 30000,
+  AIR_DOUBLE_SPEED_DURATION: 6000,
+  AIR_TORNADO_COOLDOWN: 90000,
+  AIR_TORNADO_DURATION: 15000,
+  AIR_TORNADO_SPEED: 5,
+  AIR_TORNADO_RADIUS: 40,
+  ICE_SNOW_BANK_COOLDOWN: 20000,
+  ICE_SNOW_BANK_DURATION: 5000,
+  ICE_SNOW_BANK_WIDTH: 40,
+  ICE_SNOW_BANK_SLOW: 50,
 } as const;
 
 export const allSkills: Skill[] = [
@@ -205,14 +218,21 @@ export const allSkills: Skill[] = [
     onEnemyDeath: shatterOnEnemyDeath,
   }),
   createSkill({
-    id: "ice_damage_upgrade",
-    name: "Ice Damage Enhancement",
-    description: "[TBD - Ice Damage Upgrade]",
+    id: "ice_snow_bank",
+    name: "Snow Bank",
+    description: "Creates a vertical wall that slows and damages enemies passing through",
     cost: 75000,
     unlockRequirements: { ice: 35 },
-
+    prerequisiteSkill: "ice_slow",
     icon: "4",
-    category: "attack_modifier",
+    category: "active",
+    priority: 3,
+    cooldown: SKILL_BASE_VALUES.ICE_SNOW_BANK_COOLDOWN,
+    global: true,
+    statName: "Duration",
+    baseValue: SKILL_BASE_VALUES.ICE_SNOW_BANK_DURATION / 1000,
+    unit: "s",
+    onGlobalCast: iceSnowBankGlobalCast,
   }),
   createSkill({
     id: "ice_critical_vulnerability",
@@ -312,23 +332,32 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "air_double_attack_speed",
     name: "Double Attack Speed",
-    description: "Double the attack speed of neighboring mages",
-    cost: 75000,
-    unlockRequirements: { air: 35 },
-
+    description: "All mages attack at 2x speed for 6 seconds",
+    cost: 500,
+    unlockRequirements: { air: 5 },
     icon: "4",
-    category: "attack_modifier",
+    category: "active",
+    priority: 3,
+    cooldown: SKILL_BASE_VALUES.AIR_DOUBLE_SPEED_COOLDOWN,
+    global: true,
+    statName: "Duration",
+    baseValue: SKILL_BASE_VALUES.AIR_DOUBLE_SPEED_DURATION / 1000,
+    unit: "s",
+    onGlobalCast: airDoubleAttackSpeedGlobalCast,
   }),
   createSkill({
-    id: "air_smart_burst_targeting",
-    name: "Smart Burst Targeting",
-    description:
-      "Burst arrows can target different enemies based on predicted damage",
+    id: "air_tornado",
+    name: "Tornado",
+    description: "Summons a tornado that bounces across the battlefield damaging enemies",
     cost: 250000,
     unlockRequirements: { air: 55 },
-
     icon: "6",
-    category: "attack_modifier",
+    category: "active",
+    priority: 4,
+    cooldown: SKILL_BASE_VALUES.AIR_TORNADO_COOLDOWN,
+    cooldownUpgradeId: "air_tornado_cooldown_upgrade",
+    global: true,
+    onGlobalCast: airTornadoGlobalCast,
   }),
   createSkill({
     id: "air_bonus_1",

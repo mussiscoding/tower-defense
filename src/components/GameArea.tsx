@@ -19,6 +19,8 @@ import FloatingText from "./FloatingText";
 import UpgradeFireworks from "./UpgradeFireworks";
 import DamageNumber from "./DamageNumber";
 import VortexEffect from "./VortexEffect";
+import TornadoEffect from "./TornadoEffect";
+import SnowBankEffect from "./SnowBankEffect";
 import ConeEffectComponent from "./ConeEffect";
 import MergeAnimationComponent from "./MergeAnimation";
 import { createLevelUpAnimation, createFloatingText } from "../utils/gameLogic";
@@ -31,6 +33,9 @@ import {
   spawnSplitterChildren,
   updateDefenders,
   processGlobalSkills,
+  processTornados,
+  processSnowBanks,
+  resetSnowBankTracking,
   getArrowProgress,
   processArrowImpacts,
   handleEnemyDeath,
@@ -79,7 +84,14 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
 
       // POWER-UP MULTIPLIERS (compute once per tick; element-specific ones computed inside arrow processing)
       const goldMultiplier = getGoldMultiplier(state.core.activePowerUps, now);
-      const attackSpeedMultiplier = getAttackSpeedMultiplier(state.core.activePowerUps, now);
+      let attackSpeedMultiplier = getAttackSpeedMultiplier(state.core.activePowerUps, now);
+
+      // Apply air Double Attack Speed buff if active
+      if (state.entities.attackSpeedBuff && now < state.entities.attackSpeedBuff.startTime + state.entities.attackSpeedBuff.duration) {
+        attackSpeedMultiplier *= state.entities.attackSpeedBuff.multiplier;
+      } else if (state.entities.attackSpeedBuff) {
+        state.entities.attackSpeedBuff = undefined;
+      }
 
       // POWER-UP EXPIRY
       state.core.activePowerUps = filterExpiredPowerUps(state.core.activePowerUps, now);
@@ -184,6 +196,33 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
       state.visuals.splashEffects.push(...globalResults.splashEffects);
       state.visuals.damageNumbers.push(...globalResults.damageNumbers);
       state.entities.vortexes.push(...globalResults.vortexes);
+      state.entities.tornados.push(...globalResults.tornados);
+      state.entities.snowBanks.push(...globalResults.snowBanks);
+      if (globalResults.attackSpeedBuff) {
+        state.entities.attackSpeedBuff = globalResults.attackSpeedBuff;
+      }
+
+      // 6c. PROCESS TORNADOS (movement, damage, batched damage numbers)
+      const tornadoResults = processTornados(
+        state.entities.tornados,
+        enemiesAfterDefenderAttacks,
+        state.core.elements,
+        now,
+        state.core.mageProgress
+      );
+      state.entities.tornados = tornadoResults.activeTornados;
+      state.visuals.damageNumbers.push(...tornadoResults.damageNumbers);
+
+      // 6d. PROCESS SNOW BANKS (slow + damage enemies inside)
+      const snowBankResults = processSnowBanks(
+        state.entities.snowBanks,
+        enemiesAfterDefenderAttacks,
+        state.core.elements,
+        now,
+        state.core.mageProgress
+      );
+      state.entities.snowBanks = snowBankResults.activeSnowBanks;
+      state.visuals.damageNumbers.push(...snowBankResults.damageNumbers);
 
       // Capture previous element levels before arrow processing
       const previousElementLevels = {
@@ -294,6 +333,8 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         splashEffects: state.visuals.splashEffects,
         bonusDamage: [],
         vortexes: [],
+        tornados: [],
+        snowBanks: [],
         predictedArrowDamage: finalPredictedArrowDamage,
         damageNumbers: state.visuals.damageNumbers,
         coneEffects: state.visuals.coneEffects,
@@ -338,6 +379,9 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         state.entities.pendingEnemies = [];
         state.entities.arrows = [];
         state.entities.vortexes = [];
+        state.entities.tornados = [];
+        state.entities.snowBanks = [];
+        resetSnowBankTracking();
         state.entities.spawnedPowerUp = null;
         state.core.activePowerUps = [];
         state.tracking.predictedArrowDamage = new Map();
@@ -619,6 +663,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
             key={defender.id}
             {...defender}
             mageProgress={core.mageProgress[defender.type]}
+            isSpeedBuffed={!!entities.attackSpeedBuff}
           />
         ))}
 
@@ -711,6 +756,22 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
           <VortexEffect
             key={vortex.id}
             vortex={vortex}
+            currentTime={Date.now()}
+          />
+        ))}
+
+        {entities.tornados?.map((tornado) => (
+          <TornadoEffect
+            key={tornado.id}
+            tornado={tornado}
+            currentTime={Date.now()}
+          />
+        ))}
+
+        {entities.snowBanks?.map((snowBank) => (
+          <SnowBankEffect
+            key={snowBank.id}
+            snowBank={snowBank}
             currentTime={Date.now()}
           />
         ))}

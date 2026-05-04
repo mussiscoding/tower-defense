@@ -5,6 +5,9 @@ import type {
   Arrow,
   ElementData,
   VortexData,
+  TornadoData,
+  SnowBankData,
+  AttackSpeedBuff,
   GoldPopup,
   XpPopup,
   FloatingText,
@@ -78,6 +81,9 @@ export interface EntityState {
   defenders: Defender[];
   arrows: Arrow[];
   vortexes: VortexData[];
+  tornados: TornadoData[];
+  snowBanks: SnowBankData[];
+  attackSpeedBuff?: AttackSpeedBuff;
   spawnedPowerUp: SpawnedPowerUp | null;
 }
 
