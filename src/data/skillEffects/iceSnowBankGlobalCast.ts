@@ -1,17 +1,14 @@
 import type { SkillContext, SnowBankData } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
-import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 
 export const iceSnowBankGlobalCast = (context: SkillContext) => {
   const now = Date.now();
   const aliveEnemies = context.enemies.filter((e) => e.health > 0);
   if (aliveEnemies.length === 0) return;
 
-  // Place wall at a random X in the back 60% of the map
-  const playAreaStart = GAME_DIMENSIONS.CASTLE_WIDTH;
-  const playAreaWidth = GAME_DIMENSIONS.WIDTH - playAreaStart;
-  const backZoneStart = playAreaStart + playAreaWidth * 0.4;
-  const x = backZoneStart + Math.random() * (playAreaWidth * 0.6);
+  // Center on a random alive enemy so it always hits at least one
+  const target = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
+  const x = target.x;
 
   const element = context.elements["ice"];
   const baseDamage = element?.baseStats.damage || 8;
