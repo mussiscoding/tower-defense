@@ -1,17 +1,12 @@
 import type { Enemy, SkillContext } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
-import { calculateSkillValue } from "../../utils/skills";
 
 export const firePercentageDamageOnHit = (
   enemy: Enemy,
   damage: number,
-  context: SkillContext
+  _context: SkillContext
 ) => {
-  const totalPercent = calculateSkillValue(
-    SKILL_BASE_VALUES.FIRE_PERCENTAGE_DAMAGE,
-    "fire_percentage_damage_upgrade",
-    context.purchases
-  );
+  const totalPercent = SKILL_BASE_VALUES.FIRE_PERCENTAGE_DAMAGE;
 
   const originalHealth = enemy.health + damage;
   const percentageDamage = Math.floor(originalHealth * (totalPercent / 100));

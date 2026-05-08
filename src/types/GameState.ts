@@ -172,6 +172,7 @@ export interface Arrow {
   elementType: ElementType; // Element type of the defender that fired this arrow
   onHitEffects?: Skill[]; // Skills that should trigger when this arrow hits
   damageOverride?: number; // Override damage (e.g. bounce arrows deal reduced damage)
+  bounceCount?: number; // How many times this arrow has bounced (for chain limit)
 }
 
 export interface GoldPopup {
@@ -328,6 +329,7 @@ export interface SkillContext {
     criticalHitCount: number;
     splashHitCounts?: number[];
   };
+  sourceArrowBounceCount?: number; // Current arrow's bounce count (for chain limit checks)
 }
 
 export interface Skill {

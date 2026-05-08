@@ -220,6 +220,7 @@ export const processArrowImpacts = (
             damageNumbers: newDamageNumbers,
             coneEffects: newConeEffects,
             achievementEvents: collectedAchievementEvents,
+            sourceArrowBounceCount: arrow.bounceCount,
           };
 
           // Execute all onHit effects

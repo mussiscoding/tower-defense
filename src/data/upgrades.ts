@@ -53,20 +53,24 @@ const createUpgrade = (config: {
 export const allUpgrades: UpgradeShopItem[] = [
   // Fire element ability upgrades
   createUpgrade({
-    id: "fire_chain_radius_upgrade",
-    name: "Chain Radius",
-    upgradeAmount: 10,
-    cost: 1000,
+    id: "fire_chain_bounce_upgrade",
+    name: "Chain Bounces",
+    upgradeAmount: 1,
+    cost: 5000,
     prerequisiteSkill: "fire_chain",
-    unit: "px",
+    costScalingFactor: 5,
+    unit: "",
+    descriptionSuffix: " extra bounce",
   }),
   createUpgrade({
-    id: "fire_percentage_damage_upgrade",
-    name: "Percentage Health Damage",
-    upgradeAmount: 5,
-    cost: 5000,
-    prerequisiteSkill: "fire_percentage_damage",
-    unit: "%",
+    id: "fire_chain_split_upgrade",
+    name: "Chain Split",
+    upgradeAmount: 1,
+    cost: 10000000,
+    prerequisiteSkill: "fire_chain_reaction",
+    costScalingFactor: 5,
+    unit: "",
+    descriptionSuffix: " extra split target",
   }),
   createUpgrade({
     id: "fire_lightning_bolt_cooldown_upgrade",
@@ -77,34 +81,6 @@ export const allUpgrades: UpgradeShopItem[] = [
 
     unit: "s",
     descriptionSuffix: " cooldown reduction",
-  }),
-  // Ice element ability upgrades
-  createUpgrade({
-    id: "ice_slow_effect_upgrade",
-    name: "Slow Effect",
-    upgradeAmount: 1,
-    cost: 1000,
-    prerequisiteSkill: "ice_slow",
-    unit: "%",
-  }),
-  // Earth element ability upgrades
-  createUpgrade({
-    id: "earth_splash_damage_upgrade",
-    name: "Splash Damage",
-    upgradeAmount: 5,
-    cost: 1000,
-    prerequisiteSkill: "earth_splash",
-    unit: "%",
-  }),
-
-  createUpgrade({
-    id: "earth_splash_radius_upgrade",
-    name: "Splash Radius",
-    upgradeAmount: 1,
-    cost: 10000,
-    prerequisiteSkill: "earth_splash",
-    unit: "",
-    descriptionSuffix: " radius",
   }),
   // Air element ability upgrades
   createUpgrade({
@@ -118,15 +94,6 @@ export const allUpgrades: UpgradeShopItem[] = [
     descriptionSuffix: " shot",
   }),
 
-  createUpgrade({
-    id: "air_burst_cooldown_upgrade",
-    name: "Burst Cooldown",
-    upgradeAmount: 1000,
-    cost: 10000,
-    prerequisiteSkill: "air_burst",
-    unit: "s",
-    descriptionSuffix: " cooldown reduction",
-  }),
   createUpgrade({
     id: "air_critical_hit_damage_upgrade",
     name: "Critical Hit Damage",
