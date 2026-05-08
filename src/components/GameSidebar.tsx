@@ -3,7 +3,7 @@ import type { GameState } from "../types/GameStateSlices";
 import type { ElementType } from "../data/elements";
 import type { MergeAnimation } from "../types/GameState";
 import { shopItems, getCurrentPrice } from "../data/shopItems";
-import { allUpgrades, getStrongestMageDamage } from "../data/upgrades";
+import { allUpgrades, getStrongestMageDamage, getUpgradeRequiredStars } from "../data/upgrades";
 import { createDefender } from "../utils/gameLogic/defender";
 import {
   createUpgradeAnimation,
@@ -11,7 +11,7 @@ import {
 } from "../utils/gameLogic/uiUtils";
 import { GAME_DIMENSIONS, MAGE_POSITIONS } from "../constants/gameDimensions";
 import { purchaseSkillSliced } from "../utils/skillUtils";
-import { advanceStar, getStarUpgradeCost, getTrainMageCost } from "../utils/starSystem";
+import { advanceStar, getStarUpgradeCost, getTrainMageCost, getTotalStars } from "../utils/starSystem";
 import { recalculateElementDamage } from "../utils/gameLogic/mutations";
 import { formatNumber } from "../utils/formatNumber";
 
@@ -73,6 +73,14 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
     if (upgradeItem) {
       // Determine the element type from the upgrade ID
       const elementType = itemId.split("_")[0] as ElementType;
+
+      // Check star requirement
+      const purchaseCount = state.core.purchases[itemId] || 0;
+      const starsNeeded = getUpgradeRequiredStars(upgradeItem, purchaseCount);
+      const progress = state.core.mageProgress[elementType];
+      if (starsNeeded > 0 && progress && getTotalStars(progress) < starsNeeded) {
+        return;
+      }
 
       // Find all mages of this element type to get their positions
       const magesOfType = state.entities.defenders.filter(

@@ -12,6 +12,7 @@ export interface UpgradeShopItem extends ShopItem {
   effect: UpgradeEffect;
   prerequisiteSkill?: string; // ID of the skill that must be purchased first
   upgradeAmount?: number;
+  requiredStars?: number | ((purchaseCount: number) => number); // Stars needed to unlock (or per-purchase function)
 }
 
 // Helper function to create upgrades with dynamic descriptions
@@ -24,6 +25,7 @@ const createUpgrade = (config: {
   costScalingFactor?: number;
   unit?: string; // e.g., "%", "shots", "s", "radius"
   descriptionSuffix?: string; // custom description ending
+  requiredStars?: number | ((purchaseCount: number) => number);
 }): UpgradeShopItem => ({
   id: config.id,
   name: config.name,
@@ -38,6 +40,7 @@ const createUpgrade = (config: {
   costScalingFactor: config.costScalingFactor || 2.0,
   prerequisiteSkill: config.prerequisiteSkill,
   upgradeAmount: config.upgradeAmount,
+  requiredStars: config.requiredStars,
   effect: (state: GameState) => {
     const currentUpgrades = state.purchases[config.id] || 0;
     return {
@@ -56,41 +59,45 @@ export const allUpgrades: UpgradeShopItem[] = [
     id: "fire_chain_bounce_upgrade",
     name: "Chain Bounces",
     upgradeAmount: 1,
-    cost: 5000,
+    cost: 600000,
     prerequisiteSkill: "fire_chain",
-    costScalingFactor: 5,
+    costScalingFactor: 1024,
     unit: "",
     descriptionSuffix: " extra bounce",
+    requiredStars: (purchaseCount) => 6 + purchaseCount * 5, // 6, 11, 16, 21, ...
   }),
   createUpgrade({
     id: "fire_chain_split_upgrade",
     name: "Chain Split",
     upgradeAmount: 1,
-    cost: 10000000,
+    cost: 1000000000,
     prerequisiteSkill: "fire_chain_reaction",
-    costScalingFactor: 5,
+    costScalingFactor: 1024,
     unit: "",
     descriptionSuffix: " extra split target",
+    requiredStars: 11,
   }),
   createUpgrade({
     id: "fire_lightning_bolt_cooldown_upgrade",
     name: "Lightning Bolt Cooldown",
-    upgradeAmount: 1000, // 1 second reduction
-    cost: 50000,
+    upgradeAmount: 5000, // 5 second reduction
+    cost: 5000000000000000,
     prerequisiteSkill: "fire_lightning_bolt",
-
+    costScalingFactor: 1024,
     unit: "s",
     descriptionSuffix: " cooldown reduction",
+    requiredStars: 21,
   }),
   createUpgrade({
     id: "fire_firestorm_duration_upgrade",
     name: "Firestorm Duration",
     upgradeAmount: 1,
-    cost: 5000000000,
+    cost: 700000000000,
     prerequisiteSkill: "fire_firestorm",
-    costScalingFactor: 3,
+    costScalingFactor: 1024,
     unit: "s",
     descriptionSuffix: " duration",
+    requiredStars: 16,
   }),
   // Air element ability upgrades
   createUpgrade({
@@ -114,6 +121,20 @@ export const allUpgrades: UpgradeShopItem[] = [
     descriptionSuffix: " critical hit damage",
   }),
 ];
+
+/**
+ * Get the required stars for a given upgrade at a given purchase count.
+ * Returns 0 if no star requirement.
+ */
+export function getUpgradeRequiredStars(
+  upgrade: UpgradeShopItem,
+  purchaseCount: number
+): number {
+  if (!upgrade.requiredStars) return 0;
+  if (typeof upgrade.requiredStars === "function")
+    return upgrade.requiredStars(purchaseCount);
+  return upgrade.requiredStars;
+}
 
 /**
  * Get the strongest mage's effective damage (base + level + star multiplier).
