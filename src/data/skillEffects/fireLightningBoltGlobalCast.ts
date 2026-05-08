@@ -1,32 +1,31 @@
 import type { SkillContext } from "../../types/GameState";
+import { SKILL_BASE_VALUES } from "../allSkills";
 
-// Fire Lightning Bolt - instantly kills highest HP enemy on map
+// Fire Lightning Bolt - massive damage to highest HP enemy
 export const fireLightningBoltGlobalCast = (
   context: SkillContext
 ) => {
-  // Find the enemy with the highest current health
-  const highestHpEnemy = context.enemies.reduce((highest, current) => {
-    return current.health > highest.health ? current : highest;
-  }, context.enemies[0]);
+  const aliveEnemies = context.enemies.filter((e) => e.health > 0);
+  if (aliveEnemies.length === 0) return;
 
-  if (!highestHpEnemy) {
-    return; // No enemies on map
-  }
+  // Target highest HP enemy
+  const target = aliveEnemies.reduce((highest, current) =>
+    current.health > highest.health ? current : highest
+  );
 
-  // Instantly kill the highest HP enemy by setting health to 0
-  const damage = highestHpEnemy.health;
-  highestHpEnemy.health = 0;
+  // Deal multiplier × fire mage base damage
+  const element = context.elements["fire"];
+  const baseDamage = element?.baseStats.damage || 9;
+  const damage = Math.floor(baseDamage * SKILL_BASE_VALUES.FIRE_LIGHTNING_BOLT_MULTIPLIER);
 
-  // Grant XP via bonusDamage for the kill
+  target.health = Math.max(0, target.health - damage);
+
   context.bonusDamage.push({
     amount: damage,
-    x: highestHpEnemy.x + 10,
-    y: highestHpEnemy.y - 10,
+    x: target.x + 10,
+    y: target.y - 10,
     elementType: "fire",
   });
 
-  // TODO: Add visual lightning bolt effect here when we implement visual effects
-  console.log(
-    `⚡ Lightning bolt struck ${highestHpEnemy.id} for instant kill!`
-  );
+  // TODO: Add visual lightning bolt effect
 };

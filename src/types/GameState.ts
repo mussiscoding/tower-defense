@@ -75,7 +75,7 @@ export interface Defender {
 }
 
 export interface ElementBaseStats {
-  damage: number;
+  damage: number; // Effective damage: includes level scaling + star multiplier (mutated in place)
   attackSpeed: number;
   range: number;
 }

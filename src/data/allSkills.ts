@@ -80,6 +80,7 @@ export const SKILL_BASE_VALUES = {
   EARTH_MORTAR_COUNT: 5,
   EARTH_MORTAR_SPLASH_RADIUS: 50,
   EARTH_MORTAR_COOLDOWN: 30000,
+  FIRE_LIGHTNING_BOLT_MULTIPLIER: 5,
   FIRE_CHAIN_MAX_BOUNCES: 1,
   FIRE_CHAIN_SPLIT_TARGETS: 2,
 } as const;
@@ -204,7 +205,7 @@ export const allSkills: Skill[] = [
     id: "fire_lightning_bolt",
     name: "Lightning Bolt",
     description:
-      "Lightning bolt instantly kills the highest HP enemy on the map",
+      "Lightning bolt deals massive damage to the highest HP enemy on the map",
     cost: 10000000000,
     unlockRequirements: { fire: 45 },
     icon: "6",
