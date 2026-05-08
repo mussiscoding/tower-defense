@@ -6,7 +6,7 @@ import { getXPForLevel } from "../data/elements";
 import { allSkills } from "../data/allSkills";
 import { getCurrentPrice } from "../data/shopItems";
 import { formatNumber } from "../utils/formatNumber";
-import { allUpgrades, empowerClickUpgrade, getStrongestMageDamage } from "../data/upgrades";
+import { allUpgrades, empowerClickUpgrade, getStrongestMageDamage, getUpgradeRequiredStars } from "../data/upgrades";
 import {
   getStarUpgradeCost,
   getTrainMageCost,
@@ -44,7 +44,7 @@ const Mages: React.FC<MagesProps> = ({
   mageProgress,
 }) => {
   const defaultProgress: MageProgress = { stars: 1, tier: "initiate" };
-  const [selectedElement, setSelectedElement] = useState<ElementType | null>(
+  const [selectedElement, setSelectedElement] = useState<ElementType | "general" | null>(
     null
   );
   const [elementTab, setElementTab] = useState<"stats" | "shop">("shop");
@@ -108,6 +108,68 @@ const Mages: React.FC<MagesProps> = ({
     }
   };
 
+  const navButtons = (
+    <div className="element-detail-header">
+      <div className="element-nav-buttons">
+        <button
+          className="element-nav-btn"
+          onClick={() => setSelectedElement(null)}
+        >
+          X
+        </button>
+        {(["fire", "ice", "earth", "air"] as const).map((el) => (
+          <button
+            key={el}
+            className={`element-nav-btn ${selectedElement === el ? "active" : ""}`}
+            onClick={() => setSelectedElement(el)}
+            disabled={selectedElement === el}
+          >
+            {el.charAt(0).toUpperCase()}
+          </button>
+        ))}
+        <button
+          className={`element-nav-btn general-nav-btn ${selectedElement === "general" ? "active" : ""}`}
+          onClick={() => setSelectedElement("general")}
+          disabled={selectedElement === "general"}
+        >
+          🖱️
+        </button>
+      </div>
+    </div>
+  );
+
+  if (selectedElement === "general") {
+    const strongestDamage = mageProgress
+      ? getStrongestMageDamage(elements, mageProgress)
+      : 0;
+    const empowerCost = getCurrentPrice(empowerClickUpgrade, purchases);
+    const canAfford = currentGold >= empowerCost;
+
+    return (
+      <div className="mages-container">
+        {navButtons}
+
+        <div className="element-detail-content">
+          <h2 style={{ marginBottom: "12px" }}>General Upgrades</h2>
+
+          <div className="element-shop-section">
+            <div
+              className={`shop-item general-upgrade ${!canAfford ? "disabled" : ""}`}
+              onClick={() => canAfford && onPurchaseUpgrade?.(empowerClickUpgrade.id)}
+            >
+              <h5 className="shop-item-name">
+                Empower Click - 💰{formatNumber(empowerCost)}
+              </h5>
+              <p className="shop-item-description">
+                Set click damage to half your strongest mage's damage ({formatNumber(Math.floor(strongestDamage / 2))})
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (selectedElement) {
     const elementData = elements[selectedElement];
 
@@ -135,54 +197,7 @@ const Mages: React.FC<MagesProps> = ({
     });
     return (
       <div className="mages-container" style={getElementThemeStyle(selectedElement)}>
-        <div className="element-detail-header">
-          <div className="element-nav-buttons">
-            <button
-              className={`element-nav-btn ${
-                selectedElement === null ? "active" : ""
-              }`}
-              onClick={() => setSelectedElement(null)}
-            >
-              X
-            </button>
-            <button
-              className={`element-nav-btn ${
-                selectedElement === "fire" ? "active" : ""
-              }`}
-              onClick={() => setSelectedElement("fire")}
-              disabled={selectedElement === "fire"}
-            >
-              F
-            </button>
-            <button
-              className={`element-nav-btn ${
-                selectedElement === "ice" ? "active" : ""
-              }`}
-              onClick={() => setSelectedElement("ice")}
-              disabled={selectedElement === "ice"}
-            >
-              I
-            </button>
-            <button
-              className={`element-nav-btn ${
-                selectedElement === "earth" ? "active" : ""
-              }`}
-              onClick={() => setSelectedElement("earth")}
-              disabled={selectedElement === "earth"}
-            >
-              E
-            </button>
-            <button
-              className={`element-nav-btn ${
-                selectedElement === "air" ? "active" : ""
-              }`}
-              onClick={() => setSelectedElement("air")}
-              disabled={selectedElement === "air"}
-            >
-              A
-            </button>
-          </div>
-        </div>
+        {navButtons}
 
         <div className="element-detail-content">
           {/* Element Header with Icon and Name */}
@@ -386,6 +401,30 @@ const Mages: React.FC<MagesProps> = ({
                   return matchesElement && hasPrerequisite;
                 })
                 .map((item) => {
+                  const purchaseCount = purchases[item.id] || 0;
+                  const totalStars = mageProgress
+                    ? getTotalStars(mageProgress[selectedElement])
+                    : 1;
+                  const starsNeeded = getUpgradeRequiredStars(item, purchaseCount);
+                  const starLocked = starsNeeded > 0 && totalStars < starsNeeded;
+
+                  if (starLocked) {
+                    const rankNeeded = getRankName(progressFromTotalStars(starsNeeded).tier);
+                    return (
+                      <div
+                        key={item.id}
+                        className="shop-item disabled"
+                      >
+                        <h5 className="shop-item-name">
+                          {item.name} - 🔒
+                        </h5>
+                        <p className="shop-item-description">
+                          Unlocks at {rankNeeded} ({starsNeeded} stars)
+                        </p>
+                      </div>
+                    );
+                  }
+
                   const cost = getCurrentPrice(item, purchases);
                   const canAfford = currentGold >= cost;
                   return (
@@ -404,27 +443,6 @@ const Mages: React.FC<MagesProps> = ({
                   );
                 })}
 
-              {/* General upgrades */}
-              {(() => {
-                const strongestDamage = mageProgress
-                  ? getStrongestMageDamage(elements, mageProgress)
-                  : 0;
-                const empowerCost = getCurrentPrice(empowerClickUpgrade, purchases);
-                const canAfford = currentGold >= empowerCost;
-                return (
-                  <div
-                    className={`shop-item general-upgrade ${!canAfford ? "disabled" : ""}`}
-                    onClick={() => canAfford && onPurchaseUpgrade?.(empowerClickUpgrade.id)}
-                  >
-                    <h5 className="shop-item-name">
-                      Empower Click - 💰{formatNumber(empowerCost)}
-                    </h5>
-                    <p className="shop-item-description">
-                      Set click damage to half your strongest mage's damage ({formatNumber(Math.floor(strongestDamage / 2))})
-                    </p>
-                  </div>
-                );
-              })()}
             </div>
           )}
         </div>
