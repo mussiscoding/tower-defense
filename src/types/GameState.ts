@@ -1,6 +1,6 @@
 import type { ElementType } from "../data/elements";
 
-export type EnemyType = "goblin" | "giant" | "beast" | "slime" | "slime_child";
+export type EnemyType = "goblin" | "giant" | "beast" | "slime" | "slime_child" | "guardian";
 
 export type MageTier =
   | "initiate"
@@ -49,6 +49,7 @@ export interface Enemy {
     startTime: number;  // Date.now() at spawn
     duration: number;   // ~300ms
   };
+  guardianMilestone?: number; // For guardian enemies: which difficulty milestone (5, 10, 15...) this guardian represents
   vortexEffect?: {
     vortexId: string;
     pullDirectionX: number;

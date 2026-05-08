@@ -56,6 +56,7 @@ export const createInitialCoreState = (): CoreState => ({
   totalCastleDeaths: 0,
   collectedPowerUpTypes: [],
   activePowerUps: [],
+  guardianMilestonesDefeated: [],
 });
 
 export const createInitialEntityState = (): EntityState => ({

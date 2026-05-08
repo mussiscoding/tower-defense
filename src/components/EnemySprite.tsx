@@ -36,6 +36,7 @@ function getSpriteFrames(enemyType: EnemyType | undefined, colorIndex: number) {
     case "slime":
     case "slime_child":
       return generateSlimeSprite();
+    case "guardian":
     case "giant":
     case "goblin":
     default: {

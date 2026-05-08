@@ -44,6 +44,7 @@ import {
   getArrowProgress,
   processArrowImpacts,
   handleEnemyDeath,
+  processGuardianKill,
   updateVortexEffectsInGameLoop,
   getDamageMultiplier,
   getGoldMultiplier,
@@ -337,6 +338,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         if (enemy.slowEffect && enemy.slowEndTime && now < enemy.slowEndTime) {
           tryUnlockAchievement("slow_kill", state);
         }
+        processGuardianKill(enemy, state);
         arrowSlimeChildren.push(...spawnSplitterChildren(enemy));
       });
 
@@ -387,6 +389,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         state.visuals.goldPopups.push(...splashPopups);
         if (enemy.isGiant) tryUnlockAchievement("giant_killer", state);
         if (enemy.enemyType === "beast") tryUnlockAchievement("fast_killer", state);
+        processGuardianKill(enemy, state);
         splashSlimeChildren.push(...spawnSplitterChildren(enemy));
       });
 
@@ -533,6 +536,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         state.visuals.goldPopups.push(...deathPopups);
         if (enemy.isGiant) tryUnlockAchievement("giant_killer", state);
         if (enemy.enemyType === "beast") tryUnlockAchievement("fast_killer", state);
+        processGuardianKill(enemy, state);
       }
 
       triggerRender();

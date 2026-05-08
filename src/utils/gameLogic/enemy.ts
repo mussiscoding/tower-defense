@@ -1,5 +1,7 @@
 import type { Enemy, EnemyType, GoldPopup } from "../../types/GameState";
+import type { GameState } from "../../types/GameStateSlices";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
+import { tryUnlockAchievement } from "../achievementUtils";
 
 export const generateEnemyId = (): string => {
   return `enemy_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -130,6 +132,14 @@ export const handleEnemyDeath = (
   ];
 
   return { goldGained, goldPopups };
+};
+
+export const processGuardianKill = (enemy: Enemy, state: GameState): void => {
+  if (enemy.enemyType !== "guardian" || !enemy.guardianMilestone) return;
+  if (!state.core.guardianMilestonesDefeated.includes(enemy.guardianMilestone)) {
+    state.core.guardianMilestonesDefeated.push(enemy.guardianMilestone);
+  }
+  tryUnlockAchievement(`guardian_${enemy.guardianMilestone}`, state);
 };
 
 export const spawnSplitterChildren = (parent: Enemy): Enemy[] => {

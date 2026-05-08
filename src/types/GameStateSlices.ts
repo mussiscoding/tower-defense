@@ -74,6 +74,7 @@ export interface CoreState {
   totalCastleDeaths: number;
   collectedPowerUpTypes: string[];
   activePowerUps: ActivePowerUp[];
+  guardianMilestonesDefeated: number[];
 }
 
 // Entity state - game objects

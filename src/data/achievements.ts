@@ -1090,6 +1090,38 @@ export const achievements: AchievementDef[] = [
     }),
   },
 
+  // === Guardians ===
+  {
+    id: "guardian_spawned",
+    name: "A Worthy Foe",
+    description: "Encounter your first guardian",
+    icon: "👑",
+    reward: 500,
+    category: "combat",
+    hidden: false,
+    checkType: "event",
+    check: () => true,
+  },
+  // Guardian kills (per-milestone)
+  ...[500, 2_000, 5_000, 25_000, 100_000, 500_000, 2_500_000, 10_000_000, 50_000_000, 250_000_000].map(
+    (reward, i) => {
+      const milestone = (i + 1) * 5;
+      return {
+        id: `guardian_${milestone}`,
+        name: `Guardian of Level ${milestone}`,
+        description: `Defeat the level ${milestone} guardian`,
+        icon: "👑",
+        reward,
+        category: "combat" as const,
+        hidden: false,
+        tieredGroup: "guardian",
+        tieredOrder: i + 1,
+        checkType: "event" as const,
+        check: () => true,
+      };
+    },
+  ),
+
   // === Hidden (4) ===
   {
     id: "overkill",

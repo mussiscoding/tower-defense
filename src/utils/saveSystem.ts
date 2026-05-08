@@ -127,6 +127,7 @@ export const loadGame = (): GameState | null => {
         activePowerUps: (parsed.core?.activePowerUps ?? []).filter(
           (p: { startTime: number; duration: number }) => Date.now() < p.startTime + p.duration
         ),
+        guardianMilestonesDefeated: parsed.core?.guardianMilestonesDefeated ?? defaultCore.guardianMilestonesDefeated,
       },
       entities: {
         enemies: (parsed.entities?.enemies ?? defaultEntities.enemies).map(

@@ -28,7 +28,7 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
   );
 
   const isGiant = enemy.isGiant ?? false;
-  const scaleMap: Record<string, number> = { giant: 2, slime: 1.3, slime_child: 0.7 };
+  const scaleMap: Record<string, number> = { giant: 2, slime: 1.3, slime_child: 0.7, guardian: 4 };
   const scale = scaleMap[enemy.enemyType ?? "goblin"] ?? 1;
 
   // Spawn animation: visual-only arc from parent center to final position
@@ -41,7 +41,7 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
 
   return (
     <div
-      className={`enemy ${isSlowed ? "enemy-slow" : ""} ${isGiant ? "enemy-giant" : ""}`}
+      className={`enemy ${isSlowed ? "enemy-slow" : ""} ${isGiant ? "enemy-giant" : ""} ${enemy.enemyType === "guardian" ? "enemy-guardian" : ""}`}
       style={{
         left: `${enemy.x}px`,
         top: `${enemy.y}px`,
