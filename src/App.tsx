@@ -67,7 +67,7 @@ function App() {
       if (alreadyExists) continue;
 
       const hp = 3 * Math.floor(WAVE_BASE_HP * Math.pow(WAVE_GROWTH_RATE, milestone - 1));
-      const spawnY = Math.random() * (GAME_DIMENSIONS.HEIGHT - 100) + 50;
+      const spawnY = Math.random() * (GAME_DIMENSIONS.HEIGHT - 200) + 100;
       const guardian = createEnemy(GAME_DIMENSIONS.WIDTH, spawnY, hp, 0, {
         enemyType: "guardian",
         speed: 0.8,

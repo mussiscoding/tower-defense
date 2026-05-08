@@ -1094,7 +1094,7 @@ export const achievements: AchievementDef[] = [
   {
     id: "guardian_spawned",
     name: "A Worthy Foe",
-    description: "Encounter your first guardian",
+    description: "Encounter your first level guardian",
     icon: "👑",
     reward: 500,
     category: "combat",

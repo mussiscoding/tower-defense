@@ -133,7 +133,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
           wave.waveEnemies.forEach((waveEnemy) => {
             const spawnDelay = Math.random() * 3000;
             const spawnX = rect.width;
-            const spawnY = Math.random() * (rect.height - 100) + 50;
+            const spawnY = Math.random() * (rect.height - 200) + 100;
             const newEnemy = createEnemy(spawnX, spawnY, waveEnemy.health, waveEnemy.colorIndex, {
               isGiant: waveEnemy.isGiant,
               enemyType: waveEnemy.enemyType,
