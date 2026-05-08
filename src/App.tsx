@@ -40,7 +40,7 @@ function App() {
   };
 
   const addDevGold = () => {
-    stateRef.current.core.gold += 10000;
+    stateRef.current.core.gold += 1000000;
     triggerRender();
   };
 

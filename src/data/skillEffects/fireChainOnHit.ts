@@ -37,23 +37,42 @@ const bounce = (enemy: Enemy, damage: number, context: SkillContext, currentBoun
     ? calculateSkillValue(SKILL_BASE_VALUES.FIRE_CHAIN_SPLIT_TARGETS, "fire_chain_split_upgrade", context.purchases)
     : 1;
 
-  // Find N nearest enemies within radius
-  const candidates: { enemy: Enemy; distSq: number }[] = [];
-  for (const e of context.enemies) {
-    if (e.id === enemy.id || e.health <= 0) continue;
-    const predictedDmg = context.predictedArrowDamage.get(e.id) || 0;
-    if (e.health - predictedDmg <= 0) continue;
-    const dx = e.x - enemy.x;
-    const dy = e.y - enemy.y;
-    const distSq = dx * dx + dy * dy;
-    if (distSq <= radiusSq) {
-      candidates.push({ enemy: e, distSq });
+  // Find targets within radius
+  let targets: Enemy[];
+  if (splitTargets === 1) {
+    // O(n) single nearest — fast path for no Chain Reaction
+    let nearest: Enemy | null = null;
+    let nearestDistSq = Infinity;
+    for (const e of context.enemies) {
+      if (e.id === enemy.id || e.health <= 0) continue;
+      const predictedDmg = context.predictedArrowDamage.get(e.id) || 0;
+      if (e.health - predictedDmg <= 0) continue;
+      const dx = e.x - enemy.x;
+      const dy = e.y - enemy.y;
+      const distSq = dx * dx + dy * dy;
+      if (distSq <= radiusSq && distSq < nearestDistSq) {
+        nearestDistSq = distSq;
+        nearest = e;
+      }
     }
+    targets = nearest ? [nearest] : [];
+  } else {
+    // Collect all candidates, sort, take N nearest
+    const candidates: { enemy: Enemy; distSq: number }[] = [];
+    for (const e of context.enemies) {
+      if (e.id === enemy.id || e.health <= 0) continue;
+      const predictedDmg = context.predictedArrowDamage.get(e.id) || 0;
+      if (e.health - predictedDmg <= 0) continue;
+      const dx = e.x - enemy.x;
+      const dy = e.y - enemy.y;
+      const distSq = dx * dx + dy * dy;
+      if (distSq <= radiusSq) {
+        candidates.push({ enemy: e, distSq });
+      }
+    }
+    candidates.sort((a, b) => a.distSq - b.distSq);
+    targets = candidates.slice(0, splitTargets).map((c) => c.enemy);
   }
-
-  // Sort by distance and take up to splitTargets
-  candidates.sort((a, b) => a.distSq - b.distSq);
-  const targets = candidates.slice(0, splitTargets);
 
   if (targets.length === 0) return;
 
@@ -61,23 +80,23 @@ const bounce = (enemy: Enemy, damage: number, context: SkillContext, currentBoun
     .filter((s) => s.onHit);
   const now = Date.now();
 
-  for (const target of targets) {
+  for (const t of targets) {
     const arrow = createArrow(
       enemy.x + 10,
       enemy.y + 15,
-      target.enemy.x + 10,
-      target.enemy.y + 15,
+      t.x + 10,
+      t.y + 15,
       now,
       "fire",
-      target.enemy.id,
+      t.id,
       onHitEffects
     );
     arrow.damageOverride = damage;
     arrow.bounceCount = currentBounceCount + 1;
     context.arrows.push(arrow);
 
-    const current = context.predictedArrowDamage.get(target.enemy.id) || 0;
-    context.predictedArrowDamage.set(target.enemy.id, current + damage);
+    const current = context.predictedArrowDamage.get(t.id) || 0;
+    context.predictedArrowDamage.set(t.id, current + damage);
   }
 };
 

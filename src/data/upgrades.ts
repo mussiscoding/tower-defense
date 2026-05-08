@@ -82,6 +82,16 @@ export const allUpgrades: UpgradeShopItem[] = [
     unit: "s",
     descriptionSuffix: " cooldown reduction",
   }),
+  createUpgrade({
+    id: "fire_firestorm_duration_upgrade",
+    name: "Firestorm Duration",
+    upgradeAmount: 1,
+    cost: 5000000000,
+    prerequisiteSkill: "fire_firestorm",
+    costScalingFactor: 3,
+    unit: "s",
+    descriptionSuffix: " duration",
+  }),
   // Air element ability upgrades
   createUpgrade({
     id: "air_burst_shots_upgrade",

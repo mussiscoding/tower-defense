@@ -1,5 +1,6 @@
 import type { SkillContext, AoeZoneData } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
+import { calculateSkillValue } from "../../utils/skills";
 
 export const fireFirestormGlobalCast = (context: SkillContext) => {
   const now = Date.now();
@@ -22,7 +23,11 @@ export const fireFirestormGlobalCast = (context: SkillContext) => {
     y,
     radius: SKILL_BASE_VALUES.FIRE_FIRESTORM_RADIUS,
     startTime: now,
-    duration: SKILL_BASE_VALUES.FIRE_FIRESTORM_DURATION,
+    duration: calculateSkillValue(
+      SKILL_BASE_VALUES.FIRE_FIRESTORM_DURATION / 1000,
+      "fire_firestorm_duration_upgrade",
+      context.purchases
+    ) * 1000,
     slowEffect: 0,
     damagePerTick,
     elementType: "fire",

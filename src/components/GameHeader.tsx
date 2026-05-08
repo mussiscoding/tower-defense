@@ -98,7 +98,7 @@ const GameHeader: React.FC<GameHeaderProps> = ({
 
       {onDevGold && (
         <button className="dev-gold-button" onClick={onDevGold}>
-          💰+10K
+          💰+1M
         </button>
       )}
     </header>

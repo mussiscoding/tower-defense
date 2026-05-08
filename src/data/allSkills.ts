@@ -41,7 +41,6 @@ export const SKILL_BASE_VALUES = {
   FIRE_LIGHTNING_BOLT_COOLDOWN: 30000,
   ICE_SLOW_EFFECT: 5,
   EARTH_SPLASH_DAMAGE: 20,
-  EARTH_SPLASH_MAX: 100,
   EARTH_SPLASH_RADIUS: 20,
   AIR_BURST_SHOTS: 2,
   AIR_BURST_COOLDOWN: 8000,
@@ -195,6 +194,10 @@ export const allSkills: Skill[] = [
     global: true,
     cooldown: SKILL_BASE_VALUES.FIRE_FIRESTORM_COOLDOWN,
     priority: 5,
+    statName: "Duration",
+    baseValue: SKILL_BASE_VALUES.FIRE_FIRESTORM_DURATION / 1000,
+    upgradeId: "fire_firestorm_duration_upgrade",
+    unit: "s",
     onGlobalCast: fireFirestormGlobalCast,
   }),
   createSkill({
