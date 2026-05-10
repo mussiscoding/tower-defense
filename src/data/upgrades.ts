@@ -222,21 +222,78 @@ export const allUpgrades: UpgradeShopItem[] = [
     id: "air_burst_shots_upgrade",
     name: "Burst Shots",
     upgradeAmount: 1,
-    cost: 1000,
-    costScalingFactor: 10,
+    cost: 600000,
+    costScalingFactor: 1024,
     prerequisiteSkill: "air_burst",
     unit: "",
-    descriptionSuffix: " shot",
+    descriptionSuffix: " shot per burst",
+    requiredStars: (purchaseCount) => purchaseCount >= 5 ? UPGRADE_MAXED_STARS : [6, 11, 16, 21, 26][purchaseCount],
   }),
-
   createUpgrade({
     id: "air_critical_hit_damage_upgrade",
     name: "Critical Hit Damage",
     upgradeAmount: 0.5,
-    cost: 10000,
+    cost: 600000,
     prerequisiteSkill: "air_critical_hit",
+    costScalingFactor: 1024,
     unit: "x",
-    descriptionSuffix: " critical hit damage",
+    descriptionSuffix: " crit multiplier",
+    requiredStars: (purchaseCount) => purchaseCount >= 6 ? UPGRADE_MAXED_STARS : [6, 11, 16, 21, 26, 31][purchaseCount],
+  }),
+  createUpgrade({
+    id: "air_double_speed_multiplier_upgrade",
+    name: "Attack Speed Multiplier",
+    description: "Increase attack speed buff from 2x to 4x",
+    shortName: "4x",
+    upgradeAmount: 2, // +2x (2→4)
+    cost: 2000000000, // 2B — within 11★ bracket
+    prerequisiteSkill: "air_double_attack_speed",
+    costScalingFactor: 1,
+    requiredStars: (purchaseCount) => purchaseCount >= 1 ? UPGRADE_MAXED_STARS : 11,
+  }),
+  createUpgrade({
+    id: "air_double_speed_duration_upgrade",
+    name: "Attack Speed Duration",
+    upgradeAmount: 2, // +2s per purchase (displayed in seconds)
+    cost: 5000000000000, // 5T — within 16★ bracket
+    prerequisiteSkill: "air_double_attack_speed",
+    costScalingFactor: 1024, // 5T, 5Q
+    unit: "s",
+    descriptionSuffix: " duration",
+    requiredStars: (purchaseCount) => purchaseCount >= 2 ? UPGRADE_MAXED_STARS : [16, 21][purchaseCount],
+  }),
+  createUpgrade({
+    id: "vortex_pull_radius_upgrade",
+    name: "Vortex Radius",
+    description: "Double vortex pull radius",
+    shortName: "2x",
+    upgradeAmount: 50, // 50→100px (doubles radius)
+    cost: 400000000, // 400M — within 11★ bracket
+    prerequisiteSkill: "air_vortex",
+    costScalingFactor: 1,
+    requiredStars: (purchaseCount) => purchaseCount >= 1 ? UPGRADE_MAXED_STARS : 11,
+  }),
+  createUpgrade({
+    id: "vortex_pull_strength_upgrade",
+    name: "Vortex Strength",
+    description: "Double vortex pull strength",
+    shortName: "2x",
+    upgradeAmount: 0.6, // 0.6→1.2 (doubles strength)
+    cost: 5000000000000, // 5T — within 16★ bracket
+    prerequisiteSkill: "air_vortex",
+    costScalingFactor: 1,
+    requiredStars: (purchaseCount) => purchaseCount >= 1 ? UPGRADE_MAXED_STARS : 16,
+  }),
+  createUpgrade({
+    id: "air_tornado_cooldown_upgrade",
+    name: "Tornado Cooldown",
+    upgradeAmount: 10000, // 10s reduction per purchase
+    cost: 500000000000000, // 500T — within 21★ bracket
+    prerequisiteSkill: "air_tornado",
+    costScalingFactor: 1024, // 500T, 500Q, 500Qi
+    unit: "s",
+    descriptionSuffix: " cooldown reduction",
+    requiredStars: (purchaseCount) => purchaseCount >= 3 ? UPGRADE_MAXED_STARS : [21, 26, 31][purchaseCount],
   }),
 ];
 

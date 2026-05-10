@@ -31,11 +31,15 @@ export const vortexGlobalCast = (
   // Calculate vortex properties using centralized skill value calculator
   const pullRadius = calculateSkillValue(
     SKILL_BASE_VALUES.VORTEX_PULL_RADIUS,
-    "vortex_pull_radius_upgrade", // Future upgrade ID
+    "vortex_pull_radius_upgrade",
     context.purchases
   );
 
-  const pullStrength = SKILL_BASE_VALUES.VORTEX_PULL_STRENGTH;
+  const pullStrength = calculateSkillValue(
+    SKILL_BASE_VALUES.VORTEX_PULL_STRENGTH,
+    "vortex_pull_strength_upgrade",
+    context.purchases
+  );
   const duration = SKILL_BASE_VALUES.VORTEX_DURATION;
   const currentTime = Date.now();
 

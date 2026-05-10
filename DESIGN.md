@@ -12,6 +12,19 @@
 
 If a skill doesn't clearly serve one of these, it doesn't belong. Economy belongs in the neutral shop, not element skills.
 
+### Player Feel
+
+**The player must *feel* the skill happen.** The goal is anticipation + payoff. It is worse to have an ability go off where the user cannot tell the impact or is disappointed by the effect than to have no ability go off at all.
+
+Good examples:
+- **Mortar**: Large circle shrinks (anticipation) → explosion damages enemies (payoff). The player watches the whole arc.
+- **Earthquake**: Full map-wide effect + screen shake. Player reaction: "Oh yeah, the thing happened."
+
+Anti-patterns:
+- Skill fires but player can't tell what it did
+- Effect is visually underwhelming relative to the cooldown/cost
+- Damage happens with no visual feedback connecting skill to result
+
 ### Element Identities
 
 | Element | Role | How It Helps |

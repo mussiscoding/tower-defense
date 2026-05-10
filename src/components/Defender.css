@@ -99,3 +99,20 @@
     transform: translateX(-4px);
   }
 }
+
+.fissure-rock-stack {
+  position: absolute;
+  left: -10px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.fissure-rock {
+  position: absolute;
+  font-size: 6px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}

@@ -17,6 +17,7 @@ interface DefenderProps {
   currentAnimationFrame?: number;
   mageProgress?: MageProgress;
   isSpeedBuffed?: boolean;
+  fissureProgress?: { current: number; max: number };
 }
 
 const Defender: React.FC<DefenderProps> = ({
@@ -26,6 +27,7 @@ const Defender: React.FC<DefenderProps> = ({
   currentAnimationFrame = 0,
   mageProgress,
   isSpeedBuffed,
+  fissureProgress,
 }) => {
   const starIndicator = mageProgress && mageProgress.stars > 0 && (
     <div className="defender-stars-arc">
@@ -85,6 +87,19 @@ const Defender: React.FC<DefenderProps> = ({
         </svg>
       )}
       {starIndicator}
+      {fissureProgress && fissureProgress.current > 0 && (
+        <div className="fissure-rock-stack">
+          {Array.from({ length: fissureProgress.current }, (_, i) => (
+            <div
+              key={i}
+              className="fissure-rock"
+              style={{ bottom: `${i * 7}px` }}
+            >
+              🪨
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

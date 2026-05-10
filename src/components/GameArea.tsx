@@ -65,6 +65,8 @@ import {
 import { saveGame } from "../utils/saveSystem";
 import { tryUnlockAchievement, checkStateAchievements } from "../utils/achievementUtils";
 import { getAllActiveSkills } from "../utils/skillUtils";
+import { calculateSkillValue } from "../utils/skills";
+import { SKILL_BASE_VALUES } from "../data/allSkills";
 import AchievementPopup from "./AchievementPopup";
 import "./GameArea.css";
 
@@ -698,14 +700,29 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
           <Castle />
         </div>
 
-        {entities.defenders.map((defender) => (
-          <Defender
-            key={defender.id}
-            {...defender}
-            mageProgress={core.mageProgress[defender.type]}
-            isSpeedBuffed={!!entities.attackSpeedBuff}
-          />
-        ))}
+        {entities.defenders.map((defender) => {
+          let fissureProgress: { current: number; max: number } | undefined;
+          if (defender.type === "earth" && core.purchases["earth_fissure"]) {
+            const hitsRequired = calculateSkillValue(
+              SKILL_BASE_VALUES.EARTH_FISSURE_HITS,
+              "earth_fissure_hits_upgrade",
+              core.purchases,
+            );
+            fissureProgress = {
+              current: Math.min(defender.attackCount || 0, hitsRequired),
+              max: hitsRequired,
+            };
+          }
+          return (
+            <Defender
+              key={defender.id}
+              {...defender}
+              mageProgress={core.mageProgress[defender.type]}
+              isSpeedBuffed={!!entities.attackSpeedBuff}
+              fissureProgress={fissureProgress}
+            />
+          );
+        })}
 
         {entities.arrows.map((arrow) => {
           const progress = getArrowProgress(arrow, Date.now());

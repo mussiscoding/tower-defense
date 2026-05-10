@@ -20,7 +20,6 @@ export const airCriticalHitOnHit = (
     );
 
     const criticalDamage = Math.floor(damage * damageMultiplier);
-    console.log("criticalDamage", criticalDamage);
     const additionalDamage = criticalDamage - damage;
 
     if (additionalDamage > 0) {
