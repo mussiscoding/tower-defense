@@ -16,11 +16,11 @@ const IceBlockEffect: React.FC<IceBlockEffectProps> = ({ isFrozen }) => {
       return;
     }
 
-    const timer = setTimeout(() => {
-      setIceBlockType(2);
+    const interval = setInterval(() => {
+      setIceBlockType((prev) => (prev === 1 ? 2 : 1));
     }, 300);
 
-    return () => clearTimeout(timer);
+    return () => clearInterval(interval);
   }, [isFrozen]);
 
   if (!isFrozen) return null;
