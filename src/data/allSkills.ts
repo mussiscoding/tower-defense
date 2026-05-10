@@ -52,7 +52,7 @@ export const SKILL_BASE_VALUES = {
   VORTEX_PULL_STRENGTH: 0.6,
   VORTEX_DURATION: 1000,
   VORTEX_COOLDOWN: 20000,
-  EARTH_FISSURE_HITS: 5,
+  EARTH_FISSURE_HITS: 10,
   EARTH_FISSURE_BAND: 30, // +/- pixels from defender Y
   EARTH_EARTHQUAKE_COOLDOWN: 90000,
   AIR_DOUBLE_SPEED_COOLDOWN: 30000,
@@ -77,12 +77,13 @@ export const SKILL_BASE_VALUES = {
   LAND_MINE_CONTACT_RADIUS: 20,
   LAND_MINE_SPLASH_RADIUS: 50,
   LAND_MINE_EXPLOSION_DURATION: 240, // 3 frames at 80ms
-  EARTH_MORTAR_COUNT: 5,
+  EARTH_MORTAR_COUNT: 1,
   EARTH_MORTAR_SPLASH_RADIUS: 50,
   EARTH_MORTAR_COOLDOWN: 30000,
   FIRE_LIGHTNING_BOLT_MULTIPLIER: 5,
   FIRE_CHAIN_MAX_BOUNCES: 1,
   FIRE_CHAIN_SPLIT_TARGETS: 2,
+  ICE_SNOW_BANK_PERMAFROST_DURATION: 500, // 0.5s freeze on first contact
 } as const;
 
 export const allSkills: Skill[] = [
@@ -121,9 +122,10 @@ export const allSkills: Skill[] = [
     unlockRequirements: { earth: 5 },
     icon: "1",
     category: "attack_modifier",
-    statName: "Splash Damage",
-    baseValue: SKILL_BASE_VALUES.EARTH_SPLASH_DAMAGE,
-    unit: "%",
+    statName: "Splash Radius",
+    baseValue: SKILL_BASE_VALUES.EARTH_SPLASH_RADIUS,
+    upgradeId: "earth_splash_area_upgrade",
+    unit: "px",
     onHit: earthSplashOnHit,
   }),
   createSkill({
@@ -261,6 +263,10 @@ export const allSkills: Skill[] = [
     unlockRequirements: { ice: 10 },
     icon: "2",
     category: "attack_modifier",
+    statName: "Freeze Duration",
+    baseValue: SKILL_BASE_VALUES.FREEZE_DURATION / 1000,
+    upgradeId: "ice_permafrost_freeze_upgrade",
+    unit: "s",
     onHit: icePermafrostOnHit,
   }),
   createSkill({
@@ -275,9 +281,10 @@ export const allSkills: Skill[] = [
     global: true,
     cooldown: SKILL_BASE_VALUES.ICE_BLIZZARD_COOLDOWN,
     priority: 5,
-    statName: "Slow Effect",
-    baseValue: SKILL_BASE_VALUES.ICE_BLIZZARD_SLOW,
-    unit: "%",
+    statName: "Radius",
+    baseValue: SKILL_BASE_VALUES.ICE_BLIZZARD_RADIUS,
+    upgradeId: "ice_blizzard_area_upgrade",
+    unit: "px",
     onGlobalCast: iceBlizzardGlobalCast,
   }),
   createSkill({
@@ -309,6 +316,7 @@ export const allSkills: Skill[] = [
     global: true,
     statName: "Duration",
     baseValue: SKILL_BASE_VALUES.ICE_SNOW_BANK_DURATION / 1000,
+    upgradeId: "ice_snow_bank_duration_upgrade",
     unit: "s",
     onGlobalCast: iceSnowBankGlobalCast,
   }),
@@ -376,6 +384,7 @@ export const allSkills: Skill[] = [
     category: "active",
     statName: "Max Mines",
     baseValue: SKILL_BASE_VALUES.EARTH_LAND_MINE_CAP,
+    upgradeId: "earth_land_mine_cap_upgrade",
     unit: "",
     onIdle: earthLandMinesOnIdle,
   }),
@@ -392,7 +401,7 @@ export const allSkills: Skill[] = [
     id: "earth_fissure",
     name: "Fissure",
     description:
-      "Every 5th attack sends a shockwave damaging all enemies in a horizontal line",
+      "Every 10th attack sends a shockwave damaging all enemies in a horizontal line",
     cost: 4000000,
     unlockRequirements: { earth: 25 },
     prerequisiteSkill: "earth_splash",
@@ -400,6 +409,7 @@ export const allSkills: Skill[] = [
     category: "active",
     statName: "Hits Required",
     baseValue: SKILL_BASE_VALUES.EARTH_FISSURE_HITS,
+    upgradeId: "earth_fissure_hits_upgrade",
     unit: " hits",
     onAttack: earthFissureOnAttack,
     canCast: earthFissureCanCast,
@@ -407,7 +417,7 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "earth_mortars",
     name: "Mortars",
-    description: "Launches 5 mortars at enemies, each dealing splash damage. Smart Targeting picks the densest clusters",
+    description: "Launches mortars at enemies, each dealing splash damage. Smart Targeting picks the densest clusters",
     cost: 1000000000,
     unlockRequirements: { earth: 35 },
     icon: "5",
@@ -415,6 +425,10 @@ export const allSkills: Skill[] = [
     global: true,
     cooldown: SKILL_BASE_VALUES.EARTH_MORTAR_COOLDOWN,
     priority: 5,
+    statName: "Mortars",
+    baseValue: SKILL_BASE_VALUES.EARTH_MORTAR_COUNT,
+    upgradeId: "earth_mortar_count_upgrade",
+    unit: "",
     onGlobalCast: earthMortarsGlobalCast,
   }),
   createSkill({

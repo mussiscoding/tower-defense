@@ -2,6 +2,7 @@ import type { SkillContext, AoeZoneData, Enemy } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { createSplashEffect } from "../../utils/gameLogic/arrow";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
+import { calculateSkillValue } from "../../utils/skills";
 
 const MORTAR_RING_DURATION = 1000; // Targeting ring animation before impact
 const MORTAR_STAGGER = 400; // Delay between each mortar
@@ -48,7 +49,11 @@ export const earthMortarsGlobalCast = (context: SkillContext) => {
   const element = context.elements["earth"];
   const baseDamage = element?.baseStats.damage || 15;
   const splashRadius = SKILL_BASE_VALUES.EARTH_MORTAR_SPLASH_RADIUS;
-  const mortarCount = SKILL_BASE_VALUES.EARTH_MORTAR_COUNT;
+  const mortarCount = calculateSkillValue(
+    SKILL_BASE_VALUES.EARTH_MORTAR_COUNT,
+    "earth_mortar_count_upgrade",
+    context.purchases,
+  );
   const hasSmartTargeting = (context.purchases["earth_smart_targeting"] || 0) > 0;
   const now = Date.now();
 

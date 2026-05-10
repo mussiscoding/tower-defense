@@ -8,7 +8,6 @@ export const iceAbsoluteZeroGlobalCast = (context: SkillContext) => {
 
   // Freeze ALL enemies on the map
   for (const enemy of aliveEnemies) {
-    enemy.slowEffect = 100;
-    enemy.slowEndTime = now + SKILL_BASE_VALUES.ICE_ABSOLUTE_ZERO_DURATION;
+    enemy.freezeUntil = Math.max(enemy.freezeUntil || 0, now + SKILL_BASE_VALUES.ICE_ABSOLUTE_ZERO_DURATION);
   }
 };

@@ -1,5 +1,6 @@
 import type { SkillContext, AoeZoneData } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
+import { calculateSkillValue } from "../../utils/skills";
 
 export const iceBlizzardGlobalCast = (context: SkillContext) => {
   const now = Date.now();
@@ -15,11 +16,17 @@ export const iceBlizzardGlobalCast = (context: SkillContext) => {
   const baseDamage = (element?.baseStats.damage ?? 16) * 0.5;
   const damagePerTick = Math.max(1, Math.floor((baseDamage * 2) / 100));
 
+  const radius = calculateSkillValue(
+    SKILL_BASE_VALUES.ICE_BLIZZARD_RADIUS,
+    "ice_blizzard_area_upgrade",
+    context.purchases
+  );
+
   const blizzard: AoeZoneData = {
     id: `blizzard_${now}_${Math.random().toString(36).substr(2, 9)}`,
     x,
     y,
-    radius: SKILL_BASE_VALUES.ICE_BLIZZARD_RADIUS,
+    radius,
     startTime: now,
     duration: SKILL_BASE_VALUES.ICE_BLIZZARD_DURATION,
     slowEffect: SKILL_BASE_VALUES.ICE_BLIZZARD_SLOW,

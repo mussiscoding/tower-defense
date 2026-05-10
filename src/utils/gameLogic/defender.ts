@@ -23,6 +23,7 @@ import {
 import { calculatePredictedEnemyPosition, createDamageNumber } from "./uiUtils";
 import { findNearestEnemy, findBestSplashEnemy } from "./targeting";
 import { SKILL_BASE_VALUES } from "../../data/allSkills";
+import { calculateSkillValue } from "../skills";
 
 export const createDefender = (
   x: number,
@@ -103,7 +104,11 @@ export const updateDefenders = (
             defender,
             currentEnemies,
             updatedPredictedArrowDamage,
-            SKILL_BASE_VALUES.EARTH_SPLASH_RADIUS
+            calculateSkillValue(
+              SKILL_BASE_VALUES.EARTH_SPLASH_RADIUS,
+              "earth_splash_area_upgrade",
+              purchases,
+            )
           )
         : findNearestEnemy(
             defender,

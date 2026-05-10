@@ -2,12 +2,18 @@ import type { Defender, Enemy, SkillContext } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 import { createSplashEffect } from "../../utils/gameLogic/arrow";
+import { calculateSkillValue } from "../../utils/skills";
 
 export const earthFissureCanCast = (
   defender: Defender,
-  _context: SkillContext
+  context: SkillContext
 ): boolean => {
-  return (defender.attackCount || 0) >= SKILL_BASE_VALUES.EARTH_FISSURE_HITS;
+  const hitsRequired = calculateSkillValue(
+    SKILL_BASE_VALUES.EARTH_FISSURE_HITS,
+    "earth_fissure_hits_upgrade",
+    context.purchases,
+  );
+  return (defender.attackCount || 0) >= hitsRequired;
 };
 
 export const earthFissureOnAttack = (

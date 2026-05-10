@@ -2,6 +2,7 @@ import type { Enemy, SnowBankData, DamageNumber } from "../../types/GameState";
 import type { ElementType } from "../../data/elements";
 import type { ElementData, MageProgress } from "../../types/GameState";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
+import { SKILL_BASE_VALUES } from "../../data/allSkills";
 import { flushAccumulatedDamage, type DamageFlushState } from "./damageFlush";
 
 const GROW_DURATION = 1000; // 1s to extend from top to bottom
@@ -9,10 +10,13 @@ const SHRINK_DURATION = 1000; // 1s to disappear from top to bottom
 
 // Module-level tracking for damage batching (transient, not saved)
 const snowBankTracking = new Map<string, DamageFlushState>();
+// Track which enemies have been frozen by each snow bank (for permafrost upgrade)
+const snowBankFrozenEnemies = new Map<string, Set<string>>();
 
 /** Call on game reset to prevent stale tracking entries. */
 export const resetSnowBankTracking = () => {
   snowBankTracking.clear();
+  snowBankFrozenEnemies.clear();
 };
 
 /**
@@ -67,6 +71,13 @@ export const processSnowBanks = (
       }
     }
   }
+  if (snowBankFrozenEnemies.size > 0) {
+    for (const [id] of snowBankFrozenEnemies) {
+      if (id !== bank?.id) {
+        snowBankFrozenEnemies.delete(id);
+      }
+    }
+  }
 
   if (!bank) return { activeSnowBanks: [], damageNumbers };
 
@@ -79,6 +90,15 @@ export const processSnowBanks = (
   }
   const tracking = snowBankTracking.get(bank.id)!;
 
+  // Get or create frozen enemy set for permafrost (hoisted outside loop)
+  let frozenSet: Set<string> | undefined;
+  if (bank.permafrost) {
+    if (!snowBankFrozenEnemies.has(bank.id)) {
+      snowBankFrozenEnemies.set(bank.id, new Set());
+    }
+    frozenSet = snowBankFrozenEnemies.get(bank.id)!;
+  }
+
   const halfWidth = bank.width / 2;
   const { top, bottom } = getSnowBankYExtent(bank, currentTime);
 
@@ -87,6 +107,12 @@ export const processSnowBanks = (
     const enemyX = enemy.x + 10;
     const enemyY = enemy.y + 15;
     if (enemyX >= bank.x - halfWidth && enemyX <= bank.x + halfWidth && enemyY >= top && enemyY <= bottom) {
+      // Permafrost upgrade: freeze enemy on first contact with this snow bank
+      if (frozenSet && !frozenSet.has(enemy.id)) {
+        frozenSet.add(enemy.id);
+        enemy.freezeUntil = Math.max(enemy.freezeUntil || 0, currentTime + SKILL_BASE_VALUES.ICE_SNOW_BANK_PERMAFROST_DURATION);
+      }
+
       enemy.slowEffect = Math.max(enemy.slowEffect || 0, bank.slowEffect);
       enemy.slowEndTime = Math.max(enemy.slowEndTime || 0, currentTime + 200);
       enemy.health = Math.max(0, enemy.health - bank.damagePerTick);

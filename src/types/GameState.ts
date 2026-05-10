@@ -44,6 +44,8 @@ export interface Enemy {
   spawnTime?: number; // When this enemy should spawn (for pending enemies)
   slowEffect?: number;
   slowEndTime?: number;
+  freezeUntil?: number;
+  permafrostCount?: number;
   spawnAnimation?: {
     originY: number;    // parent's Y (center)
     startTime: number;  // Date.now() at spawn
@@ -250,6 +252,7 @@ export interface SnowBankData {
   duration: number;    // how long it persists (e.g. 5s)
   slowEffect: number;  // slow percentage while inside
   damagePerTick: number; // damage per game tick (50ms)
+  permafrost?: boolean; // if true, freezes enemies for 0.5s on first contact
 }
 
 export interface LandMineData {

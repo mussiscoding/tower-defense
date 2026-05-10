@@ -4,6 +4,9 @@ import type { ElementType } from "./elements";
 import { getAvailableElements, getBaseDamageWithLevelBonus } from "./elements";
 import { getStarDamageMultiplier } from "../utils/starSystem";
 
+// Sentinel value: when requiredStars returns this, the upgrade is maxed out
+export const UPGRADE_MAXED_STARS = 999;
+
 export interface UpgradeEffect {
   (state: GameState): GameState;
 }
@@ -24,34 +27,37 @@ const createUpgrade = (config: {
   prerequisiteSkill: string;
   costScalingFactor?: number;
   unit?: string; // e.g., "%", "shots", "s", "radius"
+  displayAmount?: string; // override for display (e.g., "+0.5s" when upgradeAmount is 0.5)
   descriptionSuffix?: string; // custom description ending
+  description?: string; // full override for description
+  shortName?: string; // full override for shortName
   requiredStars?: number | ((purchaseCount: number) => number);
-}): UpgradeShopItem => ({
-  id: config.id,
-  name: config.name,
-  description: config.unit === "s"
-    ? `Increase ${config.name.toLowerCase()} +${config.upgradeAmount / 1000}s${config.descriptionSuffix || ""}`
-    : `Increase ${config.name.toLowerCase()} +${config.upgradeAmount}${config.unit || ""}${config.descriptionSuffix || ""}`,
-  shortName: config.unit === "s"
-    ? `+${config.upgradeAmount / 1000}s`
-    : `+${config.upgradeAmount}${config.unit || ""}`,
-  cost: config.cost,
-  type: "upgrade",
-  costScalingFactor: config.costScalingFactor || 2.0,
-  prerequisiteSkill: config.prerequisiteSkill,
-  upgradeAmount: config.upgradeAmount,
-  requiredStars: config.requiredStars,
-  effect: (state: GameState) => {
-    const currentUpgrades = state.purchases[config.id] || 0;
-    return {
-      ...state,
-      purchases: {
-        ...state.purchases,
-        [config.id]: currentUpgrades + 1,
-      },
-    };
-  },
-});
+}): UpgradeShopItem => {
+  const displayAmt = config.displayAmount
+    ?? (config.unit === "s" ? `${config.upgradeAmount / 1000}s` : `${config.upgradeAmount}${config.unit || ""}`);
+  return {
+    id: config.id,
+    name: config.name,
+    description: config.description ?? `Increase ${config.name.toLowerCase()} +${displayAmt}${config.descriptionSuffix || ""}`,
+    shortName: config.shortName ?? `+${displayAmt}`,
+    cost: config.cost,
+    type: "upgrade",
+    costScalingFactor: config.costScalingFactor || 2.0,
+    prerequisiteSkill: config.prerequisiteSkill,
+    upgradeAmount: config.upgradeAmount,
+    requiredStars: config.requiredStars,
+    effect: (state: GameState) => {
+      const currentUpgrades = state.purchases[config.id] || 0;
+      return {
+        ...state,
+        purchases: {
+          ...state.purchases,
+          [config.id]: currentUpgrades + 1,
+        },
+      };
+    },
+  };
+};
 
 export const allUpgrades: UpgradeShopItem[] = [
   // Fire element ability upgrades
@@ -98,6 +104,118 @@ export const allUpgrades: UpgradeShopItem[] = [
     unit: "s",
     descriptionSuffix: " duration",
     requiredStars: 16,
+  }),
+  // Ice element ability upgrades
+  createUpgrade({
+    id: "ice_permafrost_freeze_upgrade",
+    name: "Permafrost Duration",
+    upgradeAmount: 0.5, // +0.5s per purchase (seconds)
+    cost: 3000000,
+    prerequisiteSkill: "ice_permafrost",
+    costScalingFactor: 100, // 3M, 300M, 30B, 3T (fits 6*, 11*, 16*, 21* brackets)
+    displayAmount: "0.5s",
+    descriptionSuffix: " freeze duration",
+    requiredStars: (purchaseCount) => purchaseCount >= 4 ? UPGRADE_MAXED_STARS : [6, 11, 16, 21][purchaseCount], // max 4
+  }),
+  createUpgrade({
+    id: "ice_blizzard_area_upgrade",
+    name: "Blizzard Area",
+    upgradeAmount: 33, // 80px -> 113px radius (doubles area)
+    cost: 2000000000, // 2B — within 11* bracket (400M-400B)
+    prerequisiteSkill: "ice_blizzard",
+    costScalingFactor: 1,
+    unit: "px",
+    descriptionSuffix: " radius (2x area)",
+    requiredStars: (purchaseCount) => purchaseCount >= 1 ? UPGRADE_MAXED_STARS : 11, // max 1 purchase
+  }),
+  createUpgrade({
+    id: "ice_snow_bank_permafrost_upgrade",
+    name: "Snow Bank Permafrost",
+    upgradeAmount: 1, // boolean toggle (1 purchase = enabled)
+    cost: 5000000000000, // 5T — within 16* bracket (400B-400T)
+    prerequisiteSkill: "ice_snow_bank",
+    costScalingFactor: 1,
+    displayAmount: "freeze",
+    descriptionSuffix: " enemies for 0.5s on first contact",
+    requiredStars: (purchaseCount) => purchaseCount >= 1 ? UPGRADE_MAXED_STARS : 16, // max 1 purchase
+  }),
+  createUpgrade({
+    id: "ice_snow_bank_duration_upgrade",
+    name: "Snow Bank Duration",
+    upgradeAmount: 2, // +2s per purchase (seconds)
+    cost: 1000000000, // 1B — within 11* bracket (400M-400B)
+    prerequisiteSkill: "ice_snow_bank",
+    costScalingFactor: 500, // 1B, 500B (fits 11*, 16* brackets)
+    displayAmount: "2s",
+    descriptionSuffix: " duration",
+    requiredStars: (purchaseCount) => purchaseCount >= 2 ? UPGRADE_MAXED_STARS : [11, 16][purchaseCount], // max 2
+  }),
+  // Earth element ability upgrades
+  createUpgrade({
+    id: "earth_splash_area_upgrade",
+    name: "Splash Area",
+    upgradeAmount: 8, // radius 20 → 28px (doubles area: r × √2 ≈ 28)
+    cost: 600000,
+    prerequisiteSkill: "earth_splash",
+    costScalingFactor: 1,
+    unit: "px",
+    descriptionSuffix: " radius (2x area)",
+    requiredStars: (purchaseCount) => purchaseCount >= 1 ? UPGRADE_MAXED_STARS : 6, // max 1
+  }),
+  createUpgrade({
+    id: "earth_land_mine_cap_upgrade",
+    name: "Mine Capacity",
+    upgradeAmount: 3, // +3 mines per purchase (5→8→11→14)
+    cost: 600000,
+    prerequisiteSkill: "earth_land_mines",
+    costScalingFactor: 1024, // 600K, 600M, 600B
+    unit: "",
+    descriptionSuffix: " max mines",
+    requiredStars: (purchaseCount) => purchaseCount >= 3 ? UPGRADE_MAXED_STARS : [6, 11, 16][purchaseCount],
+  }),
+  createUpgrade({
+    id: "earth_land_mine_damage_upgrade",
+    name: "Mine Damage",
+    description: "Double land mine explosion damage",
+    shortName: "2x",
+    upgradeAmount: 1,
+    cost: 2000000000, // 2B — within 11★ bracket
+    prerequisiteSkill: "earth_land_mines",
+    costScalingFactor: 1,
+    requiredStars: (purchaseCount) => purchaseCount >= 1 ? UPGRADE_MAXED_STARS : 11,
+  }),
+  createUpgrade({
+    id: "earth_fissure_hits_upgrade",
+    name: "Fissure Frequency",
+    description: "Reduce fissure attacks required by 1",
+    shortName: "-1 hit",
+    upgradeAmount: -1, // Negative: reduces hits required
+    cost: 400000000, // 400M — within 11★ bracket
+    prerequisiteSkill: "earth_fissure",
+    costScalingFactor: 1024,
+    requiredStars: (purchaseCount) => purchaseCount >= 5 ? UPGRADE_MAXED_STARS : [11, 16, 21, 26, 31][purchaseCount],
+  }),
+  createUpgrade({
+    id: "earth_mortar_count_upgrade",
+    name: "Mortar Count",
+    upgradeAmount: 1, // +1 mortar per purchase (1→5)
+    cost: 5000000000000, // 5T — within 16★ bracket
+    prerequisiteSkill: "earth_mortars",
+    costScalingFactor: 1024, // 5T, 5Q, 5Qi, 5Sx
+    unit: "",
+    descriptionSuffix: " mortar",
+    requiredStars: (purchaseCount) => purchaseCount >= 4 ? UPGRADE_MAXED_STARS : [16, 21, 26, 31][purchaseCount],
+  }),
+  createUpgrade({
+    id: "earth_earthquake_cooldown_upgrade",
+    name: "Earthquake Cooldown",
+    upgradeAmount: 15000, // 15 second reduction
+    cost: 500000000000000, // 500T — within 21★ bracket
+    prerequisiteSkill: "earth_earthquake",
+    costScalingFactor: 1024, // 500T, 500Q
+    unit: "s",
+    descriptionSuffix: " cooldown reduction",
+    requiredStars: (purchaseCount) => purchaseCount >= 3 ? UPGRADE_MAXED_STARS : [21, 26, 31][purchaseCount],
   }),
   // Air element ability upgrades
   createUpgrade({

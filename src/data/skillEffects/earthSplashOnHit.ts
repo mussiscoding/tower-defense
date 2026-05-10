@@ -1,6 +1,7 @@
 import type { Enemy, SkillContext } from "../../types/GameState";
 import { createSplashEffect } from "../../utils/gameLogic/arrow";
 import { SKILL_BASE_VALUES } from "../allSkills";
+import { calculateSkillValue } from "../../utils/skills";
 
 // Earth Splash onHit handler - applies splash damage to nearby enemies
 export const earthSplashOnHit = (
@@ -9,7 +10,11 @@ export const earthSplashOnHit = (
   context: SkillContext
 ) => {
   const splashDamagePercent = SKILL_BASE_VALUES.EARTH_SPLASH_DAMAGE;
-  const splashRadius = SKILL_BASE_VALUES.EARTH_SPLASH_RADIUS;
+  const splashRadius = calculateSkillValue(
+    SKILL_BASE_VALUES.EARTH_SPLASH_RADIUS,
+    "earth_splash_area_upgrade",
+    context.purchases,
+  );
 
   // Find nearby enemies within splash radius
   const nearbyEnemies = context.enemies.filter((otherEnemy) => {

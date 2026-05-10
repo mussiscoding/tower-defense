@@ -39,6 +39,15 @@ export const calculateCooldownValue = (
   return minNumber ? Math.max(minNumber, totalValue) : totalValue;
 };
 
+// Shared ice freeze duration calculation (used by permafrost and shatter)
+export const getPermafrostFreezeDurationMs = (purchases: Record<string, number>): number => {
+  return calculateSkillValue(
+    1, // FREEZE_DURATION / 1000 = 1s base
+    "ice_permafrost_freeze_upgrade",
+    purchases
+  ) * 1000;
+};
+
 // Helper functions for working with skills
 export const getSkillsForElement = (elementType: ElementType): Skill[] => {
   return allSkills.filter(
