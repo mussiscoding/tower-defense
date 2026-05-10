@@ -10,13 +10,11 @@ export const airDoubleAttackSpeedGlobalCast = (context: SkillContext) => {
     "air_double_speed_multiplier_upgrade",
     context.purchases
   );
-  // Duration upgrade is in seconds; base is in ms, so compute in seconds then convert
-  const durationSeconds = calculateSkillValue(
-    SKILL_BASE_VALUES.AIR_DOUBLE_SPEED_DURATION / 1000,
+  const duration = calculateSkillValue(
+    SKILL_BASE_VALUES.AIR_DOUBLE_SPEED_DURATION,
     "air_double_speed_duration_upgrade",
     context.purchases
   );
-  const duration = durationSeconds * 1000;
 
   context.attackSpeedBuff = {
     startTime: Date.now(),

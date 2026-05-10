@@ -97,12 +97,11 @@ export const allUpgrades: UpgradeShopItem[] = [
   createUpgrade({
     id: "fire_firestorm_duration_upgrade",
     name: "Firestorm Duration",
-    upgradeAmount: 1, // +1s per purchase (in seconds — matches calculateSkillValue base unit)
+    upgradeAmount: 1000, // +1s per purchase
     cost: 700000000000,
     prerequisiteSkill: "fire_firestorm",
     costScalingFactor: 1024,
     unit: "s",
-    displayAmount: "1s",
     descriptionSuffix: " duration",
     requiredStars: 16,
   }),
@@ -110,11 +109,10 @@ export const allUpgrades: UpgradeShopItem[] = [
   createUpgrade({
     id: "ice_permafrost_freeze_upgrade",
     name: "Permafrost Duration",
-    upgradeAmount: 0.5, // +0.5s per purchase (seconds)
+    upgradeAmount: 500, // +0.5s per purchase
     cost: 3000000,
     prerequisiteSkill: "ice_permafrost",
     costScalingFactor: 100, // 3M, 300M, 30B, 3T (fits 6*, 11*, 16*, 21* brackets)
-    displayAmount: "0.5s",
     descriptionSuffix: " freeze duration",
     requiredStars: (purchaseCount) => purchaseCount >= 4 ? UPGRADE_MAXED_STARS : [6, 11, 16, 21][purchaseCount], // max 4
   }),
@@ -143,11 +141,10 @@ export const allUpgrades: UpgradeShopItem[] = [
   createUpgrade({
     id: "ice_snow_bank_duration_upgrade",
     name: "Snow Bank Duration",
-    upgradeAmount: 2, // +2s per purchase (seconds)
+    upgradeAmount: 2000, // +2s per purchase
     cost: 1000000000, // 1B — within 11* bracket (400M-400B)
     prerequisiteSkill: "ice_snow_bank",
     costScalingFactor: 500, // 1B, 500B (fits 11*, 16* brackets)
-    displayAmount: "2s",
     descriptionSuffix: " duration",
     requiredStars: (purchaseCount) => purchaseCount >= 2 ? UPGRADE_MAXED_STARS : [11, 16][purchaseCount], // max 2
   }),
@@ -165,19 +162,19 @@ export const allUpgrades: UpgradeShopItem[] = [
   }),
   createUpgrade({
     id: "earth_land_mine_cap_upgrade",
-    name: "Mine Capacity",
+    name: "Spore Capacity",
     upgradeAmount: 3, // +3 mines per purchase (5→8→11→14)
     cost: 600000,
     prerequisiteSkill: "earth_land_mines",
     costScalingFactor: 1024, // 600K, 600M, 600B
     unit: "",
-    descriptionSuffix: " max mines",
+    descriptionSuffix: " max traps",
     requiredStars: (purchaseCount) => purchaseCount >= 3 ? UPGRADE_MAXED_STARS : [6, 11, 16][purchaseCount],
   }),
   createUpgrade({
     id: "earth_land_mine_damage_upgrade",
-    name: "Mine Damage",
-    description: "Double land mine explosion damage",
+    name: "Spore Damage",
+    description: "Double spore trap explosion damage",
     shortName: "2x",
     upgradeAmount: 1,
     cost: 2000000000, // 2B — within 11★ bracket
@@ -187,8 +184,8 @@ export const allUpgrades: UpgradeShopItem[] = [
   }),
   createUpgrade({
     id: "earth_fissure_hits_upgrade",
-    name: "Fissure Frequency",
-    description: "Reduce fissure attacks required by 1",
+    name: "Vine Whip Frequency",
+    description: "Reduce vine whip attacks required by 1",
     shortName: "-1 hit",
     upgradeAmount: -1, // Negative: reduces hits required
     cost: 400000000, // 400M — within 11★ bracket
@@ -198,13 +195,13 @@ export const allUpgrades: UpgradeShopItem[] = [
   }),
   createUpgrade({
     id: "earth_mortar_count_upgrade",
-    name: "Mortar Count",
+    name: "Rockfall Count",
     upgradeAmount: 1, // +1 mortar per purchase (1→5)
     cost: 2000000000, // 2B — within 11★ bracket
     prerequisiteSkill: "earth_mortars",
     costScalingFactor: 1024, // 2B, 2T, 2Q, 2Qi
     unit: "",
-    descriptionSuffix: " mortar",
+    descriptionSuffix: " boulder",
     requiredStars: (purchaseCount) => purchaseCount >= 4 ? UPGRADE_MAXED_STARS : [11, 16, 21, 26][purchaseCount],
   }),
   createUpgrade({
@@ -255,12 +252,11 @@ export const allUpgrades: UpgradeShopItem[] = [
   createUpgrade({
     id: "air_double_speed_duration_upgrade",
     name: "Attack Speed Duration",
-    upgradeAmount: 2, // +2s per purchase (in seconds — matches calculateSkillValue base unit)
+    upgradeAmount: 2000, // +2s per purchase
     cost: 5000000000000, // 5T — within 16★ bracket
     prerequisiteSkill: "air_double_attack_speed",
     costScalingFactor: 1024, // 5T, 5Q
     unit: "s",
-    displayAmount: "2s",
     descriptionSuffix: " duration",
     requiredStars: (purchaseCount) => purchaseCount >= 2 ? UPGRADE_MAXED_STARS : [16, 21][purchaseCount],
   }),

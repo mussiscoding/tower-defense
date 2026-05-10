@@ -20,6 +20,7 @@ import type {
   UpgradeAnimation,
   MageProgress,
   MergeAnimation,
+  LightningBoltData,
 } from "./GameState";
 
 // Power-up system types
@@ -109,6 +110,7 @@ export interface VisualEffects {
   levelUpAnimations: LevelUpAnimation[];
   upgradeAnimations: UpgradeAnimation[];
   mergeAnimations: MergeAnimation[];
+  lightningBolts: LightningBoltData[];
   achievementQueue: string[]; // achievement IDs waiting to show popup
 }
 

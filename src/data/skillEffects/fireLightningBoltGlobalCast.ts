@@ -1,5 +1,6 @@
 import type { SkillContext } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
+import { MAGE_POSITIONS } from "../../constants/gameDimensions";
 
 // Fire Lightning Bolt - massive damage to highest HP enemy
 export const fireLightningBoltGlobalCast = (
@@ -27,5 +28,16 @@ export const fireLightningBoltGlobalCast = (
     elementType: "fire",
   });
 
-  // TODO: Add visual lightning bolt effect
+  // Lightning bolt visual from fire mage to target
+  const now = Date.now();
+  context.lightningBolts.push({
+    id: `lightning_${now}_${Math.random().toString(36).slice(2, 7)}`,
+    sourceX: 55,
+    sourceY: MAGE_POSITIONS.fire.center,
+    targetX: target.x + 15,
+    targetY: target.y + 15,
+    startTime: now,
+    duration: 350,
+    variant: Math.floor(Math.random() * 3),
+  });
 };

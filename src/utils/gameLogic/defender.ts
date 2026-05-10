@@ -179,6 +179,7 @@ export const updateDefenders = (
         predictedArrowDamage: updatedPredictedArrowDamage,
         damageNumbers: [],
         coneEffects: [],
+        lightningBolts: [],
       };
       idleSkill.onIdle!(defender, idleContext);
 
@@ -213,6 +214,7 @@ export const updateDefenders = (
       predictedArrowDamage: updatedPredictedArrowDamage,
       damageNumbers: [],
       coneEffects: [],
+      lightningBolts: [],
     };
 
     // Check for available active skills first (highest priority)

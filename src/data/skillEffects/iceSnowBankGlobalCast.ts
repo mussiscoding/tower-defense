@@ -17,10 +17,10 @@ export const iceSnowBankGlobalCast = (context: SkillContext) => {
   const damagePerTick = Math.max(1, Math.floor((baseDamage * 2) / 100));
 
   const duration = calculateSkillValue(
-    SKILL_BASE_VALUES.ICE_SNOW_BANK_DURATION / 1000,
+    SKILL_BASE_VALUES.ICE_SNOW_BANK_DURATION,
     "ice_snow_bank_duration_upgrade",
     context.purchases
-  ) * 1000;
+  );
 
   const hasPermafrost = (context.purchases["ice_snow_bank_permafrost_upgrade"] || 0) > 0;
 

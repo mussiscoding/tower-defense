@@ -38,7 +38,7 @@ export const SKILL_BASE_VALUES = {
   FIRE_CHAIN_RADIUS: 80,
   FIRE_PERCENTAGE_DAMAGE: 5,
   FIRE_FLAME_BURST_RANGE: 80,
-  FIRE_LIGHTNING_BOLT_COOLDOWN: 30000,
+  FIRE_LIGHTNING_BOLT_COOLDOWN: 10000,
   ICE_SLOW_EFFECT: 5,
   EARTH_SPLASH_DAMAGE: 20,
   EARTH_SPLASH_RADIUS: 20,
@@ -199,7 +199,7 @@ export const allSkills: Skill[] = [
     cooldown: SKILL_BASE_VALUES.FIRE_FIRESTORM_COOLDOWN,
     priority: 5,
     statName: "Duration",
-    baseValue: SKILL_BASE_VALUES.FIRE_FIRESTORM_DURATION / 1000,
+    baseValue: SKILL_BASE_VALUES.FIRE_FIRESTORM_DURATION,
     upgradeId: "fire_firestorm_duration_upgrade",
     unit: "s",
     onGlobalCast: fireFirestormGlobalCast,
@@ -265,7 +265,7 @@ export const allSkills: Skill[] = [
     icon: "2",
     category: "attack_modifier",
     statName: "Freeze Duration",
-    baseValue: SKILL_BASE_VALUES.FREEZE_DURATION / 1000,
+    baseValue: SKILL_BASE_VALUES.FREEZE_DURATION,
     upgradeId: "ice_permafrost_freeze_upgrade",
     unit: "s",
     onHit: icePermafrostOnHit,
@@ -316,7 +316,7 @@ export const allSkills: Skill[] = [
     cooldown: SKILL_BASE_VALUES.ICE_SNOW_BANK_COOLDOWN,
     global: true,
     statName: "Duration",
-    baseValue: SKILL_BASE_VALUES.ICE_SNOW_BANK_DURATION / 1000,
+    baseValue: SKILL_BASE_VALUES.ICE_SNOW_BANK_DURATION,
     upgradeId: "ice_snow_bank_duration_upgrade",
     unit: "s",
     onGlobalCast: iceSnowBankGlobalCast,
@@ -333,7 +333,7 @@ export const allSkills: Skill[] = [
     cooldown: 45000,
     priority: 3,
     statName: "Freeze Duration",
-    baseValue: SKILL_BASE_VALUES.ICE_ABSOLUTE_ZERO_DURATION / 1000,
+    baseValue: SKILL_BASE_VALUES.ICE_ABSOLUTE_ZERO_DURATION,
     unit: "s",
     onGlobalCast: iceAbsoluteZeroGlobalCast,
   }),
@@ -376,9 +376,9 @@ export const allSkills: Skill[] = [
 
   createSkill({
     id: "earth_land_mines",
-    name: "Land Mines",
+    name: "Spore Traps",
     description:
-      "When no enemies are in range, plant a land mine that explodes for AOE damage when triggered",
+      "When no enemies are in range, plant a spore trap that explodes for AOE damage when triggered",
     cost: 30000,
     unlockRequirements: { earth: 10 },
     icon: "2",
@@ -400,9 +400,9 @@ export const allSkills: Skill[] = [
   }),
   createSkill({
     id: "earth_fissure",
-    name: "Fissure",
+    name: "Vine Whip",
     description:
-      "Every 10th attack sends a shockwave damaging all enemies in a horizontal line",
+      "Every 10th attack lashes vines across the battlefield, damaging all enemies in a line",
     cost: 4000000,
     unlockRequirements: { earth: 25 },
     prerequisiteSkill: "earth_splash",
@@ -417,8 +417,8 @@ export const allSkills: Skill[] = [
   }),
   createSkill({
     id: "earth_mortars",
-    name: "Mortars",
-    description: "Launches mortars at enemies, each dealing splash damage. Smart Targeting picks the densest clusters",
+    name: "Rockfall",
+    description: "Launches boulders at enemies, each dealing splash damage. Smart Targeting picks the densest clusters",
     cost: 1000000000,
     unlockRequirements: { earth: 35 },
     icon: "5",
@@ -426,7 +426,7 @@ export const allSkills: Skill[] = [
     global: true,
     cooldown: SKILL_BASE_VALUES.EARTH_MORTAR_COOLDOWN,
     priority: 5,
-    statName: "Mortars",
+    statName: "Boulders",
     baseValue: SKILL_BASE_VALUES.EARTH_MORTAR_COUNT,
     upgradeId: "earth_mortar_count_upgrade",
     unit: "",
@@ -500,7 +500,7 @@ export const allSkills: Skill[] = [
     cooldown: SKILL_BASE_VALUES.AIR_DOUBLE_SPEED_COOLDOWN,
     global: true,
     statName: "Duration",
-    baseValue: SKILL_BASE_VALUES.AIR_DOUBLE_SPEED_DURATION / 1000,
+    baseValue: SKILL_BASE_VALUES.AIR_DOUBLE_SPEED_DURATION,
     upgradeId: "air_double_speed_duration_upgrade",
     unit: "s",
     onGlobalCast: airDoubleAttackSpeedGlobalCast,
@@ -654,11 +654,13 @@ function createSkill(config: {
           purchases,
           config.maxValue,
         );
-        return `${finalValue}${config.unit || ""}`;
+        const displayValue = config.unit === "s" ? finalValue / 1000 : finalValue;
+        return `${displayValue}${config.unit || ""}`;
       };
     } else {
       // Static stat value
-      skill.statValue = `${config.baseValue}${config.unit || ""}`;
+      const displayValue = config.unit === "s" ? config.baseValue / 1000 : config.baseValue;
+      skill.statValue = `${displayValue}${config.unit || ""}`;
     }
   }
 

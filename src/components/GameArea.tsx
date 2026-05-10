@@ -23,6 +23,7 @@ import TornadoEffect from "./TornadoEffect";
 import SnowBankEffect from "./SnowBankEffect";
 import AoeZoneEffect from "./AoeZoneEffect";
 import LandMineEffect from "./LandMineEffect";
+import LightningBoltEffect from "./LightningBoltEffect";
 import ConeEffectComponent from "./ConeEffect";
 import MergeAnimationComponent from "./MergeAnimation";
 import { createLevelUpAnimation, createFloatingText } from "../utils/gameLogic";
@@ -210,6 +211,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
       state.entities.tornados.push(...globalResults.tornados);
       state.entities.snowBanks.push(...globalResults.snowBanks);
       state.entities.aoeZones.push(...globalResults.aoeZones);
+      state.visuals.lightningBolts.push(...globalResults.lightningBolts);
       if (globalResults.attackSpeedBuff) {
         state.entities.attackSpeedBuff = globalResults.attackSpeedBuff;
       }
@@ -375,6 +377,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         predictedArrowDamage: finalPredictedArrowDamage,
         damageNumbers: state.visuals.damageNumbers,
         coneEffects: state.visuals.coneEffects,
+        lightningBolts: [],
         achievementEvents: { criticalHitCount: 0 },
       } : null;
       splashKilled.forEach((enemy) => {
@@ -470,6 +473,9 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         );
         visuals.mergeAnimations = visuals.mergeAnimations.filter(
           (anim) => now - anim.startTime < anim.duration
+        );
+        visuals.lightningBolts = visuals.lightningBolts.filter(
+          (bolt) => now - bolt.startTime < bolt.duration
         );
         // Also clean up expired vortexes
         state.entities.vortexes = state.entities.vortexes.filter(
@@ -845,6 +851,14 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
           <LandMineEffect
             key={mine.id}
             mine={mine}
+            currentTime={Date.now()}
+          />
+        ))}
+
+        {visuals.lightningBolts?.map((bolt) => (
+          <LightningBoltEffect
+            key={bolt.id}
+            bolt={bolt}
             currentTime={Date.now()}
           />
         ))}

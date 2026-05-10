@@ -3,10 +3,10 @@
 | Level | Fire | Ice | Earth | Air |
 |-------|------|-----|-------|-----|
 | **L5** | Flame Chain | Ice Shots | Rubble | Flurry |
-| **L10** | % Health Damage | Permafrost | Land Mines | Critical Hit |
-| **L15** | Flame Burst | Blizzard | Smart Targeting | Double Attack Speed |
-| **L25** | Chain Reaction | Shatter | Fissure | Vortex |
-| **L35** | Firestorm | Snow Bank | Mortars | Tornado |
+| **L10** | % Health Damage | Permafrost | Spore Traps | Critical Hit |
+| **L15** | Flame Burst | Blizzard | Smart Targeting | Attack Speed Buff |
+| **L25** | Chain Reaction | Shatter | Vine Whip | Vortex |
+| **L35** | Firestorm | Snow Bank | Rockfall | Tornado |
 | **L45** | Lightning Bolt | Absolute Zero | Earthquake | [TBD] |
 | **L55** | [TBD] | [TBD] | [TBD] | [TBD] |
 | **L65** | [TBD] | [TBD] | [TBD] | [TBD] |

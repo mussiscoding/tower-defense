@@ -219,6 +219,7 @@ export const processArrowImpacts = (
             predictedArrowDamage: updatedPredictedArrowDamage,
             damageNumbers: newDamageNumbers,
             coneEffects: newConeEffects,
+            lightningBolts: [],
             achievementEvents: collectedAchievementEvents,
             sourceArrowBounceCount: arrow.bounceCount,
           };
@@ -303,6 +304,7 @@ export const processArrowImpacts = (
               predictedArrowDamage: updatedPredictedArrowDamage,
               damageNumbers: newDamageNumbers,
               coneEffects: newConeEffects,
+              lightningBolts: [],
               achievementEvents: collectedAchievementEvents,
             };
             deathSkills.forEach((skill) => {

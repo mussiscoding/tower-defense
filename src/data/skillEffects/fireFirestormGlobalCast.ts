@@ -24,10 +24,10 @@ export const fireFirestormGlobalCast = (context: SkillContext) => {
     radius: SKILL_BASE_VALUES.FIRE_FIRESTORM_RADIUS,
     startTime: now,
     duration: calculateSkillValue(
-      SKILL_BASE_VALUES.FIRE_FIRESTORM_DURATION / 1000,
+      SKILL_BASE_VALUES.FIRE_FIRESTORM_DURATION,
       "fire_firestorm_duration_upgrade",
       context.purchases
-    ) * 1000,
+    ),
     slowEffect: 0,
     damagePerTick,
     elementType: "fire",

@@ -265,6 +265,17 @@ export interface LandMineData {
   detonatedTime?: number; // When set, mine has detonated — explosion animation plays before removal
 }
 
+export interface LightningBoltData {
+  id: string;
+  sourceX: number;
+  sourceY: number;
+  targetX: number;
+  targetY: number;
+  startTime: number;
+  duration: number;
+  variant: number; // 0, 1, or 2 — which thunder sprite to use
+}
+
 export interface AoeZoneData {
   id: string;
   x: number;
@@ -329,6 +340,7 @@ export interface SkillContext {
   predictedArrowDamage: Map<string, number>;
   damageNumbers: DamageNumber[];
   coneEffects: ConeEffect[];
+  lightningBolts: LightningBoltData[];
   achievementEvents?: {
     criticalHitCount: number;
     splashHitCounts?: number[];

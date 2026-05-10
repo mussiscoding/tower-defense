@@ -148,11 +148,6 @@ type ElementType = "fire" | "ice" | "earth" | "air"
 
 See `planning_docs/In progress/known-bugs.md` for current bug list.
 
-## TODOs in Code
-
-1. **Lightning bolt visual effect** - `src/data/skillEffects/fireLightningBoltGlobalCast.ts:28`
-   - Add visual lightning bolt effect when skill fires
-
 ## Known Bugs (Priority Order)
 
 ### Medium
