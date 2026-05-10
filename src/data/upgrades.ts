@@ -97,11 +97,12 @@ export const allUpgrades: UpgradeShopItem[] = [
   createUpgrade({
     id: "fire_firestorm_duration_upgrade",
     name: "Firestorm Duration",
-    upgradeAmount: 1,
+    upgradeAmount: 1, // +1s per purchase (in seconds — matches calculateSkillValue base unit)
     cost: 700000000000,
     prerequisiteSkill: "fire_firestorm",
     costScalingFactor: 1024,
     unit: "s",
+    displayAmount: "1s",
     descriptionSuffix: " duration",
     requiredStars: 16,
   }),
@@ -254,11 +255,12 @@ export const allUpgrades: UpgradeShopItem[] = [
   createUpgrade({
     id: "air_double_speed_duration_upgrade",
     name: "Attack Speed Duration",
-    upgradeAmount: 2, // +2s per purchase (displayed in seconds)
+    upgradeAmount: 2, // +2s per purchase (in seconds — matches calculateSkillValue base unit)
     cost: 5000000000000, // 5T — within 16★ bracket
     prerequisiteSkill: "air_double_attack_speed",
     costScalingFactor: 1024, // 5T, 5Q
     unit: "s",
+    displayAmount: "2s",
     descriptionSuffix: " duration",
     requiredStars: (purchaseCount) => purchaseCount >= 2 ? UPGRADE_MAXED_STARS : [16, 21][purchaseCount],
   }),
