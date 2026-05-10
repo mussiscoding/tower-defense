@@ -1,3 +1,11 @@
+# Tower Defense Idle
+
+A browser-based tower defense idle game with four elemental mages defending a castle from waves of enemies.
+
+See [DESIGN.md](./DESIGN.md) for game design philosophy (skills, upgrades, balancing).
+
+---
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

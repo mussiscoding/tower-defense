@@ -6,7 +6,7 @@ import { getXPForLevel } from "../data/elements";
 import { allSkills } from "../data/allSkills";
 import { getCurrentPrice } from "../data/shopItems";
 import { formatNumber } from "../utils/formatNumber";
-import { allUpgrades, empowerClickUpgrade, getStrongestMageDamage, getUpgradeRequiredStars } from "../data/upgrades";
+import { allUpgrades, empowerClickUpgrade, getStrongestMageDamage, getUpgradeRequiredStars, UPGRADE_MAXED_STARS } from "../data/upgrades";
 import {
   getStarUpgradeCost,
   getTrainMageCost,
@@ -398,7 +398,12 @@ const Mages: React.FC<MagesProps> = ({
                     !item.prerequisiteSkill ||
                     (purchases[item.prerequisiteSkill] || 0) > 0;
 
-                  return matchesElement && hasPrerequisite;
+                  // Hide maxed-out upgrades (requiredStars returns 999+ when at max purchases)
+                  const purchaseCount = purchases[item.id] || 0;
+                  const starsRequired = getUpgradeRequiredStars(item, purchaseCount);
+                  const isMaxed = starsRequired >= UPGRADE_MAXED_STARS;
+
+                  return matchesElement && hasPrerequisite && !isMaxed;
                 })
                 .map((item) => {
                   const purchaseCount = purchases[item.id] || 0;
@@ -419,7 +424,7 @@ const Mages: React.FC<MagesProps> = ({
                           {item.name} - 🔒
                         </h5>
                         <p className="shop-item-description">
-                          Unlocks at {rankNeeded} ({starsNeeded} stars)
+                          Unlocks at {rankNeeded}
                         </p>
                       </div>
                     );

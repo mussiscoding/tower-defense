@@ -6,8 +6,7 @@
 - Only add an upgrade where it feels good — not every skill needs one
 - Mage star purchases already fill the "drip feed" purchasing role
 - Every upgrade should serve one of the Big 5
-- Expensive relative to the original skill cost
-- Unlock in shop at certain mage star levels (cost is known per star, easier to balance)
+- Always unlock at a star boundary (6, 11, 16, 21, 26, 31...) but pricing may be anywhere in that star bracket (e.g. an upgrade unlocked at 11★ may cost anywhere between the cost of 11★–16★ mages)
 
 ### Flame Chain (L5)
 - **Base change**: Chain now has a bounce limit (starts at 1 bounce)

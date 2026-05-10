@@ -20,12 +20,7 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
     Date.now() < enemy.slowEndTime
   );
 
-  // Check if enemy is completely frozen (permafrost effect = 100% slow)
-  const isFrozen = !!(
-    enemy.slowEffect === 100 &&
-    enemy.slowEndTime &&
-    Date.now() < enemy.slowEndTime
-  );
+  const isFrozen = !!(enemy.freezeUntil && Date.now() < enemy.freezeUntil);
 
   const isGiant = enemy.isGiant ?? false;
   const scaleMap: Record<string, number> = { giant: 2, slime: 1.3, slime_child: 0.7, guardian: 4 };

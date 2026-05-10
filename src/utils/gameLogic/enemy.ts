@@ -43,13 +43,15 @@ export const moveEnemies = (enemies: Enemy[], currentTime: number): Enemy[] => {
     let vortexPullX = 0;
     let vortexPullY = 0;
 
-    // Apply slow effect if active
-    if (
+    // Freeze takes priority over slow
+    if (enemy.freezeUntil && currentTime < enemy.freezeUntil) {
+      effectiveSpeed = 0;
+    } else if (
       enemy.slowEffect &&
       enemy.slowEndTime &&
       currentTime < enemy.slowEndTime
     ) {
-      const slowMultiplier = 1 - enemy.slowEffect / 100; // Convert percentage to multiplier
+      const slowMultiplier = 1 - enemy.slowEffect / 100;
       effectiveSpeed = enemy.speed * slowMultiplier;
     }
 

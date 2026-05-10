@@ -199,12 +199,12 @@ export const allUpgrades: UpgradeShopItem[] = [
     id: "earth_mortar_count_upgrade",
     name: "Mortar Count",
     upgradeAmount: 1, // +1 mortar per purchase (1→5)
-    cost: 5000000000000, // 5T — within 16★ bracket
+    cost: 2000000000, // 2B — within 11★ bracket
     prerequisiteSkill: "earth_mortars",
-    costScalingFactor: 1024, // 5T, 5Q, 5Qi, 5Sx
+    costScalingFactor: 1024, // 2B, 2T, 2Q, 2Qi
     unit: "",
     descriptionSuffix: " mortar",
-    requiredStars: (purchaseCount) => purchaseCount >= 4 ? UPGRADE_MAXED_STARS : [16, 21, 26, 31][purchaseCount],
+    requiredStars: (purchaseCount) => purchaseCount >= 4 ? UPGRADE_MAXED_STARS : [11, 16, 21, 26][purchaseCount],
   }),
   createUpgrade({
     id: "earth_earthquake_cooldown_upgrade",
