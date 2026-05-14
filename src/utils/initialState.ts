@@ -86,6 +86,7 @@ export const createInitialVisuals = (): VisualEffects => ({
   splashEffects: [],
   coneEffects: [],
   lightningBolts: [],
+  bondGhosts: [],
   levelUpAnimations: [],
   upgradeAnimations: [],
   mergeAnimations: [],

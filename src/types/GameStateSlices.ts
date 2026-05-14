@@ -112,6 +112,7 @@ export interface VisualEffects {
   upgradeAnimations: UpgradeAnimation[];
   mergeAnimations: MergeAnimation[];
   lightningBolts: LightningBoltData[];
+  bondGhosts: { x: number; y: number; bondGroupId: string; expireTime: number }[];
   achievementQueue: string[]; // achievement IDs waiting to show popup
 }
 

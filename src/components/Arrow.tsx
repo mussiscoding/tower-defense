@@ -10,6 +10,7 @@ interface ArrowProps {
   endY: number;
   progress: number;
   elementType: ElementType;
+  emoji?: string;
 }
 
 const Arrow: React.FC<ArrowProps> = ({
@@ -19,6 +20,7 @@ const Arrow: React.FC<ArrowProps> = ({
   endY,
   progress,
   elementType,
+  emoji,
 }) => {
   const currentX = startX + (endX - startX) * progress;
   const currentY = startY + (endY - startY) * progress;
@@ -37,7 +39,7 @@ const Arrow: React.FC<ArrowProps> = ({
         } as React.CSSProperties
       }
     >
-      {getElementEmoji(elementType)}
+      {emoji || getElementEmoji(elementType)}
     </div>
   );
 };

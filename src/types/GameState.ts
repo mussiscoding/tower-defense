@@ -52,6 +52,8 @@ export interface Enemy {
     duration: number;   // ~300ms
   };
   guardianMilestone?: number; // For guardian enemies: which difficulty milestone (5, 10, 15...) this guardian represents
+  bondGroupId?: string; // Fatal Bonds: enemies with the same ID share damage
+  bondFlashUntil?: number; // Timestamp until which bond lines flash bright (damage was shared)
   vortexEffect?: {
     vortexId: string;
     pullDirectionX: number;
@@ -176,6 +178,7 @@ export interface Arrow {
   onHitEffects?: Skill[]; // Skills that should trigger when this arrow hits
   damageOverride?: number; // Override damage (e.g. bounce arrows deal reduced damage)
   bounceCount?: number; // How many times this arrow has bounced (for chain limit)
+  emoji?: string; // Override the default element emoji for this projectile
 }
 
 export interface GoldPopup {

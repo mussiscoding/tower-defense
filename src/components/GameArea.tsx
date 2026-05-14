@@ -26,6 +26,7 @@ import LandMineEffect from "./LandMineEffect";
 import LightningBoltEffect from "./LightningBoltEffect";
 import ConeEffectComponent from "./ConeEffect";
 import MergeAnimationComponent from "./MergeAnimation";
+import FatalBondsEffect from "./FatalBondsEffect";
 import { createLevelUpAnimation, createFloatingText } from "../utils/gameLogic";
 import {
   createEnemy,
@@ -66,6 +67,7 @@ import {
 import { saveGame } from "../utils/saveSystem";
 import { tryUnlockAchievement, checkStateAchievements } from "../utils/achievementUtils";
 import { getAllActiveSkills } from "../utils/skillUtils";
+import { snapshotBondedHealth, processFatalBonds } from "../utils/gameLogic/fatalBonds";
 import { calculateSkillValue } from "../utils/skills";
 import { SKILL_BASE_VALUES } from "../data/allSkills";
 import AchievementPopup from "./AchievementPopup";
@@ -168,6 +170,9 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
 
       // 5. MOVE ENEMIES (including vortex pull effects)
       const movedEnemies = moveEnemies(enemiesWithUpdatedVortexes, now);
+
+      // Snapshot bonded enemy health before any damage this tick (for Fatal Bonds)
+      const bondHealthSnapshot = snapshotBondedHealth(movedEnemies);
 
       // 6. DEFENDER ATTACKS
       const {
@@ -398,6 +403,54 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         splashSlimeChildren.push(...spawnSplitterChildren(enemy));
       });
 
+      // 9a. FATAL BONDS DAMAGE SHARING (after all other damage, before dead removal)
+      if (bondHealthSnapshot.size > 0) {
+        const bondDamageNumbers = processFatalBonds(
+          enemiesAfterArrowImpacts,
+          bondHealthSnapshot,
+          now,
+          updatedElements,
+          state.core.mageProgress,
+        );
+        state.visuals.damageNumbers.push(...bondDamageNumbers);
+
+        // Handle bond kills (enemies killed by shared damage)
+        const alreadyKilledIds = new Set([
+          ...splashKilled.map((e) => e.id),
+          ...killedEnemies.map((k) => k.enemy.id),
+        ]);
+        const bondKilled = enemiesAfterArrowImpacts.filter(
+          (e) => e.health <= 0 && e.bondGroupId && !alreadyKilledIds.has(e.id)
+        );
+        bondKilled.forEach((enemy) => {
+          if (splashDeathContext) {
+            deathSkills.forEach((skill) => {
+              skill.onEnemyDeath!(enemy, splashDeathContext);
+            });
+          }
+          state.core.totalEnemiesKilled++;
+          const { goldGained: bondGold, goldPopups: bondPopups } = handleEnemyDeath(enemy, now, goldMultiplier);
+          state.core.gold += bondGold;
+          state.core.totalGoldEarned += bondGold;
+          state.visuals.goldPopups.push(...bondPopups);
+          if (enemy.isGiant) tryUnlockAchievement("giant_killer", state);
+          if (enemy.enemyType === "beast") tryUnlockAchievement("fast_killer", state);
+          processGuardianKill(enemy, state);
+          splashSlimeChildren.push(...spawnSplitterChildren(enemy));
+        });
+      }
+
+      // Capture dead bonded enemies as ghosts before removing them
+      if (bondHealthSnapshot.size > 0) for (const e of enemiesAfterArrowImpacts) {
+        if (e.health <= 0 && e.bondGroupId) {
+          state.visuals.bondGhosts.push({
+            x: e.x, y: e.y,
+            bondGroupId: e.bondGroupId,
+            expireTime: now + SKILL_BASE_VALUES.FIRE_FATAL_BONDS_FLASH_DURATION,
+          });
+        }
+      }
+
       // 9. REMOVE DEAD ENEMIES (after arrow impacts) + ADD SLIME CHILDREN
       const finalEnemies = [
         ...removeDeadEnemies(enemiesAfterArrowImpacts),
@@ -432,6 +485,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         state.visuals.goldPopups = [];
         state.visuals.xpPopups = [];
         state.visuals.damageNumbers = [];
+        state.visuals.bondGhosts = [];
         triggerRender();
         return;
       }
@@ -476,6 +530,9 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         );
         visuals.lightningBolts = visuals.lightningBolts.filter(
           (bolt) => now - bolt.startTime < bolt.duration
+        );
+        visuals.bondGhosts = visuals.bondGhosts.filter(
+          (ghost) => now < ghost.expireTime
         );
         // Also clean up expired vortexes
         state.entities.vortexes = state.entities.vortexes.filter(
@@ -741,6 +798,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
               endY={arrow.endY}
               progress={progress}
               elementType={arrow.elementType}
+              emoji={arrow.emoji}
             />
           );
         })}
@@ -754,6 +812,9 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
           />
         ))}
 
+        {(entities.enemies.some((e) => e.bondGroupId) || visuals.bondGhosts.length > 0) && (
+          <FatalBondsEffect enemies={entities.enemies} bondGhosts={visuals.bondGhosts} currentTime={Date.now()} />
+        )}
 
         {entities.spawnedPowerUp && (
           <SpawnedPowerUpComponent

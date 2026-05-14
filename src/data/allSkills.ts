@@ -32,6 +32,7 @@ import { iceBlizzardGlobalCast } from "./skillEffects/iceBlizzardGlobalCast";
 import { fireFirestormGlobalCast } from "./skillEffects/fireFirestormGlobalCast";
 import { earthLandMinesOnIdle } from "./skillEffects/earthLandMinesOnIdle";
 import { iceAbsoluteZeroGlobalCast } from "./skillEffects/iceAbsoluteZeroGlobalCast";
+import { fireFatalBondsOnAttack } from "./skillEffects/fireFatalBondsOnAttack";
 
 // Centralized skill base values - single source of truth
 export const SKILL_BASE_VALUES = {
@@ -84,6 +85,10 @@ export const SKILL_BASE_VALUES = {
   FIRE_LIGHTNING_BOLT_MULTIPLIER: 5,
   FIRE_CHAIN_MAX_BOUNCES: 1,
   FIRE_CHAIN_SPLIT_TARGETS: 2,
+  FIRE_FATAL_BONDS_COOLDOWN: 20000,
+  FIRE_FATAL_BONDS_GROUP_SIZE: 5,
+  FIRE_FATAL_BONDS_SHARE_PERCENT: 0.2,
+  FIRE_FATAL_BONDS_FLASH_DURATION: 300,
   ICE_SNOW_BANK_PERMAFROST_DURATION: 500, // 0.5s freeze on first contact
 } as const;
 
@@ -220,13 +225,17 @@ export const allSkills: Skill[] = [
     onGlobalCast: fireLightningBoltGlobalCast,
   }),
   createSkill({
-    id: "fire_placeholder_55",
-    name: "Fire Skill",
-    description: "[TBD - Fire L55 Skill]",
-    cost: 2000000,
+    id: "fire_fatal_bonds",
+    name: "Fatal Bonds",
+    description:
+      "Links 5 nearby enemies together. 20% of damage to one is shared to all others",
+    cost: 100000000000,
     unlockRequirements: { fire: 55 },
     icon: "7",
-    category: "attack_modifier",
+    category: "active",
+    priority: 5,
+    cooldown: SKILL_BASE_VALUES.FIRE_FATAL_BONDS_COOLDOWN,
+    onAttack: fireFatalBondsOnAttack,
   }),
   createSkill({
     id: "fire_placeholder_65",
