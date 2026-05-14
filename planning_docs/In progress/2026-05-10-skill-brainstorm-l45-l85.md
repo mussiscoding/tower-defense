@@ -46,7 +46,7 @@ Design bar: **Must feel unique and visually satisfying.** The best existing skil
 |------|--------|----------|----------------------|-------|-------|
 | **Brittle** | L55 | Frozen/slowed enemies take amplified damage from ALL sources | Enemy / Single / Lingering | #3 Breakpoint | Gives ice offensive impact without being damage itself. Visual: cracking ice overlay, bigger damage numbers |
 | **Ice Shards** | L65 | Create a wall of ice shards on the map. Enemies cannot pass through — they stop on contact (effectively 0 move speed). Piles up enemies behind the wall as more arrive | Map point / Wall / Lingering | #4 Buy time | Tusk (Dota 2). Mechanically distinct — terrain creation, not a debuff. Causes enemy clustering for AoE synergy. Visually completely different from freeze |
-| **[Open]** | L75 | | | | |
+| **Snowball** | L75 | Growing projectile that starts small at the ice mage, expands as it travels. Clips front-line enemies, crushes back of the pack | Mage / Cone-with-delay / Moving | #1 Hit more | Natural upgrade hooks: starting size, growth rate, max size. Strong synergy with Ice Shards (pile up enemies, then snowball rolls through the cluster) |
 | **[Open]** | L85 | | | | |
 
 ### Earth — Nature/AoE Identity
@@ -64,7 +64,7 @@ Design bar: **Must feel unique and visually satisfying.** The best existing skil
 |------|--------|----------|----------------------|-------|-------|
 | **Gust (Knockback)** | L45 | Wind blast pushes enemies backwards along the path | Mage / Cone or Line / Instant | #4 Buy time | Only knockback in the game. Air = force and movement. Gusty wind VFX |
 | **Crit Vulnerability** | L55 | Mark enemies — all towers get guaranteed crits against marked targets | Enemy / Single or Circle / Lingering | #3 Breakpoint | Support skill. Air = precision, calling targets |
-| **[Open]** | L65 | | | | |
+| **Madness** | L65 | Fire 6 purple arrows. Hit enemies turn and kamikaze into a nearby enemy, dealing their current HP as damage | Mage / Projectile(6) / Instant | #1 Hit more | Mind control via precision targeting. Wild variance from random HP distribution within waves |
 | **[Open]** | L75 | | | | |
 | **[Open]** | L85 | | | | |
 
@@ -89,18 +89,18 @@ Design bar: **Must feel unique and visually satisfying.** The best existing skil
   - A support skill? (fire hasn't played support yet)
   - Combustion — enemies hit by multiple chains simultaneously take bonus AoE?
 
-### Ice L75/L85 — Two slots open
-- Brittle (L55) and Ice Shards (L65) are strong
-- Need 2 more for the top end
+### Ice L85 — One slot open
+- Brittle (L55), Ice Shards (L65), and Snowball (L75) are set
+- Need capstone
 - Ideas to explore:
   - **Glacial Cascade** — chain freeze that spreads enemy to enemy (ice's version of fire chain?)
   - **Permafrost Zone** — permanent slow zone on the map
   - **Ice Armor** — defensive (does it fit Big 5?)
   - **Third Mage variant** — ice clone
 
-### Air L65/L75/L85 — Three slots open
-- Gust (L45) and Crit Vulnerability (L55) are set
-- Need 3 more. Ideas to explore:
+### Air L75/L85 — Two slots open
+- Gust (L45), Crit Vulnerability (L55), and Madness (L65) are set
+- Need 2 more. Ideas to explore:
   - **Sonic Boom** — line damage with shockwave VFX
   - **Eye of the Storm** — zone of extreme attack speed for air mage
   - **Tailwind** — increase projectile speed for all mages
@@ -131,10 +131,10 @@ Design bar: **Must feel unique and visually satisfying.** The best existing skil
 ## Slots Summary
 
 - **Fire:** 3 of 4 filled (L55 Fatal Bonds, L65 Flame Column, L85 Volcano) — L75 open
-- **Ice:** 2 of 4 filled (L55 Brittle, L65 Ice Shards) — L75, L85 open
+- **Ice:** 3 of 4 filled (L55 Brittle, L65 Ice Shards, L75 Snowball) — L85 open
 - **Earth:** 3 of 4 filled (L55 Entangle, L65 Spreading Roots, L75 Sprout) — L85 open
-- **Air:** 2 of 5 filled (L45 Gust, L55 Crit Vulnerability) — L65, L75, L85 open
-- **Total:** 10 of 17 filled, 7 open
+- **Air:** 3 of 5 filled (L45 Gust, L55 Crit Vulnerability, L65 Madness) — L75, L85 open
+- **Total:** 12 of 17 filled, 5 open
 
 ---
 
@@ -147,3 +147,4 @@ These aren't slotted yet — just interesting directions to revisit.
 - **Focus Fire** — force all mages to target the same specific enemy. Support verb nobody has. Especially good late-game against tanky enemies. Natural fit for Air's "battlefield commander" fantasy alongside Crit Vulnerability
 - **Snowball** — growing projectile that starts small at the ice mage, expands as it travels. Clips front-line enemies, crushes back of the pack. Mechanically a cone with delay, but visually distinct. Natural upgrade hooks: starting size, growth rate, max size. Strong synergy with Ice Shards (pile up enemies, then snowball rolls through the cluster)
 - **Target priority variants** — skills that target specific enemy types (fastest, most dangerous) rather than closest/highest HP. Could create interesting strategic choices
+- **Madness (Air)** — air mage fires 6 purple arrows that afflict hit enemies with madness. Maddened enemies turn and kamikaze into a nearby enemy, dealing their current HP as damage. Creates wild variance — a beefy enemy one-shots a weak neighbor, a weak one barely scratches a giant. Fits air's precision identity: the mage chooses targets with projectiles rather than casting a blanket AoE. Purple arrows give it a distinct "mind control" visual
