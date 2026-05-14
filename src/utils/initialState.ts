@@ -37,7 +37,8 @@ export const createInitialMageProgress = (): Record<
 
 export const createInitialCoreState = (): CoreState => ({
   gold: 50,
-  castleHealth: 100,
+  castleHealth: 500,
+  maxCastleHealth: 500,
   timeSurvived: 0,
   clickDamage: 1,
   difficultyLevel: 1,

@@ -57,6 +57,7 @@ export interface SpawnedPowerUp {
 export interface CoreState {
   gold: number;
   castleHealth: number;
+  maxCastleHealth: number;
   timeSurvived: number;
   clickDamage: number;
   difficultyLevel: number;

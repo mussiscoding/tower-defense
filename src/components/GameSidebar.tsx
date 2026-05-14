@@ -3,7 +3,7 @@ import type { GameState } from "../types/GameStateSlices";
 import type { ElementType } from "../data/elements";
 import type { MergeAnimation } from "../types/GameState";
 import { shopItems, getCurrentPrice } from "../data/shopItems";
-import { allUpgrades, getStrongestMageDamage, getUpgradeRequiredStars } from "../data/upgrades";
+import { allUpgrades, castleMaxHpUpgrade, getStrongestMageDamage, getUpgradeRequiredStars } from "../data/upgrades";
 import { createDefender } from "../utils/gameLogic/defender";
 import {
   createUpgradeAnimation,
@@ -49,6 +49,23 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
 
   const handlePurchase = (itemId: string) => {
     const state = stateRef.current;
+    // Handle Fortify Castle upgrade (not in shopItems array)
+    if (itemId === "castle_max_hp") {
+      const castlePrice = getCurrentPrice(castleMaxHpUpgrade, state.core.purchases);
+      if (state.core.gold < castlePrice) return;
+      state.core.gold -= castlePrice;
+      state.core.totalGoldSpent += castlePrice;
+      const oldMax = state.core.maxCastleHealth;
+      state.core.maxCastleHealth *= 5;
+      state.core.castleHealth += state.core.maxCastleHealth - oldMax;
+      state.core.purchases = {
+        ...state.core.purchases,
+        castle_max_hp: (state.core.purchases.castle_max_hp || 0) + 1,
+      };
+      triggerRender();
+      return;
+    }
+
     const item = shopItems.find((shopItem) => shopItem.id === itemId);
     const currentPrice = getCurrentPrice(item!, state.core.purchases);
     if (!item || state.core.gold < currentPrice) return;
@@ -239,6 +256,7 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
             purchases={core.purchases}
             defenders={entities.defenders}
             mageProgress={core.mageProgress}
+            maxCastleHealth={core.maxCastleHealth}
             onPurchaseMage={handlePurchaseMage}
             onPurchaseUpgrade={handlePurchase}
             onPurchaseSkill={handleSkillPurchase}

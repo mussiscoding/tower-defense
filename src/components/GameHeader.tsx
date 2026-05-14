@@ -48,7 +48,7 @@ const GameHeader: React.FC<GameHeaderProps> = ({
       <div className="header-stat">
         <span className="stat-icon">🏰</span>
         <span className="stat-label">Castle:</span>
-        <span className="stat-value">{core.castleHealth}/100</span>
+        <span className="stat-value">{formatNumber(core.castleHealth)}/{formatNumber(core.maxCastleHealth)}</span>
       </div>
 
       <div className="header-stat level-stat">

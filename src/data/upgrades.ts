@@ -328,6 +328,17 @@ export function getStrongestMageDamage(
   return strongest;
 }
 
+export const castleMaxHpUpgrade: UpgradeShopItem = {
+  id: "castle_max_hp",
+  name: "Fortify Castle",
+  description: "5x castle max HP",
+  shortName: "5x HP",
+  cost: 500,
+  type: "upgrade",
+  costScalingFactor: 5,
+  effect: (state: GameState) => state, // Handled specially in purchase handler
+};
+
 export const empowerClickUpgrade: UpgradeShopItem = {
   id: "empower_click",
   name: "Empower Click",

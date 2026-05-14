@@ -6,7 +6,7 @@ import { getXPForLevel } from "../data/elements";
 import { allSkills } from "../data/allSkills";
 import { getCurrentPrice } from "../data/shopItems";
 import { formatNumber } from "../utils/formatNumber";
-import { allUpgrades, empowerClickUpgrade, getStrongestMageDamage, getUpgradeRequiredStars, UPGRADE_MAXED_STARS } from "../data/upgrades";
+import { allUpgrades, castleMaxHpUpgrade, empowerClickUpgrade, getStrongestMageDamage, getUpgradeRequiredStars, UPGRADE_MAXED_STARS } from "../data/upgrades";
 import {
   getStarUpgradeCost,
   getTrainMageCost,
@@ -31,6 +31,7 @@ interface MagesProps {
   purchases?: Record<string, number>;
   defenders?: Defender[];
   mageProgress?: Record<ElementType, MageProgress>;
+  maxCastleHealth?: number;
 }
 
 const Mages: React.FC<MagesProps> = ({
@@ -42,6 +43,7 @@ const Mages: React.FC<MagesProps> = ({
   purchases = {},
   defenders = [],
   mageProgress,
+  maxCastleHealth = 500,
 }) => {
   const defaultProgress: MageProgress = { stars: 1, tier: "initiate" };
   const [selectedElement, setSelectedElement] = useState<ElementType | "general" | null>(
@@ -143,7 +145,11 @@ const Mages: React.FC<MagesProps> = ({
       ? getStrongestMageDamage(elements, mageProgress)
       : 0;
     const empowerCost = getCurrentPrice(empowerClickUpgrade, purchases);
-    const canAfford = currentGold >= empowerCost;
+    const canAffordEmpower = currentGold >= empowerCost;
+
+    const castleCost = getCurrentPrice(castleMaxHpUpgrade, purchases);
+    const canAffordCastle = currentGold >= castleCost;
+    const nextMaxHp = maxCastleHealth * 5;
 
     return (
       <div className="mages-container">
@@ -154,8 +160,20 @@ const Mages: React.FC<MagesProps> = ({
 
           <div className="element-shop-section">
             <div
-              className={`shop-item general-upgrade ${!canAfford ? "disabled" : ""}`}
-              onClick={() => canAfford && onPurchaseUpgrade?.(empowerClickUpgrade.id)}
+              className={`shop-item general-upgrade ${!canAffordCastle ? "disabled" : ""}`}
+              onClick={() => canAffordCastle && onPurchaseUpgrade?.(castleMaxHpUpgrade.id)}
+            >
+              <h5 className="shop-item-name">
+                Fortify Castle - 💰{formatNumber(castleCost)}
+              </h5>
+              <p className="shop-item-description">
+                5x castle max HP ({formatNumber(maxCastleHealth)} → {formatNumber(nextMaxHp)})
+              </p>
+            </div>
+
+            <div
+              className={`shop-item general-upgrade ${!canAffordEmpower ? "disabled" : ""}`}
+              onClick={() => canAffordEmpower && onPurchaseUpgrade?.(empowerClickUpgrade.id)}
             >
               <h5 className="shop-item-name">
                 Empower Click - 💰{formatNumber(empowerCost)}

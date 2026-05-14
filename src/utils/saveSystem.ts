@@ -107,6 +107,7 @@ export const loadGame = (): GameState | null => {
       core: {
         gold: parsed.core?.gold ?? defaultCore.gold,
         castleHealth: parsed.core?.castleHealth ?? defaultCore.castleHealth,
+        maxCastleHealth: parsed.core?.maxCastleHealth ?? defaultCore.maxCastleHealth,
         timeSurvived: parsed.core?.timeSurvived ?? defaultCore.timeSurvived,
         clickDamage: parsed.core?.clickDamage ?? defaultCore.clickDamage,
         difficultyLevel: parsed.core?.difficultyLevel ?? defaultCore.difficultyLevel,

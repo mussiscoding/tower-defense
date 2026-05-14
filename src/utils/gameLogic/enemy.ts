@@ -101,7 +101,7 @@ export const damageCastle = (
   const enemiesAtCastle = enemies.filter(
     (enemy) => enemy.x <= GAME_DIMENSIONS.CASTLE_WIDTH
   );
-  const damage = enemiesAtCastle.length * 5; // 5 damage per enemy
+  const damage = enemiesAtCastle.reduce((sum, enemy) => sum + enemy.health, 0);
   const newCastleHealth = Math.max(0, currentCastleHealth - damage);
   const castleDestroyed = newCastleHealth <= 0;
 
