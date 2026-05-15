@@ -105,6 +105,17 @@ export const allUpgrades: UpgradeShopItem[] = [
     descriptionSuffix: " duration",
     requiredStars: 16,
   }),
+  createUpgrade({
+    id: "fire_fatal_bonds_targets_upgrade",
+    name: "Fatal Bonds Targets",
+    upgradeAmount: 3,
+    cost: 700000000000,
+    prerequisiteSkill: "fire_fatal_bonds",
+    costScalingFactor: 1024,
+    unit: "",
+    descriptionSuffix: " extra targets",
+    requiredStars: (purchaseCount) => 21 + purchaseCount * 5,
+  }),
   // Ice element ability upgrades
   createUpgrade({
     id: "ice_permafrost_freeze_upgrade",

@@ -87,7 +87,7 @@ export const SKILL_BASE_VALUES = {
   FIRE_CHAIN_SPLIT_TARGETS: 2,
   FIRE_FATAL_BONDS_COOLDOWN: 20000,
   FIRE_FATAL_BONDS_GROUP_SIZE: 5,
-  FIRE_FATAL_BONDS_SHARE_PERCENT: 0.2,
+  FIRE_FATAL_BONDS_SHARE_PERCENT: 0.5,
   FIRE_FATAL_BONDS_FLASH_DURATION: 300,
   ICE_SNOW_BANK_PERMAFROST_DURATION: 500, // 0.5s freeze on first contact
 } as const;
@@ -228,13 +228,17 @@ export const allSkills: Skill[] = [
     id: "fire_fatal_bonds",
     name: "Fatal Bonds",
     description:
-      "Links 5 nearby enemies together. 20% of damage to one is shared to all others",
+      "Links 5 nearby enemies together. 50% of damage to one is shared to all others",
     cost: 100000000000,
     unlockRequirements: { fire: 55 },
     icon: "7",
     category: "active",
     priority: 5,
     cooldown: SKILL_BASE_VALUES.FIRE_FATAL_BONDS_COOLDOWN,
+    baseValue: SKILL_BASE_VALUES.FIRE_FATAL_BONDS_GROUP_SIZE,
+    upgradeId: "fire_fatal_bonds_targets_upgrade",
+    statName: "Linked Targets",
+    unit: "",
     onAttack: fireFatalBondsOnAttack,
   }),
   createSkill({

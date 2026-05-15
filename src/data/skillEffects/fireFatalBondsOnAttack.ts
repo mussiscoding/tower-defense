@@ -2,6 +2,7 @@ import type { Defender, Enemy, Skill, SkillContext } from "../../types/GameState
 import { calculatePredictedEnemyPosition } from "../../utils/gameLogic/uiUtils";
 import { createArrow } from "../../utils/gameLogic/arrow";
 import { SKILL_BASE_VALUES } from "../allSkills";
+import { calculateSkillValue } from "../../utils/skills";
 
 const fireFatalBondsOnHit = (
   enemy: Enemy,
@@ -9,6 +10,12 @@ const fireFatalBondsOnHit = (
   context: SkillContext
 ) => {
   if (enemy.bondGroupId) return;
+
+  const groupSize = calculateSkillValue(
+    SKILL_BASE_VALUES.FIRE_FATAL_BONDS_GROUP_SIZE,
+    "fire_fatal_bonds_targets_upgrade",
+    context.purchases
+  );
 
   const targetCenterX = enemy.x + 10;
   const targetCenterY = enemy.y + 15;
@@ -28,7 +35,7 @@ const fireFatalBondsOnHit = (
 
   const toBond: Enemy[] = [enemy];
   for (const { enemy: e } of sorted) {
-    if (toBond.length >= SKILL_BASE_VALUES.FIRE_FATAL_BONDS_GROUP_SIZE) break;
+    if (toBond.length >= groupSize) break;
     toBond.push(e);
   }
 
@@ -75,7 +82,6 @@ export const fireFatalBondsOnAttack = (
     [bondHitEffect],
   );
   arrow.emoji = "💀";
-  arrow.damageOverride = 0;
 
   context.arrows.push(arrow);
 };

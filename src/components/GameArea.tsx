@@ -440,17 +440,6 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         });
       }
 
-      // Capture dead bonded enemies as ghosts before removing them
-      if (bondHealthSnapshot.size > 0) for (const e of enemiesAfterArrowImpacts) {
-        if (e.health <= 0 && e.bondGroupId) {
-          state.visuals.bondGhosts.push({
-            x: e.x, y: e.y,
-            bondGroupId: e.bondGroupId,
-            expireTime: now + SKILL_BASE_VALUES.FIRE_FATAL_BONDS_FLASH_DURATION,
-          });
-        }
-      }
-
       // 9. REMOVE DEAD ENEMIES (after arrow impacts) + ADD SLIME CHILDREN
       const finalEnemies = [
         ...removeDeadEnemies(enemiesAfterArrowImpacts),
@@ -485,7 +474,6 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         state.visuals.goldPopups = [];
         state.visuals.xpPopups = [];
         state.visuals.damageNumbers = [];
-        state.visuals.bondGhosts = [];
         triggerRender();
         return;
       }
@@ -530,9 +518,6 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         );
         visuals.lightningBolts = visuals.lightningBolts.filter(
           (bolt) => now - bolt.startTime < bolt.duration
-        );
-        visuals.bondGhosts = visuals.bondGhosts.filter(
-          (ghost) => now < ghost.expireTime
         );
         // Also clean up expired vortexes
         state.entities.vortexes = state.entities.vortexes.filter(
@@ -812,8 +797,8 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
           />
         ))}
 
-        {(entities.enemies.some((e) => e.bondGroupId) || visuals.bondGhosts.length > 0) && (
-          <FatalBondsEffect enemies={entities.enemies} bondGhosts={visuals.bondGhosts} currentTime={Date.now()} />
+        {entities.enemies.some((e) => e.bondGroupId) && (
+          <FatalBondsEffect enemies={entities.enemies} currentTime={Date.now()} />
         )}
 
         {entities.spawnedPowerUp && (

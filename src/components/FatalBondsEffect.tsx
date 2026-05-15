@@ -1,16 +1,8 @@
 import type { Enemy } from "../types/GameState";
 import type React from "react";
 
-interface BondGhost {
-  x: number;
-  y: number;
-  bondGroupId: string;
-  expireTime: number;
-}
-
 interface FatalBondsEffectProps {
   enemies: Enemy[];
-  bondGhosts: BondGhost[];
   currentTime: number;
 }
 
@@ -37,7 +29,6 @@ const FLASH_GLOW_LAYERS = [
 
 const FatalBondsEffect: React.FC<FatalBondsEffectProps> = ({
   enemies,
-  bondGhosts,
   currentTime,
 }) => {
   const bondGroups = new Map<string, BondNode[]>();
@@ -51,16 +42,6 @@ const FatalBondsEffect: React.FC<FatalBondsEffectProps> = ({
     }
     const flashing = !!enemy.bondFlashUntil && currentTime < enemy.bondFlashUntil;
     group.push({ x: enemy.x, y: enemy.y, flashing });
-  }
-
-  for (const ghost of bondGhosts) {
-    if (currentTime >= ghost.expireTime) continue;
-    let group = bondGroups.get(ghost.bondGroupId);
-    if (!group) {
-      group = [];
-      bondGroups.set(ghost.bondGroupId, group);
-    }
-    group.push({ x: ghost.x, y: ghost.y, flashing: true });
   }
 
   const lines: React.ReactElement[] = [];
