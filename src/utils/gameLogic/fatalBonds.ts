@@ -19,14 +19,13 @@ const groupBondedEnemies = (
 ): Map<string, Enemy[]> => {
   const groups = new Map<string, Enemy[]>();
   for (const enemy of enemies) {
-    if (enemy.bondGroupId && enemy.health > 0) {
-      let group = groups.get(enemy.bondGroupId);
-      if (!group) {
-        group = [];
-        groups.set(enemy.bondGroupId, group);
-      }
-      group.push(enemy);
+    if (!enemy.bondGroupId) continue;
+    let group = groups.get(enemy.bondGroupId);
+    if (!group) {
+      group = [];
+      groups.set(enemy.bondGroupId, group);
     }
+    group.push(enemy);
   }
   return groups;
 };
