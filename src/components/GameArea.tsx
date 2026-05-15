@@ -23,11 +23,11 @@ import TornadoEffect from "./TornadoEffect";
 import SnowBankEffect from "./SnowBankEffect";
 import AoeZoneEffect from "./AoeZoneEffect";
 import LandMineEffect from "./LandMineEffect";
-import LightningBoltEffect from "./LightningBoltEffect";
+import LightningBoltEffect, { LIGHTNING_CHARGE_FRACTION } from "./LightningBoltEffect";
 import ConeEffectComponent from "./ConeEffect";
 import MergeAnimationComponent from "./MergeAnimation";
 import FatalBondsEffect from "./FatalBondsEffect";
-import { createLevelUpAnimation, createFloatingText } from "../utils/gameLogic";
+import { createLevelUpAnimation, createFloatingText, createDamageNumber, grantElementXP } from "../utils/gameLogic";
 import {
   createEnemy,
   moveEnemies,
@@ -516,6 +516,37 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         visuals.mergeAnimations = visuals.mergeAnimations.filter(
           (anim) => now - anim.startTime < anim.duration
         );
+        // Process lightning bolt delayed damage (fires when charge-up ends)
+        for (const bolt of visuals.lightningBolts) {
+          if (bolt.pendingDamage && !bolt.damageDealt) {
+            const elapsed = now - bolt.startTime;
+            if (elapsed >= bolt.duration * LIGHTNING_CHARGE_FRACTION) {
+              bolt.damageDealt = true;
+              const target = state.entities.enemies.find(
+                (e) => e.id === bolt.pendingDamage!.targetId && e.health > 0
+              );
+              if (target) {
+                const actualDamage = Math.min(bolt.pendingDamage.amount, target.health);
+                target.health = Math.max(0, target.health - bolt.pendingDamage.amount);
+                visuals.damageNumbers.push(
+                  createDamageNumber(
+                    bolt.pendingDamage.amount,
+                    target.x + 10,
+                    target.y - 10,
+                    bolt.pendingDamage.elementType,
+                    now
+                  )
+                );
+                grantElementXP(
+                  state.core.elements,
+                  bolt.pendingDamage.elementType,
+                  actualDamage,
+                  state.core.mageProgress?.[bolt.pendingDamage.elementType]
+                );
+              }
+            }
+          }
+        }
         visuals.lightningBolts = visuals.lightningBolts.filter(
           (bolt) => now - bolt.startTime < bolt.duration
         );

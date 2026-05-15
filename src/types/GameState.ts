@@ -276,7 +276,13 @@ export interface LightningBoltData {
   targetY: number;
   startTime: number;
   duration: number;
-  variant: number; // 0, 1, or 2 — which thunder sprite to use
+  // Delayed damage: dealt when charge-up finishes
+  pendingDamage?: {
+    targetId: string;
+    amount: number;
+    elementType: ElementType;
+  };
+  damageDealt?: boolean;
 }
 
 export interface AoeZoneData {

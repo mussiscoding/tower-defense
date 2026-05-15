@@ -34,7 +34,11 @@ export {
   createFloatingText,
   generateLevelUpAnimationId,
   createLevelUpAnimation,
+  createDamageNumber,
 } from "./uiUtils";
+
+// Mutation functions
+export { grantElementXP } from "./mutations";
 
 // Game state functions
 export { handleCastleDestruction } from "./gameState";

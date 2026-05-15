@@ -1,18 +1,23 @@
 import type { LightningBoltData } from "../types/GameState";
-import thunder1 from "../assets/effects/thunder1.png";
-import thunder2 from "../assets/effects/thunder2.png";
-import thunder3 from "../assets/effects/thunder3.png";
+import lightningSrc from "../assets/effects/lightning.png";
 
-// Each sprite sheet: 2 frames side-by-side (bolt | fade)
-// Bolt goes from top-left to bottom-right in each frame
-const VARIANTS = [
-  { src: thunder1, sheetW: 132, sheetH: 124 }, // frame: 66×124
-  { src: thunder2, sheetW: 160, sheetH: 133 }, // frame: 80×133
-  { src: thunder3, sheetW: 106, sheetH: 144 }, // frame: 53×144
-];
+// Sprite sheet: 720x72, 10 frames of 72x72 each
+// Frames 0-3: charge-up sparks at origin (render at native size, no stretch)
+// Frames 4-7: bolt extending out (stretch to reach target)
+// Frames 8-9: bolt fading away (stretch + opacity fade)
+const FRAME_SIZE = 72;
+const TOTAL_FRAMES = 10;
+const CHARGE_FRAMES = 4; // frames 0-3
+const BOLT_FRAMES = 4; // frames 4-7
+const FADE_FRAMES = 2; // frames 8-9
 
-// Timing: bolt frame shows for first portion, fade frame for the rest
-const BOLT_FRACTION = 0.55;
+// Fraction of duration spent on charge-up vs bolt+fade.
+// Also used by GameArea.tsx to time delayed damage delivery.
+export const LIGHTNING_CHARGE_FRACTION = 0.75;
+
+// Manual sprite offset to align charge-up with mage's casting hand
+const SOURCE_OFFSET_X = -4;
+const SOURCE_OFFSET_Y = -7;
 
 interface Props {
   bolt: LightningBoltData;
@@ -24,50 +29,52 @@ const LightningBoltEffect = ({ bolt, currentTime }: Props) => {
   const progress = elapsed / bolt.duration;
   if (progress >= 1) return null;
 
-  const variant = VARIANTS[bolt.variant] || VARIANTS[0];
-  const frameW = variant.sheetW / 2;
-  const frameH = variant.sheetH;
+  // Non-uniform timing: charge-up gets 75% of duration, bolt+fade gets 25%
+  let frameIndex: number;
+  if (progress < LIGHTNING_CHARGE_FRACTION) {
+    frameIndex = Math.min(Math.floor((progress / LIGHTNING_CHARGE_FRACTION) * CHARGE_FRAMES), CHARGE_FRAMES - 1);
+  } else {
+    const boltProgress = (progress - LIGHTNING_CHARGE_FRACTION) / (1 - LIGHTNING_CHARGE_FRACTION);
+    frameIndex = CHARGE_FRAMES + Math.min(
+      Math.floor(boltProgress * (BOLT_FRAMES + FADE_FRAMES)),
+      BOLT_FRAMES + FADE_FRAMES - 1
+    );
+  }
+  const frameOffsetX = frameIndex * FRAME_SIZE;
 
-  // Which frame: bolt (0) or fade (1)
-  const isFadeFrame = progress > BOLT_FRACTION;
-  const frameOffsetX = isFadeFrame ? frameW : 0;
+  const isChargePhase = frameIndex < CHARGE_FRAMES;
+  const isFadePhase = frameIndex >= CHARGE_FRAMES + BOLT_FRAMES;
 
-  // Calculate geometry: stretch bolt from source to target
-  const dx = bolt.targetX - bolt.sourceX;
-  const dy = bolt.targetY - bolt.sourceY;
-  const distance = Math.sqrt(dx * dx + dy * dy);
-  const angle = Math.atan2(dy, dx); // angle from source to target
-
-  // The sprite's bolt goes from top-left (0,0) to bottom-right (frameW, frameH).
-  // Its natural angle from horizontal: atan2(frameH, frameW)
-  const naturalAngle = Math.atan2(frameH, frameW);
-  const naturalDiagonal = Math.sqrt(frameW * frameW + frameH * frameH);
-  const scale = distance / naturalDiagonal;
-
-  // Transform chain (CSS applies right-to-left):
-  // 1. rotate(-naturalAngle): align bolt diagonal with local X axis
-  // 2. scaleX(scale): stretch along the diagonal direction only
-  // 3. rotate(angle): point toward the target
-  const transform = `rotate(${angle}rad) scaleX(${scale}) rotate(${-naturalAngle}rad)`;
-
-  // Fade out during the fade frame
-  const opacity = isFadeFrame
-    ? 1 - (progress - BOLT_FRACTION) / (1 - BOLT_FRACTION)
+  const opacity = isFadePhase
+    ? 1 - (frameIndex - CHARGE_FRAMES - BOLT_FRAMES + 1) / FADE_FRAMES
     : 1;
+
+  // Bolt phase: compute stretch and rotation to reach target
+  let transform: string | undefined;
+  let transformOrigin: string | undefined;
+  if (!isChargePhase) {
+    const dx = bolt.targetX - bolt.sourceX;
+    const dy = bolt.targetY - bolt.sourceY;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    const angle = Math.atan2(dy, dx);
+    const scaleX = distance / FRAME_SIZE;
+    transform = `rotate(${angle}rad) scaleX(${scaleX})`;
+    transformOrigin = "0 50%";
+  }
 
   return (
     <div
       style={{
         position: "absolute",
-        left: bolt.sourceX,
-        top: bolt.sourceY,
-        width: frameW,
-        height: frameH,
-        transformOrigin: "0 0",
+        left: bolt.sourceX + SOURCE_OFFSET_X,
+        top: bolt.sourceY - FRAME_SIZE / 2 + SOURCE_OFFSET_Y,
+        width: FRAME_SIZE,
+        height: FRAME_SIZE,
         transform,
-        backgroundImage: `url(${variant.src})`,
+        transformOrigin,
+        backgroundImage: `url(${lightningSrc})`,
         backgroundPosition: `-${frameOffsetX}px 0`,
-        backgroundSize: `${variant.sheetW}px ${frameH}px`,
+        backgroundSize: `${FRAME_SIZE * TOTAL_FRAMES}px ${FRAME_SIZE}px`,
         backgroundRepeat: "no-repeat",
         opacity,
         pointerEvents: "none",

@@ -14,21 +14,13 @@ export const fireLightningBoltGlobalCast = (
     current.health > highest.health ? current : highest
   );
 
-  // Deal multiplier × fire mage base damage
+  // Calculate damage (but don't deal it yet — wait for charge-up to finish)
   const element = context.elements["fire"];
   const baseDamage = element?.baseStats.damage || 9;
   const damage = Math.floor(baseDamage * SKILL_BASE_VALUES.FIRE_LIGHTNING_BOLT_MULTIPLIER);
 
-  target.health = Math.max(0, target.health - damage);
-
-  context.bonusDamage.push({
-    amount: damage,
-    x: target.x + 10,
-    y: target.y - 10,
-    elementType: "fire",
-  });
-
   // Lightning bolt visual from fire mage to target
+  // Damage is dealt when charge-up phase ends (75% of duration)
   const now = Date.now();
   context.lightningBolts.push({
     id: `lightning_${now}_${Math.random().toString(36).slice(2, 7)}`,
@@ -37,7 +29,11 @@ export const fireLightningBoltGlobalCast = (
     targetX: target.x + 15,
     targetY: target.y + 15,
     startTime: now,
-    duration: 350,
-    variant: Math.floor(Math.random() * 3),
+    duration: 2000,
+    pendingDamage: {
+      targetId: target.id,
+      amount: damage,
+      elementType: "fire",
+    },
   });
 };
