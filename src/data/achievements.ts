@@ -336,7 +336,7 @@ export const achievements: AchievementDef[] = [
     name: "Oracle",
     description: "Reach element level 60",
     icon: "📖",
-    reward: 10000000,
+    reward: 5000000000000,
     category: "progression",
     hidden: false,
     tieredGroup: "level",
