@@ -90,6 +90,7 @@ export const SKILL_BASE_VALUES = {
   FIRE_FATAL_BONDS_SHARE_PERCENT: 0.5,
   FIRE_FATAL_BONDS_FLASH_DURATION: 300,
   ICE_SNOW_BANK_PERMAFROST_DURATION: 500, // 0.5s freeze on first contact
+  AIR_MADNESS_STACKS: 16,
 } as const;
 
 export const allSkills: Skill[] = [
@@ -569,13 +570,17 @@ export const allSkills: Skill[] = [
     category: "attack_modifier",
   }),
   createSkill({
-    id: "air_placeholder_65",
-    name: "Air Skill",
-    description: "[TBD - Air L65 Skill]",
-    cost: 5000000,
+    id: "air_madness",
+    name: "Madness",
+    description:
+      "Every 16 air crits, fires 6 purple arrows. Hit enemies go mad, charging into a nearby enemy dealing their HP as damage",
+    cost: 100000000000000,
     unlockRequirements: { air: 65 },
     icon: "8",
     category: "attack_modifier",
+    statName: "Crits Required",
+    baseValue: SKILL_BASE_VALUES.AIR_MADNESS_STACKS,
+    unit: "",
   }),
   createSkill({
     id: "air_placeholder_75",

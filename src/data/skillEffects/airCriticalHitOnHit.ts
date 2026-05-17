@@ -1,6 +1,7 @@
 import type { Enemy, SkillContext } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { calculateSkillValue } from "../../utils/skills";
+import { fireMadnessArrows } from "./airMadnessOnAttack";
 
 export const airCriticalHitOnHit = (
   enemy: Enemy,
@@ -34,6 +35,19 @@ export const airCriticalHitOnHit = (
 
       if (context.achievementEvents) {
         context.achievementEvents.criticalHitCount++;
+      }
+
+      // Increment madness stacks if Madness is purchased
+      if (context.purchases["air_madness"] && context.sourceDefenderId && context.defenders) {
+        const defender = context.defenders.find((d) => d.id === context.sourceDefenderId);
+        if (defender) {
+          defender.madnessStacks = (defender.madnessStacks || 0) + 1;
+
+          if (defender.madnessStacks >= SKILL_BASE_VALUES.AIR_MADNESS_STACKS) {
+            defender.madnessStacks = 0;
+            fireMadnessArrows(defender, context);
+          }
+        }
       }
     }
   }

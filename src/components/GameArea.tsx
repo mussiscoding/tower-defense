@@ -43,6 +43,7 @@ import {
   processAoeZones,
   resetAoeZoneTracking,
   processLandMines,
+  processMadness,
   getArrowProgress,
   processArrowImpacts,
   handleEnemyDeath,
@@ -265,6 +266,18 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
       state.entities.landMines = landMineResults.activeMines;
       state.visuals.damageNumbers.push(...landMineResults.damageNumbers);
 
+      // 6g. PROCESS MADNESS (maddened enemies charge into targets)
+      const madnessResults = processMadness(
+        enemiesAfterDefenderAttacks,
+        state.core.elements,
+        now,
+        state.core.mageProgress,
+        goldMultiplier
+      );
+      state.visuals.damageNumbers.push(...madnessResults.damageNumbers);
+      state.core.gold += madnessResults.goldGained;
+      state.visuals.goldPopups.push(...madnessResults.goldPopups);
+
       // Capture previous element levels before arrow processing
       const previousElementLevels = {
         fire: state.core.elements.fire?.level || 1,
@@ -295,7 +308,8 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         state.core.purchases,
         state.core.activePowerUps,
         goldMultiplier,
-        state.core.mageProgress
+        state.core.mageProgress,
+        state.entities.defenders
       );
 
       // 8. CHECK FOR LEVEL-UPS
@@ -792,6 +806,13 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
               max: hitsRequired,
             };
           }
+          let madnessProgress: { current: number; max: number } | undefined;
+          if (defender.type === "air" && core.purchases["air_madness"]) {
+            madnessProgress = {
+              current: defender.madnessStacks || 0,
+              max: SKILL_BASE_VALUES.AIR_MADNESS_STACKS,
+            };
+          }
           return (
             <Defender
               key={defender.id}
@@ -799,6 +820,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
               mageProgress={core.mageProgress[defender.type]}
               isSpeedBuffed={!!entities.attackSpeedBuff}
               fissureProgress={fissureProgress}
+              madnessProgress={madnessProgress}
             />
           );
         })}

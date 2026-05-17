@@ -1,17 +1,26 @@
 # Skill Reference Table
 
+## Implemented Skills
+
 | Level | Fire | Ice | Earth | Air |
 |-------|------|-----|-------|-----|
 | **L5** | Flame Chain | Ice Shots | Rubble | Flurry |
 | **L10** | % Health Damage | Permafrost | Spore Traps | Critical Hit |
 | **L15** | Flame Burst | Blizzard | Smart Targeting | Attack Speed Buff |
 | **L25** | Chain Reaction | Shatter | Vine Whip | Vortex |
-| **L35** | Firestorm | Snow Bank | Rockfall | Tornado |
+| **L35** | Fatal Bonds | Snow Bank | Rockfall | Tornado |
 | **L45** | Lightning Bolt | Absolute Zero | Earthquake | [TBD] |
-| **L55** | [TBD] | [TBD] | [TBD] | [TBD] |
-| **L65** | [TBD] | [TBD] | [TBD] | [TBD] |
-| **L75** | [TBD] | [TBD] | [TBD] | [TBD] |
-| **L85** | [TBD] | [TBD] | [TBD] | [TBD] |
+| **L55** | Firestorm | [TBD] | [TBD] | [TBD] |
+
+## Planned Skills
+
+| Level | Fire | Ice | Earth | Air |
+|-------|------|-----|-------|-----|
+| **L45** | - | - | - | Gust (knockback) |
+| **L55** | - | Brittle (damage amp) | Entangle (root circle) | Crit Vulnerability (mark for crits) |
+| **L65** | Flame Column (moving pillar) | Ice Shards (impassable wall) | Spreading Roots (chain root) | Madness (kamikaze arrows) |
+| **L75** | **[OPEN]** | Snowball (growing projectile) | Sprout (3rd mage) | **[OPEN]** |
+| **L85** | Volcano (eruption + lava flow) | **[OPEN]** | **[OPEN]** | **[OPEN]** |
 
 ---
 

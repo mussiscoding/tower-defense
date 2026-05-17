@@ -286,6 +286,7 @@ export const updateDefenders = (
         target.id, // Store the target enemy ID for precise targeting
         onHitEffects // Attach skill effects to the arrow
       );
+      arrow.sourceDefenderId = defender.id;
 
       newArrows.push(arrow);
     }

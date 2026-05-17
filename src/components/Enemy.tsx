@@ -21,6 +21,7 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
   );
 
   const isFrozen = !!(enemy.freezeUntil && Date.now() < enemy.freezeUntil);
+  const isMaddened = !!enemy.madness;
 
   const isGiant = enemy.isGiant ?? false;
   const scaleMap: Record<string, number> = { giant: 2, slime: 1.3, slime_child: 0.7, guardian: 4 };
@@ -36,7 +37,7 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
 
   return (
     <div
-      className={`enemy ${isSlowed ? "enemy-slow" : ""} ${isGiant ? "enemy-giant" : ""} ${enemy.enemyType === "guardian" ? "enemy-guardian" : ""}`}
+      className={`enemy ${isSlowed ? "enemy-slow" : ""} ${isGiant ? "enemy-giant" : ""} ${enemy.enemyType === "guardian" ? "enemy-guardian" : ""} ${isMaddened ? "enemy-madness" : ""}`}
       style={{
         left: `${enemy.x}px`,
         top: `${enemy.y}px`,

@@ -58,6 +58,9 @@ export { processAoeZones, resetAoeZoneTracking } from "./aoeZone";
 // Land Mines
 export { processLandMines } from "./landMine";
 
+// Madness
+export { processMadness } from "./madness";
+
 // Power-up functions
 export {
   getDamageMultiplier,

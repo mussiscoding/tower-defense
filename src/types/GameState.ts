@@ -61,6 +61,10 @@ export interface Enemy {
     pullStrength: number;
     endTime: number;
   };
+  madness?: {
+    targetEnemyId: string;
+    speed: number; // pixels per tick
+  };
 }
 
 export interface Defender {
@@ -77,6 +81,7 @@ export interface Defender {
   currentAnimationFrame?: number; // Current animation frame (1-7)
   skillCooldowns?: Record<string, number>; // skill_id -> end_time mapping for active cooldowns
   attackCount?: number; // Total normal attacks fired, for skills that trigger every Nth attack
+  madnessStacks?: number; // Air crit stacks toward Madness trigger
 }
 
 export interface ElementBaseStats {
@@ -175,6 +180,7 @@ export interface Arrow {
   duration: number; // milliseconds
   targetEnemyId?: string; // Optional target enemy ID for precise targeting
   elementType: ElementType; // Element type of the defender that fired this arrow
+  sourceDefenderId?: string; // ID of the defender that fired this arrow
   onHitEffects?: Skill[]; // Skills that should trigger when this arrow hits
   damageOverride?: number; // Override damage (e.g. bounce arrows deal reduced damage)
   bounceCount?: number; // How many times this arrow has bounced (for chain limit)
@@ -355,6 +361,8 @@ export interface SkillContext {
     splashHitCounts?: number[];
   };
   sourceArrowBounceCount?: number; // Current arrow's bounce count (for chain limit checks)
+  sourceDefenderId?: string; // ID of the defender whose arrow triggered this effect
+  defenders?: Defender[]; // For skills that need to mutate defender state (e.g. madness stacks)
 }
 
 export interface Skill {

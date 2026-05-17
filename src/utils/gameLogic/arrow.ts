@@ -1,6 +1,7 @@
 import type {
   Arrow,
   Enemy,
+  Defender,
   GoldPopup,
   SplashEffect,
   ConeEffect,
@@ -109,7 +110,8 @@ export const processArrowImpacts = (
   purchases: Record<string, number>,
   activePowerUps: ActivePowerUp[] = [],
   goldMultiplier: number = 1,
-  mageProgress?: Record<ElementType, MageProgress>
+  mageProgress?: Record<ElementType, MageProgress>,
+  defenders?: Defender[],
 ): {
   arrows: Arrow[];
   enemies: Enemy[];
@@ -222,6 +224,8 @@ export const processArrowImpacts = (
             lightningBolts: [],
             achievementEvents: collectedAchievementEvents,
             sourceArrowBounceCount: arrow.bounceCount,
+            sourceDefenderId: arrow.sourceDefenderId,
+            defenders,
           };
 
           // Execute all onHit effects

@@ -18,6 +18,7 @@ interface DefenderProps {
   mageProgress?: MageProgress;
   isSpeedBuffed?: boolean;
   fissureProgress?: { current: number; max: number };
+  madnessProgress?: { current: number; max: number };
 }
 
 const Defender: React.FC<DefenderProps> = ({
@@ -28,6 +29,7 @@ const Defender: React.FC<DefenderProps> = ({
   mageProgress,
   isSpeedBuffed,
   fissureProgress,
+  madnessProgress,
 }) => {
   const starIndicator = mageProgress && mageProgress.stars > 0 && (
     <div className="defender-stars-arc">
@@ -96,6 +98,22 @@ const Defender: React.FC<DefenderProps> = ({
               style={{ bottom: `${i * 7}px` }}
             >
               🪨
+            </div>
+          ))}
+        </div>
+      )}
+      {madnessProgress && madnessProgress.current > 0 && (
+        <div className="madness-stack">
+          {Array.from({ length: madnessProgress.current }, (_, i) => (
+            <div
+              key={i}
+              className="madness-orb"
+              style={{
+                left: `${(i % 2) * 8}px`,
+                bottom: `${Math.floor(i / 2) * 7}px`,
+              }}
+            >
+              💜
             </div>
           ))}
         </div>

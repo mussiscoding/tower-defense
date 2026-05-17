@@ -77,6 +77,7 @@ export const airBurstOnAttack = (
       t.id,
       onHitEffects
     );
+    arrow.sourceDefenderId = defender.id;
 
     context.arrows.push(arrow);
   }

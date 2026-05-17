@@ -39,6 +39,9 @@ export const createEnemy = (
 
 export const moveEnemies = (enemies: Enemy[], currentTime: number): Enemy[] => {
   return enemies.map((enemy) => {
+    // Maddened enemies move via processMadness, skip normal movement
+    if (enemy.madness) return enemy;
+
     let effectiveSpeed = enemy.speed;
     let vortexPullX = 0;
     let vortexPullY = 0;
