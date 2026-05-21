@@ -1,0 +1,94 @@
+# Visual Effects
+
+**Covers:** `src/types/GameStateSlices.ts` (VisualEffects), `src/components/GameArea.tsx` (rendering + cleanup), all effect components in `src/components/`
+
+## Two-Tier System
+
+Effects are split into two categories:
+
+### 1. Ephemeral UI Effects (VisualEffects slice, NOT saved)
+Short-lived animations cleaned up every 200ms.
+
+| Type | Component | Duration | Purpose |
+|------|-----------|----------|---------|
+| `goldPopups` | GoldPopup.tsx | CSS animation | Flying gold numbers |
+| `xpPopups` | XpPopup.tsx | CSS animation | Flying XP text |
+| `damageNumbers` | DamageNumber.tsx | 1500ms | Floating damage values |
+| `floatingTexts` | FloatingText.tsx | 3000ms | "Level up!" etc |
+| `splashEffects` | SplashEffect.tsx | varies | Earth arrows, ice shatter, fissure, earthquake, mortar |
+| `coneEffects` | ConeEffect.tsx | varies | SVG radial gradient cone |
+| `levelUpAnimations` | LevelUpAnimation.tsx | 3000ms | 12 sparkles around mage |
+| `upgradeAnimations` | UpgradeFireworks.tsx | varies | Fireworks at mage |
+| `mergeAnimations` | MergeAnimation.tsx | varies | Merge particles |
+| `lightningBolts` | LightningBoltEffect.tsx | varies | Charge-up + bolt sprite |
+| `achievementQueue` | AchievementPopup.tsx | — | Achievement unlock popups |
+
+### 2. Entity-Based Effects (EntityState, game logic + visual)
+Game objects with both logic (damage, slow) and visual rendering. Processed every tick.
+
+| Type | Component | Logic File | Purpose |
+|------|-----------|------------|---------|
+| `vortexes` | VortexEffect.tsx | — | Pull enemies, rotating SVG |
+| `tornados` | TornadoEffect.tsx | tornado.ts | Moving damage zone, sprite |
+| `snowBanks` | SnowBankEffect.tsx | snowBank.ts | Slow wall, tiled sprites |
+| `aoeZones` | AoeZoneEffect.tsx | aoeZone.ts | Blizzard/firestorm, particles |
+| `landMines` | LandMineEffect.tsx | landMine.ts | Idle + explosion sprite sheet |
+
+Additionally, these render on enemies directly (not in VisualEffects):
+| Component | Purpose |
+|-----------|---------|
+| IceBlockEffect.tsx | SVG overlay on frozen enemies |
+| FatalBondsEffect.tsx | SVG lines connecting bonded enemies |
+
+## Common Pattern
+
+**Creation:** Push into state array with `startTime` + `duration`:
+```typescript
+{ id, centerX, centerY, radius, startTime: currentTime, duration: 300, style: "earth" }
+```
+
+**Rendering:** Component calculates progress:
+```typescript
+const elapsed = currentTime - effect.startTime;
+const progress = Math.min(elapsed / effect.duration, 1);
+// Use progress for opacity, scale, sprite frame, etc.
+```
+
+**Cleanup (GameArea.tsx, every 200ms):**
+```typescript
+// Filter out expired effects
+splashEffects = splashEffects.filter(e => currentTime - e.startTime < e.duration);
+damageNumbers = damageNumbers.filter(e => currentTime - e.startTime < 1500);
+```
+
+**Component callbacks:** Some use `onComplete()` callback (e.g., gold/xp popups via CSS `onAnimationEnd`).
+
+## Splash Effect Styles
+
+SplashEffect.tsx renders differently based on `style`:
+- **earth** — 4 corner arrows animating outward
+- **ice** — 4-frame sprite animation (ice shatter)
+- **fissure** — diagonal line with rotation
+- **earthquake** — full-screen overlay at 40% opacity
+- **mortar** — targeting ring (contracts) + impact flash
+
+## Lightning Bolt Special Behavior
+
+- 10-frame sprite: 4 charge frames, 4 bolt frames, 2 fade frames
+- **Delayed damage:** Damage is NOT applied when bolt is created. Instead, it fires when charge-up reaches `LIGHTNING_CHARGE_FRACTION` of duration. This is processed in the game loop cleanup section (GameArea.tsx).
+- `pendingDamage: { targetId, amount, elementType }` stored on the bolt data
+
+## Snow Bank Tile Animation
+
+Complex multi-tile rendering with deterministic seeding from bank ID:
+- 7 sprite frames: 3 grow, 1 hold, 3 shatter
+- Tiles grow from top, hold, then shatter from top
+- Each tile has random position/rotation seeded from bank ID for reproducibility
+
+## Don't Do This
+
+- **Don't create damage without a visual** — every damage source needs a corresponding damage number or effect
+- **Don't forget cleanup** — new effect types must be added to the cleanup section in GameArea.tsx or they leak
+- **Don't use `setTimeout` for effect timing** — use `startTime + duration` pattern checked against `currentTime` in the game loop
+- **Don't add heavy per-frame calculations in effect components** — they render every 50ms tick, keep them lightweight
+- **Don't forget the two-tier distinction** — entity effects have game logic (damage, slow), visual effects are purely cosmetic

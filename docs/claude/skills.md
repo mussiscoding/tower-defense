@@ -1,0 +1,178 @@
+# Skills System
+
+> Also read: [design-philosophy.md](design-philosophy.md)
+
+**Covers:** `src/data/allSkills.ts`, `src/data/skillEffects/`, `src/utils/skillUtils.ts`, `src/utils/skills.ts`, `src/utils/gameLogic/globalSkills.ts`, `src/types/GameState.ts` (Skill, SkillContext types)
+
+## Skill Definition
+
+Skills are defined in `allSkills.ts` using the `Skill` interface from `GameState.ts`:
+
+```typescript
+interface Skill {
+  id: string;
+  name: string;
+  description: string;
+  cost: number;                              // Gold to purchase (one-time)
+  unlockRequirements: SkillUnlockRequirement; // e.g., { fire: 5 }
+  icon: string;
+  category: "attack_modifier" | "active" | "spell";
+
+  // Optional
+  prerequisiteSkill?: string;     // Must buy this skill first
+  priority?: number;              // Higher = cast first (active skills)
+  cooldown?: number;              // Milliseconds
+  global?: boolean;               // Fires on own cooldown, not tied to defenders
+  cooldownUpgradeId?: string;     // Upgrade ID that reduces this cooldown
+
+  // UI display
+  statName?: string;
+  statValue?: string | number | ((purchases) => string | number);
+
+  // Event handlers (implement only what's needed)
+  onAttack?: (defender, target, context) => void;
+  onHit?: (enemy, damage, context) => void;
+  onEnemyDeath?: (enemy, context) => void;
+  onGlobalCast?: (context) => void;
+  onIdle?: (defender, context) => void;
+  canCast?: (defender, context) => boolean;
+}
+```
+
+## Skill Categories
+
+| Category | Cooldown | Trigger | Examples |
+|----------|----------|---------|----------|
+| `attack_modifier` | None (passive) | Every arrow hit | Fire chain, ice slow, earth splash, air crit |
+| `active` | Per-defender (`defender.skillCooldowns`) | On defender attack/idle | Air burst, earth fissure, earth land mines, fire fatal bonds |
+| `spell` | Global (`TrackingState.globalSkillCooldowns`) | Own cooldown timer | Earthquake, blizzard, firestorm, lightning bolt |
+
+## Event Handlers
+
+### `onAttack(defender, target, context)`
+- **Called in:** `updateDefenders()` in `defender.ts`
+- **When:** Defender fires an attack
+- **Use:** Create extra arrows, fire special projectiles, track attack counts
+
+### `onHit(enemy, damage, context)`
+- **Called in:** `processArrowImpacts()` in `arrow.ts`
+- **When:** Arrow reaches target
+- **Use:** Bounce arrows, apply slow/freeze, splash damage, crit checks
+- **Context extras:** `sourceArrowBounceCount`, `sourceDefenderId`
+
+### `onEnemyDeath(enemy, context)`
+- **Called in:** `processArrowImpacts()` in `arrow.ts` AND `GameArea.tsx` (for splash/zone kills)
+- **When:** Enemy health reaches 0
+- **Use:** Shatter (freeze nearby), chain reactions
+
+### `onGlobalCast(context)`
+- **Called in:** `processGlobalSkills()` in `globalSkills.ts`
+- **When:** Global cooldown expires
+- **Use:** Map-wide effects (earthquake, tornado, blizzard, etc.)
+- **Requires:** `global: true` flag on the skill
+
+### `onIdle(defender, context)`
+- **Called in:** `updateDefenders()` in `defender.ts`
+- **When:** Defender has no enemies in range AND cooldown ready
+- **Use:** Land mine placement
+
+### `canCast(defender, context)`
+- **Called in:** `getBestActiveSkill()` in `skillUtils.ts`
+- **When:** Checking if active skill should fire
+- **Returns:** `true` to allow, `false` to skip
+- **Use:** Fissure (only after N attacks)
+
+## SkillContext
+
+Passed to all handlers. Contains everything a skill might need to affect the game:
+
+```typescript
+interface SkillContext {
+  purchases: Record<string, number>;
+  enemies: Enemy[];
+  arrows: Arrow[];              // Push new arrows here
+  elements: Record<ElementType, ElementData>;
+  splashEffects: SplashEffect[];
+  vortexes: VortexData[];
+  tornados: TornadoData[];
+  snowBanks: SnowBankData[];
+  aoeZones: AoeZoneData[];
+  landMines: LandMineData[];
+  bonusDamage: BonusDamage[];
+  predictedArrowDamage: Map<string, number>;
+  damageNumbers: DamageNumber[];
+  coneEffects: ConeEffect[];
+  lightningBolts: LightningBoltData[];
+  achievementEvents?: { criticalHitCount: number; splashHitCounts?: number[] };
+  sourceArrowBounceCount?: number;
+  sourceDefenderId?: string;
+  defenders?: Defender[];
+  attackSpeedBuff?: AttackSpeedBuff;
+}
+```
+
+## Cooldown Mechanics
+
+### Global skills
+- Stored in `TrackingState.globalSkillCooldowns` as `{ skillId: readyAtTimestamp }`
+- Processed every tick in `processGlobalSkills()`
+- Cooldown set: `currentTime + calculateActualCooldown(skillId, purchases)`
+
+### Per-defender active skills
+- Stored in `Defender.skillCooldowns` as `{ skillId: readyAtTimestamp }`
+- Checked by `isSkillOffCooldown()` in `skillUtils.ts`
+- Set by `setSkillCooldown()` in `skillUtils.ts`
+- `getBestActiveSkill()` selects highest-priority skill that's off cooldown and passes `canCast`
+
+### Cooldown value calculation (`skills.ts`)
+```typescript
+calculateCooldownValue(baseValue, cooldownUpgradeId, purchases, minNumber?)
+// = baseValue - (upgradeCount * upgradeAmount), floored at minNumber
+```
+
+## Skill Values (`skills.ts`)
+
+Base values live in `SKILL_BASE_VALUES` in `allSkills.ts`. Computed at runtime:
+
+```typescript
+calculateSkillValue(baseValue, upgradeId, purchases, maxValue?)
+// = baseValue + (upgradeCount * upgradeAmount), capped at maxValue
+```
+
+## Purchasing & Unlocking (`skillUtils.ts`)
+
+**Skill states:** `"locked"` | `"purchaseable"` | `"insufficient_gold"` | `"purchased"`
+
+**Unlock requires:**
+1. Element level meets `unlockRequirements` (e.g., `{ fire: 5 }`)
+2. `prerequisiteSkill` purchased (if set)
+3. Sufficient gold
+
+**Key functions:**
+- `getSkillState(skill, elements, gold, purchases)` - Check current state
+- `getSkillsForElement(elementType)` - All skills for an element
+- `getPurchasedSkillsForElement(elementType, purchases)` - Purchased only
+- `purchaseSkillSliced()` - Deducts gold, sets `purchases[skillId] = 1`
+
+## How to Add a New Skill
+
+1. **Define base values** in `SKILL_BASE_VALUES` in `allSkills.ts`
+2. **Create effect handler** in `src/data/skillEffects/yourSkillHandler.ts`
+3. **Add skill definition** to the `allSkills` array in `allSkills.ts` with:
+   - Correct `category`, `unlockRequirements`, `cost`
+   - Reference your handler(s) in the appropriate event fields
+   - Set `global: true` + `cooldown` if it's a global spell
+   - Set `priority` if it's an active skill competing with others
+4. **Add upgrade** (if needed) in `upgrades.ts` with matching `prerequisiteSkill`
+5. **Audit every damage path for XP** — if the skill deals damage in a new way (zone, direct mutation, delayed), every code path where that damage is applied must also grant XP via `grantElementXP()` or the damage flush system. Check: arrow hits, splash kills, zone ticks, detonations, on-death effects. This is the most commonly missed step.
+6. **Test the visual feedback** — can the player see and feel the skill firing?
+
+## Don't Do This
+
+- **Don't mutate `elements` directly in skill handlers** — use `grantElementXP()` from mutations.ts for XP
+- **Don't forget `predictedArrowDamage`** when creating new arrows in handlers — update the map or targeting breaks
+- **Don't add a global skill without `global: true`** — it won't be processed by `processGlobalSkills()`
+- **Don't assume handler order** — `onHit` handlers from multiple skills all fire, order isn't guaranteed
+- **Don't create damage without visual feedback** — always add to `damageNumbers` or `splashEffects`
+- **Don't use seconds** — all time values in the codebase are in **milliseconds**. Cooldowns, durations, timestamps — everything. If you define a cooldown as `60` instead of `60000`, it will fire every frame. If something looks like it's in seconds, it's a bug.
+- **Don't create a new damage path without XP** — damage happens in multiple places (arrow impact, splash, zone ticks, detonations, on-death effects, madness). Every place that deals damage must also grant XP. If you add a skill that deals damage in a new code path, trace every branch where `damageEnemy()` or health mutation happens and ensure `grantElementXP()` or damage flush accumulation is there too.
