@@ -1,0 +1,114 @@
+.intro-tooltip {
+  position: fixed;
+  z-index: 9999;
+  max-width: 280px;
+  padding: 12px 14px;
+  background: rgba(20, 24, 34, 0.96);
+  color: #fff;
+  border: 2px solid #ffd54a;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 12px rgba(255, 213, 74, 0.35);
+  font-size: 14px;
+  line-height: 1.35;
+  pointer-events: auto;
+  animation: intro-tooltip-in 200ms ease-out;
+}
+
+/* Anchor point offsets — position is set to the anchor's edge midpoint;
+   translate the box so it sits *beside* the anchor, not on top of it. */
+.intro-tooltip--top    { transform: translate(-50%, -100%); }
+.intro-tooltip--bottom { transform: translate(-50%, 0); }
+.intro-tooltip--left   { transform: translate(-100%, -50%); }
+.intro-tooltip--right  { transform: translate(0, -50%); }
+.intro-tooltip--center { transform: translate(-50%, -50%); }
+
+.intro-tooltip-text {
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.intro-tooltip-dismiss {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  background: #ffd54a;
+  color: #1a1a1a;
+  border: none;
+  border-radius: 5px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 120ms, transform 80ms;
+}
+
+.intro-tooltip-dismiss:hover {
+  background: #ffdf6b;
+}
+
+.intro-tooltip-dismiss:active {
+  transform: scale(0.96);
+}
+
+.intro-tooltip::before {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+}
+
+.intro-tooltip--top::before {
+  bottom: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-top-color: #ffd54a;
+}
+
+.intro-tooltip--bottom::before {
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-bottom-color: #ffd54a;
+}
+
+.intro-tooltip--left::before {
+  right: -16px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-left-color: #ffd54a;
+}
+
+.intro-tooltip--right::before {
+  left: -16px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-right-color: #ffd54a;
+}
+
+@keyframes intro-tooltip-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
+  to   { opacity: 1; }
+}
+
+/* Placement-specific opening animation preserves placement transform */
+.intro-tooltip--top    { animation: intro-tooltip-in-top    200ms ease-out; }
+.intro-tooltip--bottom { animation: intro-tooltip-in-bottom 200ms ease-out; }
+.intro-tooltip--left   { animation: intro-tooltip-in-left   200ms ease-out; }
+.intro-tooltip--right  { animation: intro-tooltip-in-right  200ms ease-out; }
+
+@keyframes intro-tooltip-in-top {
+  from { opacity: 0; transform: translate(-50%, -100%) scale(0.92); }
+  to   { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+}
+@keyframes intro-tooltip-in-bottom {
+  from { opacity: 0; transform: translate(-50%, 0) scale(0.92); }
+  to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@keyframes intro-tooltip-in-left {
+  from { opacity: 0; transform: translate(-100%, -50%) scale(0.92); }
+  to   { opacity: 1; transform: translate(-100%, -50%) scale(1); }
+}
+@keyframes intro-tooltip-in-right {
+  from { opacity: 0; transform: translate(0, -50%) scale(0.92); }
+  to   { opacity: 1; transform: translate(0, -50%) scale(1); }
+}

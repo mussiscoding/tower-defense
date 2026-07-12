@@ -77,6 +77,8 @@ export interface CoreState {
   collectedPowerUpTypes: string[];
   activePowerUps: ActivePowerUp[];
   guardianMilestonesDefeated: number[];
+  shownTooltips: string[];
+  sameLevelSince: number;
 }
 
 // Entity state - game objects

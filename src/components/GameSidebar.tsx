@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { GameState } from "../types/GameStateSlices";
 import type { ElementType } from "../data/elements";
 import type { MergeAnimation } from "../types/GameState";
@@ -25,13 +25,19 @@ type SidebarTab = "mages" | "stats";
 interface GameSidebarProps {
   stateRef: React.MutableRefObject<GameState>;
   triggerRender: () => void;
+  forceElement?: ElementType | "general" | null;
 }
 
 const GameSidebar: React.FC<GameSidebarProps> = ({
   stateRef,
   triggerRender,
+  forceElement = null,
 }) => {
   const [activeTab, setActiveTab] = useState<SidebarTab>("mages");
+
+  useEffect(() => {
+    if (forceElement) setActiveTab("mages");
+  }, [forceElement]);
 
   const formatTime = (seconds: number): string => {
     const hours = Math.floor(seconds / 3600);
@@ -260,6 +266,7 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
             onPurchaseMage={handlePurchaseMage}
             onPurchaseUpgrade={handlePurchase}
             onPurchaseSkill={handleSkillPurchase}
+            forceElement={forceElement}
           />
         </div>
       )}

@@ -20,6 +20,8 @@ totalPowerUpsCollected, totalCriticalHits, totalCastleDeaths,
 collectedPowerUpTypes: string[],
 activePowerUps: ActivePowerUp[],
 guardianMilestonesDefeated: number[],
+shownTooltips: string[],   // Intro-tooltip IDs the player has dismissed
+sameLevelSince: number,    // timeSurvived value at last difficulty change (reminder cadence)
 ```
 
 ### EntityState — Game objects, cleared on reset

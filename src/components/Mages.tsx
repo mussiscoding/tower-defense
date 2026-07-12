@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./Mages.css";
 import type { ElementData, Defender, MageProgress } from "../types/GameState";
 import type { ElementType } from "../data/elements";
@@ -32,6 +32,7 @@ interface MagesProps {
   defenders?: Defender[];
   mageProgress?: Record<ElementType, MageProgress>;
   maxCastleHealth?: number;
+  forceElement?: ElementType | "general" | null;
 }
 
 const Mages: React.FC<MagesProps> = ({
@@ -44,12 +45,20 @@ const Mages: React.FC<MagesProps> = ({
   defenders = [],
   mageProgress,
   maxCastleHealth = 500,
+  forceElement = null,
 }) => {
   const defaultProgress: MageProgress = { stars: 1, tier: "initiate" };
   const [selectedElement, setSelectedElement] = useState<ElementType | "general" | null>(
     null
   );
   const [elementTab, setElementTab] = useState<"stats" | "shop">("shop");
+
+  useEffect(() => {
+    if (forceElement) {
+      setSelectedElement(forceElement);
+      setElementTab("shop");
+    }
+  }, [forceElement]);
 
   const getXPProgress = (element: ElementData) => {
     const currentLevelXP = getXPForLevel(element.level);
@@ -374,7 +383,7 @@ const Mages: React.FC<MagesProps> = ({
 
                 return (
                   <div
-                    className={`shop-item ${!canPurchase ? "disabled" : ""}`}
+                    className={`shop-item shop-item-buy-mage ${!canPurchase ? "disabled" : ""}`}
                     onClick={() =>
                       canPurchase && handlePurchaseMage(selectedElement)
                     }

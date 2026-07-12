@@ -58,6 +58,8 @@ export const createInitialCoreState = (): CoreState => ({
   collectedPowerUpTypes: [],
   activePowerUps: [],
   guardianMilestonesDefeated: [],
+  shownTooltips: [],
+  sameLevelSince: 0,
 });
 
 export const createInitialEntityState = (): EntityState => ({

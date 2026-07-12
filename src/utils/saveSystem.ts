@@ -129,6 +129,8 @@ export const loadGame = (): GameState | null => {
           (p: { startTime: number; duration: number }) => Date.now() < p.startTime + p.duration
         ),
         guardianMilestonesDefeated: parsed.core?.guardianMilestonesDefeated ?? defaultCore.guardianMilestonesDefeated,
+        shownTooltips: parsed.core?.shownTooltips ?? defaultCore.shownTooltips,
+        sameLevelSince: parsed.core?.sameLevelSince ?? defaultCore.sameLevelSince,
       },
       entities: {
         enemies: (parsed.entities?.enemies ?? defaultEntities.enemies).map(
