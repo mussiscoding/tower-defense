@@ -65,3 +65,7 @@ src/
 - `planning_docs/To do/` - Future work
 
 See `planning_docs/In progress/known-bugs.md` for current bug list.
+
+## Host access (maintainer-only)
+
+The maintainer keeps host/SSH details in `../SERVER.md`, a personal file living one level above this repo on their machine. It's not part of the project and won't exist for collaborators or CI — ignore this section if that file isn't present.
