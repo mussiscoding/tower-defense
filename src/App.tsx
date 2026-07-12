@@ -1,9 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 import GameHeader from "./components/GameHeader";
 import GameArea from "./components/GameArea";
 import GameSidebar from "./components/GameSidebar";
 import IntroTooltip from "./components/IntroTooltip";
+import TinyRpgSpriteDemo from "./components/TinyRpgSpriteDemo";
 import { useGameStateRef } from "./hooks/useGameStateRef";
 import { createInitialGameState } from "./utils/initialState";
 import { loadGame, clearSave } from "./utils/saveSystem";
@@ -16,6 +17,14 @@ import type { GameState } from "./types/GameStateSlices";
 import type { ElementType } from "./data/elements";
 
 function App() {
+  const [hash, setHash] = useState(() => window.location.hash);
+
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
   const { stateRef, triggerRender } = useGameStateRef<GameState>(
     createInitialGameState()
   );
@@ -74,7 +83,7 @@ function App() {
 
       const hp = 3 * Math.floor(WAVE_BASE_HP * Math.pow(WAVE_GROWTH_RATE, milestone - 1));
       const spawnY = Math.random() * (GAME_DIMENSIONS.HEIGHT - 200) + 100;
-      const guardian = createEnemy(GAME_DIMENSIONS.WIDTH, spawnY, hp, 0, {
+      const guardian = createEnemy(GAME_DIMENSIONS.WIDTH, spawnY, hp, {
         enemyType: "guardian",
         speed: 0.8,
       });
@@ -143,6 +152,10 @@ function App() {
 
     triggerRender();
   };
+
+  if (hash === "#tiny-rpg-demo") {
+    return <TinyRpgSpriteDemo />;
+  }
 
   return (
     <div className="App">

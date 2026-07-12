@@ -482,9 +482,9 @@ export const achievements: AchievementDef[] = [
   },
   {
     id: "giant_killer",
-    name: "Giant Killer",
-    description: "Kill a giant enemy",
-    icon: "👹",
+    name: "Cavalry Down",
+    description: "Kill a mounted enemy",
+    icon: "🐴",
     reward: 2000,
     category: "combat",
     hidden: false,

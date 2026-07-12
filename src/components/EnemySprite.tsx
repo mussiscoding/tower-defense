@@ -1,91 +1,60 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import type { EnemyType } from "../types/GameState";
-import { generateGoblinSprite } from "../assets/enemies/enemy-sprites";
-import { generateBeastSprite } from "../assets/enemies/beast-sprites";
-import { generateSlimeSprite } from "../assets/enemies/slime-sprites";
+import { ENEMY_SPRITES, type EnemySpriteKey } from "../data/enemySprites";
 import "./EnemySprite.css";
 
 interface EnemySpriteProps {
-  colorIndex: number;
   enemyType?: EnemyType;
-  className?: string;
-  style?: React.CSSProperties;
   isPaused?: boolean;
 }
 
-// Color palette for shirt colors (12 distinct colors from the color wheel)
-const SHIRT_COLORS = [
-  "#FFFF00", // Yellow
-  "#00FF00", // Green
-  "#00FFFF", // Cyan
-  "#0080FF", // Blue
-  "#8000FF", // Purple
-  "#FF00FF", // Magenta
-  "#FF0080", // Pink
-  "#FF0000", // Red
-  "#FF8000", // Orange
-  "#FFB300", // Amber
-  "#80FF00", // Lime
-  "#00FF80", // Spring Green
-];
+const FRAME_DURATION_MS = 130;
+const TILE = 100;
 
-function getSpriteFrames(enemyType: EnemyType | undefined, colorIndex: number) {
-  switch (enemyType) {
-    case "beast":
-      return generateBeastSprite();
-    case "slime":
-    case "slime_child":
-      return generateSlimeSprite();
-    case "guardian":
-    case "giant":
-    case "goblin":
-    default: {
-      const shirtColor = SHIRT_COLORS[colorIndex % SHIRT_COLORS.length];
-      return generateGoblinSprite({
-        skinColor: "#2F9D50",
-        shirtColor,
-        hairColor: "#8B4513",
-      });
-    }
-  }
+// Map every EnemyType to a sprite key. Slime children reuse the slime sprite
+// (they render smaller via Enemy.tsx's scaleMap). Guardian temporarily reuses
+// the axeman sprite until we design a dedicated boss visual.
+function spriteKeyFor(enemyType: EnemyType | undefined): EnemySpriteKey {
+  if (!enemyType) return "skeleton";
+  if (enemyType === "slime_child") return "slime";
+  if (enemyType === "guardian") return "axeman";
+  if (enemyType in ENEMY_SPRITES) return enemyType as EnemySpriteKey;
+  return "skeleton";
 }
 
 const EnemySprite: React.FC<EnemySpriteProps> = ({
-  colorIndex,
   enemyType,
-  className = "",
-  style = {},
   isPaused = false,
 }) => {
-  const [frameIndex, setFrameIndex] = useState(0);
+  const config = ENEMY_SPRITES[spriteKeyFor(enemyType)];
+  const { src, frameCount, srcRect, displayHeight } = config;
+  const [rx, ry, rw, rh] = srcRect;
 
-  const enemySprites = getSpriteFrames(enemyType, colorIndex);
+  const scale = displayHeight / rh;
+  const displayW = Math.round(rw * scale);
+  const displayH = displayHeight;
 
-  // Walking animation - cycle through frames every 300ms
-  useEffect(() => {
-    if (isPaused) return; // Don't animate when paused
+  const now = isPaused ? 0 : Date.now();
+  const frame = Math.floor(now / FRAME_DURATION_MS) % frameCount;
 
-    const interval = setInterval(() => {
-      setFrameIndex((prev) => (prev + 1) % 4); // Cycle through 4 frames
-    }, 300);
-
-    return () => clearInterval(interval);
-  }, [isPaused]);
-
-  // All enemies now use the same 4-frame animation: left-middle-right-middle
-  const getFrameName = (index: number): string => {
-    const frameNames = ["left", "middle", "right", "middle"];
-    return frameNames[index];
-  };
-
-  const frameName = getFrameName(frameIndex);
-  const svgContent = enemySprites[frameName as keyof typeof enemySprites];
+  const srcX = frame * TILE + rx;
+  const srcY = ry;
+  const imgWidth = frameCount * TILE;
+  const bgW = Math.round(imgWidth * scale);
+  const bgH = Math.round(TILE * scale);
 
   return (
     <div
-      className={`enemy-sprite enemy-goblin-${colorIndex} ${className}`}
-      style={style}
-      dangerouslySetInnerHTML={{ __html: svgContent }}
+      className="enemy-sprite"
+      style={{
+        width: `${displayW}px`,
+        height: `${displayH}px`,
+        backgroundImage: `url(${src})`,
+        backgroundRepeat: "no-repeat",
+        backgroundSize: `${bgW}px ${bgH}px`,
+        backgroundPosition: `-${Math.round(srcX * scale)}px -${Math.round(srcY * scale)}px`,
+        imageRendering: "pixelated",
+      }}
     />
   );
 };

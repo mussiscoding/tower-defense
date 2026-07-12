@@ -23,9 +23,8 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
   const isFrozen = !!(enemy.freezeUntil && Date.now() < enemy.freezeUntil);
   const isMaddened = !!enemy.madness;
 
-  const isGiant = enemy.isGiant ?? false;
-  const scaleMap: Record<string, number> = { giant: 2, slime: 1.3, slime_child: 0.7, guardian: 4 };
-  const scale = scaleMap[enemy.enemyType ?? "goblin"] ?? 1;
+  const scaleMap: Record<string, number> = { slime_child: 0.7, guardian: 4 };
+  const scale = scaleMap[enemy.enemyType ?? "skeleton"] ?? 1;
 
   // Spawn animation: visual-only arc from parent center to final position
   let spawnOffsetY = 0;
@@ -37,7 +36,7 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
 
   return (
     <div
-      className={`enemy ${isSlowed ? "enemy-slow" : ""} ${isGiant ? "enemy-giant" : ""} ${enemy.enemyType === "guardian" ? "enemy-guardian" : ""} ${isMaddened ? "enemy-madness" : ""}`}
+      className={`enemy ${isSlowed ? "enemy-slow" : ""} ${enemy.enemyType === "guardian" ? "enemy-guardian" : ""} ${isMaddened ? "enemy-madness" : ""}`}
       style={{
         left: `${enemy.x}px`,
         top: `${enemy.y}px`,
@@ -53,7 +52,7 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
         ></div>
       </div>
       <div className="enemy-sprite-area">
-        <EnemySprite colorIndex={enemy.colorIndex} enemyType={enemy.enemyType} isPaused={isPaused} />
+        <EnemySprite enemyType={enemy.enemyType} isPaused={isPaused} />
         <IceBlockEffect isFrozen={isFrozen} />
       </div>
       <div className="enemy-health-text">

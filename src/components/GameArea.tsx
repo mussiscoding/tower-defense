@@ -48,6 +48,7 @@ import {
   processArrowImpacts,
   handleEnemyDeath,
   processGuardianKill,
+  checkEnemyKillAchievements,
   updateVortexEffectsInGameLoop,
   getDamageMultiplier,
   getGoldMultiplier,
@@ -140,8 +141,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
             const spawnDelay = Math.random() * 3000;
             const spawnX = rect.width;
             const spawnY = Math.random() * (rect.height - 200) + 100;
-            const newEnemy = createEnemy(spawnX, spawnY, waveEnemy.health, waveEnemy.colorIndex, {
-              isGiant: waveEnemy.isGiant,
+            const newEnemy = createEnemy(spawnX, spawnY, waveEnemy.health, {
               enemyType: waveEnemy.enemyType,
               speed: waveEnemy.speed,
             });
@@ -354,8 +354,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
       state.core.totalEnemiesKilled += killedEnemies.length;
       state.core.totalGoldEarned += goldGained;
       killedEnemies.forEach(({ enemy, damage, isBounceKill }) => {
-        if (enemy.isGiant) tryUnlockAchievement("giant_killer", state);
-        if (enemy.enemyType === "beast") tryUnlockAchievement("fast_killer", state);
+        checkEnemyKillAchievements(enemy, state);
         if (isBounceKill) tryUnlockAchievement("chain_kill", state);
         if (damage >= enemy.maxHealth * 100) tryUnlockAchievement("overkill", state);
         if (enemy.slowEffect && enemy.slowEndTime && now < enemy.slowEndTime) {
@@ -411,8 +410,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         state.core.gold += splashGold;
         state.core.totalGoldEarned += splashGold;
         state.visuals.goldPopups.push(...splashPopups);
-        if (enemy.isGiant) tryUnlockAchievement("giant_killer", state);
-        if (enemy.enemyType === "beast") tryUnlockAchievement("fast_killer", state);
+        checkEnemyKillAchievements(enemy, state);
         processGuardianKill(enemy, state);
         splashSlimeChildren.push(...spawnSplitterChildren(enemy));
       });
@@ -447,8 +445,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
           state.core.gold += bondGold;
           state.core.totalGoldEarned += bondGold;
           state.visuals.goldPopups.push(...bondPopups);
-          if (enemy.isGiant) tryUnlockAchievement("giant_killer", state);
-          if (enemy.enemyType === "beast") tryUnlockAchievement("fast_killer", state);
+          checkEnemyKillAchievements(enemy, state);
           processGuardianKill(enemy, state);
           splashSlimeChildren.push(...spawnSplitterChildren(enemy));
         });
@@ -629,8 +626,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         state.core.totalGoldEarned += goldGained;
         state.core.totalEnemiesKilled++;
         state.visuals.goldPopups.push(...deathPopups);
-        if (enemy.isGiant) tryUnlockAchievement("giant_killer", state);
-        if (enemy.enemyType === "beast") tryUnlockAchievement("fast_killer", state);
+        checkEnemyKillAchievements(enemy, state);
         processGuardianKill(enemy, state);
       }
 

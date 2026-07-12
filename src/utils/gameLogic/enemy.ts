@@ -8,7 +8,6 @@ export const generateEnemyId = (): string => {
 };
 
 interface CreateEnemyOptions {
-  isGiant?: boolean;
   enemyType?: EnemyType;
   speed?: number;
 }
@@ -17,12 +16,8 @@ export const createEnemy = (
   x: number,
   y: number,
   health: number,
-  colorIndex: number,
   options?: CreateEnemyOptions
 ): Enemy => {
-  const enemyType = options?.enemyType ?? "goblin";
-  const isGiant = options?.isGiant ?? (enemyType === "giant");
-
   return {
     id: generateEnemyId(),
     x,
@@ -31,9 +26,7 @@ export const createEnemy = (
     maxHealth: health,
     speed: options?.speed ?? 1,
     goldValue: Math.ceil(health / 2),
-    colorIndex,
-    enemyType,
-    isGiant,
+    enemyType: options?.enemyType ?? "skeleton",
   };
 };
 
@@ -139,6 +132,15 @@ export const handleEnemyDeath = (
   return { goldGained, goldPopups };
 };
 
+export const checkEnemyKillAchievements = (enemy: Enemy, state: GameState): void => {
+  if (enemy.enemyType === "mounted_orc" || enemy.enemyType === "mounted_human") {
+    tryUnlockAchievement("giant_killer", state);
+  }
+  if (enemy.enemyType === "bat") {
+    tryUnlockAchievement("fast_killer", state);
+  }
+};
+
 export const processGuardianKill = (enemy: Enemy, state: GameState): void => {
   if (enemy.enemyType !== "guardian" || !enemy.guardianMilestone) return;
   if (!state.core.guardianMilestonesDefeated.includes(enemy.guardianMilestone)) {
@@ -153,7 +155,7 @@ export const spawnSplitterChildren = (parent: Enemy): Enemy[] => {
   const childHealth = Math.max(1, Math.floor(parent.maxHealth / 2));
   const now = Date.now();
   return [-15, 15].map((yOffset) => ({
-    ...createEnemy(parent.x, parent.y + yOffset, childHealth, parent.colorIndex, {
+    ...createEnemy(parent.x, parent.y + yOffset, childHealth, {
       enemyType: "slime_child",
       speed: parent.speed,
     }),

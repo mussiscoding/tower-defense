@@ -133,12 +133,7 @@ export const loadGame = (): GameState | null => {
         sameLevelSince: parsed.core?.sameLevelSince ?? defaultCore.sameLevelSince,
       },
       entities: {
-        enemies: (parsed.entities?.enemies ?? defaultEntities.enemies).map(
-          (e: { enemyType?: string; isGiant?: boolean }) => ({
-            ...e,
-            enemyType: e.enemyType ?? (e.isGiant ? "giant" : "goblin"),
-          })
-        ),
+        enemies: parsed.entities?.enemies ?? defaultEntities.enemies,
         pendingEnemies: [], // Always start fresh - pending enemies are transient
         defenders,
         arrows: [], // Always start fresh - arrows are transient

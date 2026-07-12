@@ -1,6 +1,24 @@
 import type { ElementType } from "../data/elements";
 
-export type EnemyType = "goblin" | "giant" | "beast" | "slime" | "slime_child" | "guardian";
+// Sliding-window armor tiers, plus specials.
+// See src/data/enemySprites.ts for sprite config and ARMOR_TIERS ordering.
+export type EnemyType =
+  | "skeleton"
+  | "skeleton_armored"
+  | "orc"
+  | "orc_armored"
+  | "orc_elite"
+  | "soldier"
+  | "swordsman"
+  | "knight"
+  | "knight_templar"
+  | "axeman"
+  | "bat"
+  | "slime"
+  | "slime_child"
+  | "mounted_orc"
+  | "mounted_human"
+  | "guardian";
 
 export type MageTier =
   | "initiate"
@@ -38,9 +56,7 @@ export interface Enemy {
   maxHealth: number;
   speed: number;
   goldValue: number;
-  colorIndex: number; // Add color index for shirt color variations
-  enemyType?: EnemyType; // Enemy type for sprite/behavior selection
-  isGiant?: boolean; // Giant enemies are 2x size (legacy, derived from enemyType)
+  enemyType?: EnemyType;
   spawnTime?: number; // When this enemy should spawn (for pending enemies)
   slowEffect?: number;
   slowEndTime?: number;

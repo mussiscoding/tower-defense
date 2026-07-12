@@ -9,6 +9,7 @@ export {
   damageCastle,
   handleEnemyDeath,
   processGuardianKill,
+  checkEnemyKillAchievements,
   spawnSplitterChildren,
   updateVortexEffectsInGameLoop,
 } from "./enemy";
