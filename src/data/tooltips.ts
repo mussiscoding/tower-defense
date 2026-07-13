@@ -86,6 +86,15 @@ export const introTooltips: IntroTooltip[] = [
       getElementReadyForFirstUpgrade(state) !== null,
   },
   {
+    id: "guardian_appeared",
+    text: "Guardians come every few levels and are extra strong!",
+    anchorSelector: ".enemy-guardian",
+    placement: "left",
+    reward: TOOLTIP_REWARD,
+    shouldShow: (state) =>
+      state.entities.enemies.some((e) => e.enemyType === "guardian"),
+  },
+  {
     id: "level_up_difficulty",
     text: "Increase the level for more gold (and tougher enemies!)",
     anchorSelector: ".level-stat",

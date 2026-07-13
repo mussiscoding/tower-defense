@@ -79,6 +79,8 @@ export interface CoreState {
   guardianMilestonesDefeated: number[];
   shownTooltips: string[];
   sameLevelSince: number;
+  debutWavesTriggered: Record<number, number>; // level -> times fired
+
 }
 
 // Entity state - game objects

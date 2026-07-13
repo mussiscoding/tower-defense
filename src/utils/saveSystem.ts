@@ -131,6 +131,7 @@ export const loadGame = (): GameState | null => {
         guardianMilestonesDefeated: parsed.core?.guardianMilestonesDefeated ?? defaultCore.guardianMilestonesDefeated,
         shownTooltips: parsed.core?.shownTooltips ?? defaultCore.shownTooltips,
         sameLevelSince: parsed.core?.sameLevelSince ?? defaultCore.sameLevelSince,
+        debutWavesTriggered: parsed.core?.debutWavesTriggered ?? defaultCore.debutWavesTriggered,
       },
       entities: {
         enemies: parsed.entities?.enemies ?? defaultEntities.enemies,

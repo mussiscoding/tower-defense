@@ -9,7 +9,7 @@ import { useGameStateRef } from "./hooks/useGameStateRef";
 import { createInitialGameState } from "./utils/initialState";
 import { loadGame, clearSave } from "./utils/saveSystem";
 import { createEnemy } from "./utils/gameLogic/enemy";
-import { WAVE_BASE_HP, WAVE_GROWTH_RATE } from "./utils/gameLogic/waveGenerator";
+import { WAVE_BASE_HP, WAVE_GROWTH_RATE, GUARDIAN_MILESTONES } from "./utils/gameLogic/waveGenerator";
 import { GAME_DIMENSIONS } from "./constants/gameDimensions";
 import { tryUnlockAchievement } from "./utils/achievementUtils";
 import { getNextTooltip, getElementReadyForFirstUpgrade } from "./data/tooltips";
@@ -69,14 +69,12 @@ function App() {
       state.core.sameLevelSince = state.core.timeSurvived;
     }
 
-    // Spawn guardians for any new multiples of 5 crossed
+    // Spawn guardians for any tier-aligned milestones crossed
     const low = Math.min(oldDifficulty, newDifficulty);
     const high = Math.max(oldDifficulty, newDifficulty);
-    const firstMilestone = Math.ceil(low / 5) * 5;
-    for (let milestone = firstMilestone; milestone <= high; milestone += 5) {
-      if (milestone <= low) continue; // don't re-trigger the old difficulty
+    for (const milestone of GUARDIAN_MILESTONES) {
+      if (milestone <= low || milestone > high) continue;
       if (state.core.guardianMilestonesDefeated.includes(milestone)) continue;
-      // Check if a guardian for this milestone is already alive
       const alreadyExists = [...state.entities.enemies, ...state.entities.pendingEnemies]
         .some(e => e.guardianMilestone === milestone);
       if (alreadyExists) continue;

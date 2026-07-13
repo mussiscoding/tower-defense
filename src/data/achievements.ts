@@ -1,6 +1,7 @@
 import type { GameState } from "../types/GameStateSlices";
 import type { ElementType } from "./elements";
 import { POWER_UP_DEFS } from "./powerups";
+import { GUARDIAN_MILESTONES } from "../utils/gameLogic/waveGenerator";
 
 export interface AchievementDef {
   id: string;
@@ -1102,25 +1103,24 @@ export const achievements: AchievementDef[] = [
     checkType: "event",
     check: () => true,
   },
-  // Guardian kills (per-milestone)
-  ...[500, 2_000, 5_000, 25_000, 100_000, 500_000, 2_500_000, 10_000_000, 50_000_000, 250_000_000].map(
-    (reward, i) => {
-      const milestone = (i + 1) * 5;
-      return {
-        id: `guardian_${milestone}`,
-        name: `Guardian of Level ${milestone}`,
-        description: `Defeat the level ${milestone} guardian`,
-        icon: "👑",
-        reward,
-        category: "combat" as const,
-        hidden: false,
-        tieredGroup: "guardian",
-        tieredOrder: i + 1,
-        checkType: "event" as const,
-        check: () => true,
-      };
-    },
-  ),
+  // Guardian kills (one per tier-aligned milestone). Rewards anchor on ~3×
+  // the wave-gold at that level, with L3/L7 boosted for early-game generosity.
+  ...GUARDIAN_MILESTONES.map((milestone, i) => {
+    const rewards = [250, 750, 4_000, 35_000, 300_000, 2_500_000, 21_000_000, 180_000_000, 1_500_000_000];
+    return {
+      id: `guardian_${milestone}`,
+      name: `Guardian of Level ${milestone}`,
+      description: `Defeat the level ${milestone} guardian`,
+      icon: "👑",
+      reward: rewards[i],
+      category: "combat" as const,
+      hidden: false,
+      tieredGroup: "guardian",
+      tieredOrder: i + 1,
+      checkType: "event" as const,
+      check: () => true,
+    };
+  }),
 
   // === Hidden (4) ===
   {

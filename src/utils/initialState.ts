@@ -60,6 +60,7 @@ export const createInitialCoreState = (): CoreState => ({
   guardianMilestonesDefeated: [],
   shownTooltips: [],
   sameLevelSince: 0,
+  debutWavesTriggered: {},
 });
 
 export const createInitialEntityState = (): EntityState => ({

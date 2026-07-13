@@ -30,25 +30,77 @@ const ARMOR_WINDOW_STEP = 7;
 const ARMOR_SIZE_2_LEVEL = 3;
 const ARMOR_SIZE_3_LEVEL = 7;
 
-// Special roles: unlock levels and stat modifiers on top of the base wave HP roll.
+// Special roles compete with the standard armor tier for each enemy slot in a
+// wave. Each role has stat modifiers and a `spriteFor(level)` function that
+// picks the actual EnemyType to render — the fast role slides its sprite
+// through bat / mounted_orc / mounted_human as levels progress.
+type SpecialRoleKey = "fast" | "slime";
 type SpecialRole = {
-  key: "bat" | "slime" | "mounted";
+  key: SpecialRoleKey;
   weight: number;
   minLevel: number;
   hpMod: number;
   speed: number;
+  spriteFor: (level: number) => EnemyType;
 };
 
 const SPECIAL_ROLES: readonly SpecialRole[] = [
-  { key: "bat", weight: 5, minLevel: 5, hpMod: 0.5, speed: 2 },
-  { key: "slime", weight: 2, minLevel: 10, hpMod: 0.5, speed: 0.9 },
-  { key: "mounted", weight: 1, minLevel: 20, hpMod: 2.0, speed: 1.3 },
+  {
+    key: "fast",
+    weight: 5,
+    minLevel: 10,
+    hpMod: 1.0,
+    speed: 2,
+    spriteFor: (level) =>
+      level >= 50 ? "mounted_human" : level >= 30 ? "mounted_orc" : "bat",
+  },
+  {
+    key: "slime",
+    weight: 2,
+    minLevel: 24,
+    hpMod: 0.5,
+    speed: 0.9,
+    spriteFor: () => "slime",
+  },
 ];
 // Standard armor-tier weight; specials compete against this.
 const STANDARD_WEIGHT = 20;
-// Level at which the mounted heavy sprite changes from Orc Rider to Lancer.
-// Aligned with the first all-human sliding window ([Soldier, Swordsman, Knight]).
-const MOUNTED_HUMAN_MIN_LEVEL = 42;
+
+// Debut waves: at these exact levels the normal wave is replaced with a
+// fixed-count wave of one enemy type. Total HP delivered equals the wave
+// budget (accounting for slime splits), so the debut isn't easier or harder
+// than the standard wave that would have spawned — it's just visually distinct.
+// `waveCount` = how many debut waves in a row before normal waves resume at
+// that level (used per-savefile — see core.debutWavesTriggered).
+interface DebutWaveConfig {
+  role: SpecialRoleKey;
+  enemyType: EnemyType;
+  enemiesPerWave: number;
+  waveCount: number;
+}
+
+const DEBUT_WAVES: Record<number, DebutWaveConfig> = {
+  10: { role: "fast", enemyType: "bat", enemiesPerWave: 12, waveCount: 2 },
+  24: { role: "slime", enemyType: "slime", enemiesPerWave: 6, waveCount: 2 },
+  30: { role: "fast", enemyType: "mounted_orc", enemiesPerWave: 5, waveCount: 2 },
+  50: { role: "fast", enemyType: "mounted_human", enemiesPerWave: 5, waveCount: 2 },
+};
+
+export function getDebutWaveConfig(level: number): DebutWaveConfig | undefined {
+  return DEBUT_WAVES[level];
+}
+
+// Guardians spawn at the moments when a new armor tier joins the window,
+// then continue every ARMOR_WINDOW_STEP levels until the window locks. The
+// guardian's sprite is that incoming tier — so beating the guardian previews
+// the enemy that will start appearing in normal waves afterward.
+export const GUARDIAN_MILESTONES: readonly number[] = [3, 7, 14, 21, 28, 35, 42, 49, 56];
+
+export function guardianTierSprite(milestone: number): EnemyType | undefined {
+  const idx = GUARDIAN_MILESTONES.indexOf(milestone);
+  if (idx < 0) return undefined;
+  return ARMOR_TIERS[idx + 1];
+}
 
 function sampleHP(mean: number, stddev: number, min: number, max: number): number {
   const u1 = Math.random() || 0.0001;
@@ -81,8 +133,12 @@ function pickStandardTier(level: number): EnemyType {
   return window[Math.floor(Math.random() * window.length)];
 }
 
-function pickRole(level: number): "standard" | SpecialRole["key"] {
-  const available = SPECIAL_ROLES.filter((r) => level >= r.minLevel);
+function availableSpecials(level: number): SpecialRole[] {
+  return SPECIAL_ROLES.filter((r) => level >= r.minLevel);
+}
+
+function pickRole(level: number): "standard" | SpecialRoleKey {
+  const available = availableSpecials(level);
   const totalWeight = STANDARD_WEIGHT + available.reduce((s, r) => s + r.weight, 0);
   let roll = Math.random() * totalWeight;
   if (roll < STANDARD_WEIGHT) return "standard";
@@ -97,29 +153,33 @@ function pickRole(level: number): "standard" | SpecialRole["key"] {
 function specialToEnemy(
   role: SpecialRole,
   baseHealth: number,
-  level: number,
+  enemyType: EnemyType,
 ): WaveEnemy {
-  const health = Math.max(5, Math.floor(baseHealth * role.hpMod));
-  let enemyType: EnemyType;
-  switch (role.key) {
-    case "bat":
-      enemyType = "bat";
-      break;
-    case "slime":
-      enemyType = "slime";
-      break;
-    case "mounted":
-      enemyType = level >= MOUNTED_HUMAN_MIN_LEVEL ? "mounted_human" : "mounted_orc";
-      break;
+  return {
+    health: Math.max(5, Math.floor(baseHealth * role.hpMod)),
+    enemyType,
+    speed: role.speed,
+  };
+}
+
+function generateDebutWave(level: number, budget: number): WaveComposition {
+  const debut = DEBUT_WAVES[level];
+  const role = SPECIAL_ROLES.find((r) => r.key === debut.role)!;
+  const perUnitBase = Math.floor(budget / debut.enemiesPerWave);
+  const waveEnemies: WaveEnemy[] = [];
+  for (let i = 0; i < debut.enemiesPerWave; i++) {
+    waveEnemies.push(specialToEnemy(role, perUnitBase, debut.enemyType));
   }
-  return { health, enemyType, speed: role.speed };
+  return { totalDifficultyValue: budget, waveEnemies };
 }
 
 export function generateWave(
   level: number,
-  mode: WaveMode = "fixed-budget",
+  { isDebut = false, mode = "fixed-budget" }: { isDebut?: boolean; mode?: WaveMode } = {},
 ): WaveComposition {
   const budget = Math.floor(WAVE_BASE_HP * Math.pow(WAVE_GROWTH_RATE, level - 1));
+
+  if (isDebut && level in DEBUT_WAVES) return generateDebutWave(level, budget);
 
   const enemyCount = randomEnemyCount();
   const mean =
@@ -145,7 +205,7 @@ export function generateWave(
       standardHPs.push(baseHealth);
     } else {
       const special = SPECIAL_ROLES.find((r) => r.key === role)!;
-      waveEnemies.push(specialToEnemy(special, baseHealth, level));
+      waveEnemies.push(specialToEnemy(special, baseHealth, special.spriteFor(level)));
     }
   }
 

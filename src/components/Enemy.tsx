@@ -52,7 +52,11 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
         ></div>
       </div>
       <div className="enemy-sprite-area">
-        <EnemySprite enemyType={enemy.enemyType} isPaused={isPaused} />
+        <EnemySprite
+          enemyType={enemy.enemyType}
+          guardianMilestone={enemy.guardianMilestone}
+          isPaused={isPaused}
+        />
         <IceBlockEffect isFrozen={isFrozen} />
       </div>
       <div className="enemy-health-text">

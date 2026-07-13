@@ -59,7 +59,7 @@ import {
 import { getPowerUpDef, getGoldDropAmount, getXpDropAmount } from "../data/powerups";
 import SpawnedPowerUpComponent from "./SpawnedPowerUp";
 import ActiveBuffsHUD from "./ActiveBuffsHUD";
-import { generateWave } from "../utils/gameLogic/waveGenerator";
+import { generateWave, getDebutWaveConfig } from "../utils/gameLogic/waveGenerator";
 import { GAME_DIMENSIONS } from "../constants/gameDimensions";
 import {
   GAME_TIMING,
@@ -134,7 +134,14 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
       ) {
         if (gameAreaRef.current) {
           const rect = gameAreaRef.current.getBoundingClientRect();
-          const wave = generateWave(state.core.difficultyLevel);
+          const level = state.core.difficultyLevel;
+          const debut = getDebutWaveConfig(level);
+          const timesFired = state.core.debutWavesTriggered[level] ?? 0;
+          const isDebut = !!debut && timesFired < debut.waveCount;
+          if (isDebut) {
+            state.core.debutWavesTriggered[level] = timesFired + 1;
+          }
+          const wave = generateWave(level, { isDebut });
 
           // Add enemies with staggered spawn times
           wave.waveEnemies.forEach((waveEnemy) => {

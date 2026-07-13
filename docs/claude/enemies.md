@@ -18,11 +18,10 @@ type EnemyType =
 | Type | Role | HP mod | Speed | Unlock | Weight | Special |
 |------|------|-------|-------|--------|-------|---------|
 | Armor tiers (all 10) | Standard | 1× | 1× | Sliding window (see below) | 20 | — |
-| Bat | Fast | 0.5× | 2× | Level 5 | 5 | Fastest enemy |
-| Slime | Splitter | 0.5× | 0.9× | Level 10 | 2 | Splits into 2 `slime_child` on death (each half HP) |
-| Mounted (orc<42, human>=42) | Heavy | 2× | 1.3× | Level 20 | 1 | Cavalry: heavy + fast |
+| Bat / Mounted orc / Mounted human | Fast | 1× | 2× | Level 10 (bat), 30 (orc), 50 (human) | 5 | One "fast" role, sprite slides at L30 (orc rider) and L50 (lancer) |
+| Slime | Splitter | 0.5× | 0.9× | Level 24 (debut wave) | 2 | Splits into 2 `slime_child` on death (each half HP) |
 | Slime child | — | parent/2 | 0.9× | — | — | Spawned by slime death |
-| Guardian | Boss | milestone-based | 0.5× | Milestone every 5 levels | — | Uses `axeman` sprite (temp) at 4× scale |
+| Guardian | Boss | 3× wave budget | 0.5× | Tier milestones (see below) | — | Sprite = the armor tier that joins the window at that level, at 4× scale |
 
 ## Sliding Armor Window
 
@@ -43,7 +42,38 @@ Level 56+    [Knight, Knight Templar, Axeman]                ← locked
 
 Constants (in `waveGenerator.ts`): `ARMOR_WINDOW_MAX_SIZE = 3`, `ARMOR_WINDOW_STEP = 7`, `ARMOR_SIZE_2_LEVEL = 3`, `ARMOR_SIZE_3_LEVEL = 7`.
 
-The mounted heavy sprite also swaps at **level 42** — Orc Rider below, Lancer at 42+ — matching the first all-human sliding window `[Soldier, Swordsman, Knight]`.
+The "fast" special role slides its sprite across level ranges: **Bat (L10-29) → Orc Rider (L30-49) → Lancer (L50+)**. Same stats (1× HP, 2× speed) and same weight (5) throughout — only the sprite changes. Each transition has its own debut wave.
+
+## Guardians
+
+Guardians spawn at tier-aligned milestones (defined in `GUARDIAN_MILESTONES` in `waveGenerator.ts`): **3, 7, 14, 21, 28, 35, 42, 49, 56**. Each guardian's sprite is the armor tier that joins the sliding window at that level, so beating the guardian previews the enemy about to appear in normal waves.
+
+| Level | Tier that joins | Guardian sprite |
+|---|---|---|
+| 3 | Skeleton | Skeleton |
+| 7 | Orc | Orc |
+| 14 | Armored Orc | Armored Orc |
+| 21 | Elite Orc | Elite Orc |
+| 28 | Soldier | Soldier |
+| 35 | Swordsman | Swordsman |
+| 42 | Knight | Knight |
+| 49 | Knight Templar | Knight Templar |
+| 56 | Axeman | Axeman |
+
+Guardian HP is `3 × wave_budget_at_that_level`. Rendered at 4× scale (via `scaleMap` in `Enemy.tsx`). No more guardians after level 56 since the window has locked.
+
+## Debut Waves
+
+At specific levels the normal wave is replaced with a **fixed-count, all-of-one-type wave** to introduce a new special enemy. Total HP delivered equals the standard wave budget for that level (accounting for slime splits), so the debut is not easier or harder — just visually distinct.
+
+| Level | Wave | Count | Notes |
+|---|---|---|---|
+| 10 | Bat swarm | 12 bats | Introduces `bat` |
+| 24 | Slime nest | 6 slimes | Splits into 12 children |
+| 30 | Orc cavalry | 5 mounted orcs | Introduces `mounted_orc` |
+| 50 | Lancer charge | 5 lancers | Introduces `mounted_human` |
+
+After a debut wave the enemy joins the normal weighted-random pool for future waves.
 
 ## Wave Generation (`waveGenerator.ts`)
 
