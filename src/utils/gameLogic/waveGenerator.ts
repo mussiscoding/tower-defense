@@ -162,15 +162,20 @@ function specialToEnemy(
   };
 }
 
+// Debut waves hit 1.3x the normal wave HP budget — they're supposed to feel
+// like a special moment, not a freebie.
+const DEBUT_WAVE_HP_MULTIPLIER = 1.3;
+
 function generateDebutWave(level: number, budget: number): WaveComposition {
   const debut = DEBUT_WAVES[level];
   const role = SPECIAL_ROLES.find((r) => r.key === debut.role)!;
-  const perUnitBase = Math.floor(budget / debut.enemiesPerWave);
+  const debutBudget = Math.floor(budget * DEBUT_WAVE_HP_MULTIPLIER);
+  const perUnitBase = Math.floor(debutBudget / debut.enemiesPerWave);
   const waveEnemies: WaveEnemy[] = [];
   for (let i = 0; i < debut.enemiesPerWave; i++) {
     waveEnemies.push(specialToEnemy(role, perUnitBase, debut.enemyType));
   }
-  return { totalDifficultyValue: budget, waveEnemies };
+  return { totalDifficultyValue: debutBudget, waveEnemies };
 }
 
 export function generateWave(

@@ -64,7 +64,7 @@ Guardian HP is `3 × wave_budget_at_that_level`. Rendered at 4× scale (via `sca
 
 ## Debut Waves
 
-At specific levels the normal wave is replaced with a **fixed-count, all-of-one-type wave** to introduce a new special enemy. Total HP delivered equals the standard wave budget for that level (accounting for slime splits), so the debut is not easier or harder — just visually distinct.
+At specific levels the normal wave is replaced with a **fixed-count, all-of-one-type wave** to introduce a new special enemy. Total HP delivered is **1.3× the standard wave budget** (via `DEBUT_WAVE_HP_MULTIPLIER`) — a bit harder than a normal wave to make the moment feel like an event. Each debut fires twice consecutively per savefile, tracked in `core.debutWavesTriggered`.
 
 | Level | Wave | Count | Notes |
 |---|---|---|---|
