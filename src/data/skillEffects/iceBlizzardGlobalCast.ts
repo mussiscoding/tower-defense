@@ -1,6 +1,7 @@
 import type { SkillContext, AoeZoneData } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { calculateSkillValue } from "../../utils/skills";
+import { createSkillVisual } from "../../utils/gameLogic/arrow";
 
 export const iceBlizzardGlobalCast = (context: SkillContext) => {
   const now = Date.now();
@@ -22,17 +23,22 @@ export const iceBlizzardGlobalCast = (context: SkillContext) => {
     context.purchases
   );
 
+  const duration = SKILL_BASE_VALUES.ICE_BLIZZARD_DURATION;
+
   const blizzard: AoeZoneData = {
     id: `blizzard_${now}_${Math.random().toString(36).substr(2, 9)}`,
     x,
     y,
     radius,
     startTime: now,
-    duration: SKILL_BASE_VALUES.ICE_BLIZZARD_DURATION,
+    duration,
     slowEffect: SKILL_BASE_VALUES.ICE_BLIZZARD_SLOW,
     damagePerTick,
     elementType: "ice",
   };
 
   context.aoeZones.push(blizzard);
+  context.skillVisuals.push(
+    createSkillVisual(x, y, radius, now, { style: "blizzard", duration }),
+  );
 };

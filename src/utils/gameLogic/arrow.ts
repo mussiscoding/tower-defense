@@ -3,7 +3,7 @@ import type {
   Enemy,
   Defender,
   GoldPopup,
-  SplashEffect,
+  SkillVisual,
   ConeEffect,
   ElementData,
   MageProgress,
@@ -36,8 +36,8 @@ export const generateArrowId = (): string => {
   return `arrow_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 };
 
-export const generateSplashEffectId = (): string => {
-  return `splash_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+export const generateSkillVisualId = (): string => {
+  return `skillvis_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 };
 
 export const createArrow = (
@@ -81,15 +81,15 @@ export const getArrowProgress = (arrow: Arrow, currentTime: number): number => {
   return Math.min(elapsed / arrow.duration, 1);
 };
 
-export const createSplashEffect = (
+export const createSkillVisual = (
   centerX: number,
   centerY: number,
   radius: number,
   currentTime: number,
-  options?: { style?: SplashEffect["style"]; duration?: number; width?: number; angle?: number }
-): SplashEffect => {
+  options?: { style?: SkillVisual["style"]; duration?: number; width?: number; angle?: number }
+): SkillVisual => {
   return {
-    id: generateSplashEffectId(),
+    id: generateSkillVisualId(),
     centerX,
     centerY,
     radius,
@@ -117,7 +117,7 @@ export const processArrowImpacts = (
   enemies: Enemy[];
   goldGained: number;
   goldPopups: GoldPopup[];
-  splashEffects: SplashEffect[];
+  skillVisuals: SkillVisual[];
   predictedArrowDamage: Map<string, number>;
   elements: Record<ElementType, ElementData>;
   damageNumbers: DamageNumber[];
@@ -129,7 +129,7 @@ export const processArrowImpacts = (
   let updatedEnemies = [...enemies];
   let totalGoldGained = 0;
   const newGoldPopups: GoldPopup[] = [];
-  const newSplashEffects: SplashEffect[] = [];
+  const newSkillVisuals: SkillVisual[] = [];
   const newConeEffects: ConeEffect[] = [];
   const updatedPredictedArrowDamage = new Map(predictedArrowDamage);
   const updatedElements = {
@@ -211,7 +211,7 @@ export const processArrowImpacts = (
             elements: updatedElements,
             enemies: updatedEnemies,
             arrows: activeArrows,
-            splashEffects: [],
+            skillVisuals: [],
             bonusDamage: [],
             vortexes: [],
             tornados: [],
@@ -235,8 +235,7 @@ export const processArrowImpacts = (
             }
           });
 
-          // Collect splash effects created by skills
-          newSplashEffects.push(...skillContext.splashEffects);
+          newSkillVisuals.push(...skillContext.skillVisuals);
 
           // Create damage numbers for bonus damage from skills
           skillContext.bonusDamage.forEach((bonus) => {
@@ -298,7 +297,7 @@ export const processArrowImpacts = (
               elements: updatedElements,
               enemies: updatedEnemies,
               arrows: activeArrows,
-              splashEffects: newSplashEffects,
+              skillVisuals: newSkillVisuals,
               bonusDamage: [],
               vortexes: [],
               tornados: [],
@@ -362,7 +361,7 @@ export const processArrowImpacts = (
     enemies: updatedEnemies,
     goldGained: totalGoldGained,
     goldPopups: newGoldPopups,
-    splashEffects: newSplashEffects,
+    skillVisuals: newSkillVisuals,
     predictedArrowDamage: updatedPredictedArrowDamage,
     elements: updatedElements,
     damageNumbers: newDamageNumbers,

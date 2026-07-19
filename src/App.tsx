@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import GameHeader from "./components/GameHeader";
 import GameArea from "./components/GameArea";
@@ -12,9 +12,11 @@ import { createEnemy } from "./utils/gameLogic/enemy";
 import { WAVE_BASE_HP, WAVE_GROWTH_RATE, GUARDIAN_MILESTONES } from "./utils/gameLogic/waveGenerator";
 import { GAME_DIMENSIONS } from "./constants/gameDimensions";
 import { tryUnlockAchievement } from "./utils/achievementUtils";
-import { getNextTooltip, getElementReadyForFirstUpgrade } from "./data/tooltips";
+import { getNextTooltip, getElementReadyForFirstUpgrade, type IntroTooltip as TooltipDef } from "./data/tooltips";
 import type { GameState } from "./types/GameStateSlices";
 import type { ElementType } from "./data/elements";
+import { elements as ELEMENT_DEFS, getXPForLevel } from "./data/elements";
+import { recalculateElementDamage } from "./utils/gameLogic/mutations";
 
 function App() {
   const [hash, setHash] = useState(() => window.location.hash);
@@ -55,8 +57,18 @@ function App() {
     triggerRender();
   };
 
-  const addDevGold = () => {
-    stateRef.current.core.gold += 1000000;
+  const addDevBoost = () => {
+    const state = stateRef.current;
+    state.core.gold += 1_000_000_000_000;
+    const l99Xp = getXPForLevel(99);
+    for (const type of Object.keys(ELEMENT_DEFS) as ElementType[]) {
+      const element = state.core.elements[type];
+      if (element.level < 99) {
+        element.xp = Math.max(element.xp, l99Xp);
+        element.level = 99;
+        recalculateElementDamage(state.core.elements, type, state.core.mageProgress[type]);
+      }
+    }
     triggerRender();
   };
 
@@ -151,6 +163,20 @@ function App() {
     triggerRender();
   };
 
+  const prevTooltipRef = useRef<TooltipDef | null>(null);
+  useEffect(() => {
+    const prev = prevTooltipRef.current;
+    if (
+      prev &&
+      !prev.repeatable &&
+      (!activeTooltip || activeTooltip.id !== prev.id) &&
+      !stateRef.current.core.shownTooltips.includes(prev.id)
+    ) {
+      dismissTooltip(prev.id, prev.reward, prev.anchorSelector, false);
+    }
+    prevTooltipRef.current = activeTooltip;
+  });
+
   if (hash === "#tiny-rpg-demo") {
     return <TinyRpgSpriteDemo />;
   }
@@ -162,7 +188,7 @@ function App() {
           stateRef={stateRef}
           onPauseToggle={togglePause}
           onReset={resetGame}
-          onDevGold={addDevGold}
+          onDevBoost={addDevBoost}
           onDifficultyChange={handleDifficultyChange}
         />
         <div className="game-container">

@@ -82,7 +82,7 @@
   transform: scale(0.95);
 }
 
-.dev-gold-button {
+.dev-boost-button {
   background: rgba(40, 167, 69, 0.3);
   border: 1px solid #28a745;
   border-radius: 8px;
@@ -94,11 +94,11 @@
   margin-left: 10px;
 }
 
-.dev-gold-button:hover {
+.dev-boost-button:hover {
   background: rgba(40, 167, 69, 0.5);
 }
 
-.dev-gold-button:active {
+.dev-boost-button:active {
   transform: scale(0.95);
 }
 

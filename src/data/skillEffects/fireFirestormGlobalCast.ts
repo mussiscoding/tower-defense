@@ -1,6 +1,7 @@
 import type { SkillContext, AoeZoneData } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { calculateSkillValue } from "../../utils/skills";
+import { createSkillVisual } from "../../utils/gameLogic/arrow";
 
 export const fireFirestormGlobalCast = (context: SkillContext) => {
   const now = Date.now();
@@ -17,21 +18,27 @@ export const fireFirestormGlobalCast = (context: SkillContext) => {
   // Higher damage than blizzard since no slow — deal ~9x base over duration
   const damagePerTick = Math.max(1, Math.floor((baseDamage * 9) / 100));
 
+  const radius = SKILL_BASE_VALUES.FIRE_FIRESTORM_RADIUS;
+  const duration = calculateSkillValue(
+    SKILL_BASE_VALUES.FIRE_FIRESTORM_DURATION,
+    "fire_firestorm_duration_upgrade",
+    context.purchases
+  );
+
   const firestorm: AoeZoneData = {
     id: `firestorm_${now}_${Math.random().toString(36).substr(2, 9)}`,
     x,
     y,
-    radius: SKILL_BASE_VALUES.FIRE_FIRESTORM_RADIUS,
+    radius,
     startTime: now,
-    duration: calculateSkillValue(
-      SKILL_BASE_VALUES.FIRE_FIRESTORM_DURATION,
-      "fire_firestorm_duration_upgrade",
-      context.purchases
-    ),
+    duration,
     slowEffect: 0,
     damagePerTick,
     elementType: "fire",
   };
 
   context.aoeZones.push(firestorm);
+  context.skillVisuals.push(
+    createSkillVisual(x, y, radius, now, { style: "firestorm", duration }),
+  );
 };

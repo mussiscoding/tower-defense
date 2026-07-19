@@ -14,7 +14,7 @@ import type {
   XpPopup,
   FloatingText,
   DamageNumber,
-  SplashEffect,
+  SkillVisual,
   ConeEffect,
   LevelUpAnimation,
   UpgradeAnimation,
@@ -110,7 +110,7 @@ export interface VisualEffects {
   xpPopups: XpPopup[];
   floatingTexts: FloatingText[];
   damageNumbers: DamageNumber[];
-  splashEffects: SplashEffect[];
+  skillVisuals: SkillVisual[];
   coneEffects: ConeEffect[];
   levelUpAnimations: LevelUpAnimation[];
   upgradeAnimations: UpgradeAnimation[];

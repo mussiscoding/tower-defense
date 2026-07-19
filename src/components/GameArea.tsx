@@ -13,7 +13,7 @@ import Defender from "./Defender";
 import Arrow from "./Arrow";
 import GoldPopup from "./GoldPopup";
 import XpPopup from "./XpPopup";
-import SplashEffectComponent from "./SplashEffect";
+import SkillVisualComponent from "./SkillVisual";
 import LevelUpAnimationComponent from "./LevelUpAnimation";
 import FloatingText from "./FloatingText";
 import UpgradeFireworks from "./UpgradeFireworks";
@@ -21,7 +21,6 @@ import DamageNumber from "./DamageNumber";
 import VortexEffect from "./VortexEffect";
 import TornadoEffect from "./TornadoEffect";
 import SnowBankEffect from "./SnowBankEffect";
-import AoeZoneEffect from "./AoeZoneEffect";
 import LandMineEffect from "./LandMineEffect";
 import LightningBoltEffect, { LIGHTNING_CHARGE_FRACTION } from "./LightningBoltEffect";
 import ConeEffectComponent from "./ConeEffect";
@@ -189,7 +188,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         arrows: newArrows,
         predictedArrowDamage: updatedPredictedArrowDamage,
         vortexes: newVortexes,
-        splashEffects: defenderSplashEffects,
+        skillVisuals: defenderSkillVisuals,
         damageNumbers: defenderDamageNumbers,
         landMines: updatedLandMines,
       } = updateDefenders(
@@ -205,7 +204,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
 
       state.entities.defenders = updatedDefenders;
       state.tracking.predictedArrowDamage = updatedPredictedArrowDamage;
-      state.visuals.splashEffects.push(...defenderSplashEffects);
+      state.visuals.skillVisuals.push(...defenderSkillVisuals);
       state.visuals.damageNumbers.push(...defenderDamageNumbers);
       state.entities.landMines = updatedLandMines;
 
@@ -218,7 +217,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         now,
         state.core.mageProgress
       );
-      state.visuals.splashEffects.push(...globalResults.splashEffects);
+      state.visuals.skillVisuals.push(...globalResults.skillVisuals);
       state.visuals.damageNumbers.push(...globalResults.damageNumbers);
       state.entities.vortexes.push(...globalResults.vortexes);
       state.entities.tornados.push(...globalResults.tornados);
@@ -299,7 +298,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         enemies: enemiesAfterArrowImpacts,
         goldGained,
         goldPopups: newGoldPopups,
-        splashEffects: newSplashEffects,
+        skillVisuals: newSkillVisuals,
         damageNumbers: newDamageNumbers,
         coneEffects: arrowConeEffects,
         predictedArrowDamage: finalPredictedArrowDamage,
@@ -392,7 +391,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         elements: updatedElements,
         enemies: enemiesAfterArrowImpacts,
         arrows: [] as ArrowType[],
-        splashEffects: state.visuals.splashEffects,
+        skillVisuals: state.visuals.skillVisuals,
         bonusDamage: [],
         vortexes: [],
         tornados: [],
@@ -507,7 +506,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
 
       // Update visuals
       state.visuals.goldPopups.push(...newGoldPopups);
-      state.visuals.splashEffects.push(...newSplashEffects);
+      state.visuals.skillVisuals.push(...newSkillVisuals);
       state.visuals.damageNumbers.push(...newDamageNumbers);
       state.visuals.coneEffects.push(...arrowConeEffects);
       state.visuals.levelUpAnimations.push(...newLevelUpAnimations);
@@ -516,7 +515,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
       // 11. CLEANUP VISUALS (every 200ms)
       if (meta.tickCount - meta.lastCleanupTick >= GAME_TIMING.CLEANUP_TICKS) {
         const visuals = state.visuals;
-        visuals.splashEffects = visuals.splashEffects.filter(
+        visuals.skillVisuals = visuals.skillVisuals.filter(
           (effect) => now - effect.startTime < effect.duration
         );
         visuals.floatingTexts = visuals.floatingTexts.filter(
@@ -778,7 +777,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
   // Read current state for rendering
   const { core, entities, visuals } = stateRef.current;
 
-  const hasEarthquake = visuals.splashEffects.some(
+  const hasEarthquake = visuals.skillVisuals.some(
     (e) => e.style === "earthquake"
   );
 
@@ -889,10 +888,10 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
           />
         ))}
 
-        {visuals.splashEffects.map((effect) => (
-          <SplashEffectComponent
-            key={effect.id}
-            effect={effect}
+        {visuals.skillVisuals.map((visual) => (
+          <SkillVisualComponent
+            key={visual.id}
+            visual={visual}
             currentTime={Date.now()}
           />
         ))}
@@ -937,14 +936,6 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
           <SnowBankEffect
             key={snowBank.id}
             snowBank={snowBank}
-            currentTime={Date.now()}
-          />
-        ))}
-
-        {entities.aoeZones?.map((zone) => (
-          <AoeZoneEffect
-            key={zone.id}
-            zone={zone}
             currentTime={Date.now()}
           />
         ))}

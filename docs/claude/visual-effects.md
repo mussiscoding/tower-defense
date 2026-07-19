@@ -15,7 +15,7 @@ Short-lived animations cleaned up every 200ms.
 | `xpPopups` | XpPopup.tsx | CSS animation | Flying XP text |
 | `damageNumbers` | DamageNumber.tsx | 1500ms | Floating damage values |
 | `floatingTexts` | FloatingText.tsx | 3000ms | "Level up!" etc |
-| `splashEffects` | SplashEffect.tsx | varies | Earth arrows, ice shatter, fissure, earthquake, mortar |
+| `skillVisuals` | SkillVisual.tsx | varies | Earth arrows, ice shatter, fissure, earthquake, mortar, flame column, blizzard, firestorm |
 | `coneEffects` | ConeEffect.tsx | varies | SVG radial gradient cone |
 | `levelUpAnimations` | LevelUpAnimation.tsx | 3000ms | 12 sparkles around mage |
 | `upgradeAnimations` | UpgradeFireworks.tsx | varies | Fireworks at mage |
@@ -31,7 +31,7 @@ Game objects with both logic (damage, slow) and visual rendering. Processed ever
 | `vortexes` | VortexEffect.tsx | — | Pull enemies, rotating SVG |
 | `tornados` | TornadoEffect.tsx | tornado.ts | Moving damage zone, sprite |
 | `snowBanks` | SnowBankEffect.tsx | snowBank.ts | Slow wall, tiled sprites |
-| `aoeZones` | AoeZoneEffect.tsx | aoeZone.ts | Blizzard/firestorm, particles |
+| `aoeZones` | (no component — visual comes from paired SkillVisual) | aoeZone.ts | Damage-per-tick + optional slow within a circle. Purely a mechanic; caller pushes its own SkillVisual for rendering. |
 | `landMines` | LandMineEffect.tsx | landMine.ts | Idle + explosion sprite sheet |
 
 Additionally, these render on enemies directly (not in VisualEffects):
@@ -57,20 +57,27 @@ const progress = Math.min(elapsed / effect.duration, 1);
 **Cleanup (GameArea.tsx, every 200ms):**
 ```typescript
 // Filter out expired effects
-splashEffects = splashEffects.filter(e => currentTime - e.startTime < e.duration);
+skillVisuals = skillVisuals.filter(v => currentTime - v.startTime < v.duration);
 damageNumbers = damageNumbers.filter(e => currentTime - e.startTime < 1500);
 ```
 
 **Component callbacks:** Some use `onComplete()` callback (e.g., gold/xp popups via CSS `onAnimationEnd`).
 
-## Splash Effect Styles
+## SkillVisual Styles
 
-SplashEffect.tsx renders differently based on `style`:
-- **earth** — 4 corner arrows animating outward
+`SkillVisual.tsx` dispatches on `style`:
+- **earth** (default) — 4 corner rocks animating outward from impact
 - **ice** — 4-frame sprite animation (ice shatter)
 - **fissure** — diagonal line with rotation
 - **earthquake** — full-screen overlay at 40% opacity
 - **mortar** — targeting ring (contracts) + impact flash
+- **flame_column** — 5-frame priest attack sprite (pillar rises + falls, damage on frame 3)
+- **blizzard** — 30 ice-shard sprites falling within radius, then landing frame
+- **firestorm** — 25 fireball sprites falling within radius, then impact frame
+
+### Pairing with AoeZone
+
+For skills that need damage-over-time or slow inside a circle (blizzard, firestorm, mortars, flame column), the handler pushes **both** an AoeZone (mechanics) and a SkillVisual (rendering) with matching position/duration. Keep them in lockstep manually — future work could let a SkillVisual declare "spawn AoeZone at frame X" so timing lives in one place.
 
 ## Lightning Bolt Special Behavior
 

@@ -48,7 +48,7 @@ globalSkillCooldowns: Record<string, number>,  // Skill ID -> ready_at timestamp
 ### VisualEffects — Ephemeral, NOT saved
 ```typescript
 goldPopups, xpPopups, floatingTexts, damageNumbers,
-splashEffects, coneEffects,
+skillVisuals, coneEffects,
 levelUpAnimations, upgradeAnimations, mergeAnimations,
 lightningBolts: LightningBoltData[],
 achievementQueue: string[],

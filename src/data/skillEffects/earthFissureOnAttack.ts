@@ -1,7 +1,7 @@
 import type { Defender, Enemy, SkillContext } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
-import { createSplashEffect } from "../../utils/gameLogic/arrow";
+import { createSkillVisual } from "../../utils/gameLogic/arrow";
 import { calculateSkillValue } from "../../utils/skills";
 
 export const earthFissureCanCast = (
@@ -68,8 +68,8 @@ export const earthFissureOnAttack = (
   }
 
   // Visual: fissure line at the chosen angle
-  context.splashEffects.push(
-    createSplashEffect(defenderX, defenderY, bandHalfHeight, now, {
+  context.skillVisuals.push(
+    createSkillVisual(defenderX, defenderY, bandHalfHeight, now, {
       style: "fissure",
       duration: 500,
       width: GAME_DIMENSIONS.WIDTH,

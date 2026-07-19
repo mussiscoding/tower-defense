@@ -44,7 +44,7 @@ export interface IntroTooltip {
 }
 
 export const TOOLTIP_REWARD = 100;
-const KEEP_PUSHING_LEVELS_NAG_SECONDS = 600;
+const KEEP_PUSHING_LEVELS_NAG_SECONDS = 300;
 
 // Ordered by priority — earlier wins if multiple are eligible at once.
 export const introTooltips: IntroTooltip[] = [

@@ -128,3 +128,89 @@ export const findBestSplashEnemy = (
 
   return bestTarget.enemy;
 };
+
+export interface BarragePoint {
+  x: number;
+  y: number;
+}
+
+const scoreBarrageLine = (
+  cx: number,
+  cy: number,
+  angle: number,
+  enemies: Enemy[],
+  radius: number,
+  halfLength: number,
+): number => {
+  const cosA = Math.cos(angle);
+  const sinA = Math.sin(angle);
+  const boundAlong = halfLength + radius;
+  let hits = 0;
+  for (const enemy of enemies) {
+    const ex = enemy.x + 10;
+    const ey = enemy.y + 15;
+    const dx = ex - cx;
+    const dy = ey - cy;
+    const along = dx * cosA + dy * sinA;
+    const perp = Math.abs(-dx * sinA + dy * cosA);
+    if (Math.abs(along) <= boundAlong && perp <= radius) hits++;
+  }
+  return hits;
+};
+
+/**
+ * Pick `count` evenly-spaced positions along a line that catches the most enemies:
+ * anchor is the enemy with the densest neighbourhood within a line-sized radius,
+ * orientation is picked from `angleSteps` angles by hits along the line.
+ * `overlap` is the ratio of adjacent hitbox spacing to diameter (e.g. 0.85 = 15% overlap).
+ * Caller is expected to pass already-alive enemies.
+ */
+export const planBarrageLine = (
+  aliveEnemies: Enemy[],
+  radius: number,
+  count: number,
+  overlap: number = 0.8,
+  angleSteps: number = 12,
+): BarragePoint[] | null => {
+  if (aliveEnemies.length === 0) return null;
+
+  const spacing = radius * 2 * overlap;
+  const halfLength = ((count - 1) * spacing) / 2;
+  const searchRadius = halfLength + radius;
+
+  let anchor = aliveEnemies[0];
+  let bestNeighbours = -1;
+  for (const enemy of aliveEnemies) {
+    const neighbours = calculateEnemyDensityScore(enemy, aliveEnemies, searchRadius);
+    if (neighbours > bestNeighbours) {
+      bestNeighbours = neighbours;
+      anchor = enemy;
+    }
+  }
+
+  const centerX = anchor.x + 10;
+  const centerY = anchor.y + 15;
+
+  let bestAngle = 0;
+  let bestScore = -1;
+  for (let i = 0; i < angleSteps; i++) {
+    const angle = (i * Math.PI) / angleSteps;
+    const score = scoreBarrageLine(centerX, centerY, angle, aliveEnemies, radius, halfLength);
+    if (score > bestScore) {
+      bestScore = score;
+      bestAngle = angle;
+    }
+  }
+
+  const cosA = Math.cos(bestAngle);
+  const sinA = Math.sin(bestAngle);
+  const positions: BarragePoint[] = [];
+  for (let i = 0; i < count; i++) {
+    const offset = -halfLength + i * spacing;
+    positions.push({
+      x: centerX + cosA * offset,
+      y: centerY + sinA * offset,
+    });
+  }
+  return positions;
+};

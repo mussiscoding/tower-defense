@@ -4,7 +4,7 @@ import type {
   Arrow,
   SkillContext,
   VortexData,
-  SplashEffect,
+  SkillVisual,
   DamageNumber,
   LandMineData,
 } from "../../types/GameState";
@@ -73,7 +73,7 @@ export const updateDefenders = (
   arrows: Arrow[];
   predictedArrowDamage: Map<string, number>;
   vortexes: VortexData[];
-  splashEffects: SplashEffect[];
+  skillVisuals: SkillVisual[];
   damageNumbers: DamageNumber[];
   landMines: LandMineData[];
 } => {
@@ -81,7 +81,7 @@ export const updateDefenders = (
   const newArrows: Arrow[] = [];
   const updatedPredictedArrowDamage = new Map(predictedArrowDamage);
   const newVortexes: VortexData[] = [];
-  const newSplashEffects: SplashEffect[] = [];
+  const newSkillVisuals: SkillVisual[] = [];
   const newDamageNumbers: DamageNumber[] = [];
   // Copy existing mines so onIdle handlers can see + evict the full set
   const allLandMines: LandMineData[] = [...existingLandMines];
@@ -169,7 +169,7 @@ export const updateDefenders = (
         elements,
         enemies: currentEnemies,
         arrows: newArrows,
-        splashEffects: [],
+        skillVisuals: [],
         bonusDamage: [],
         vortexes: [],
         tornados: [],
@@ -204,7 +204,7 @@ export const updateDefenders = (
       elements,
       enemies: currentEnemies,
       arrows: newArrows,
-      splashEffects: [],
+      skillVisuals: [],
       bonusDamage: [],
       vortexes: [],
       tornados: [],
@@ -239,8 +239,8 @@ export const updateDefenders = (
         if (skillContext.vortexes && skillContext.vortexes.length > 0) {
           newVortexes.push(...skillContext.vortexes);
         }
-        newSplashEffects.push(...skillContext.splashEffects);
-        skillContext.splashEffects = [];
+        newSkillVisuals.push(...skillContext.skillVisuals);
+        skillContext.skillVisuals = [];
         for (const bonus of skillContext.bonusDamage) {
           newDamageNumbers.push(
             createDamageNumber(bonus.amount, bonus.x, bonus.y, bonus.elementType, currentTime)
@@ -308,7 +308,7 @@ export const updateDefenders = (
     arrows: newArrows,
     predictedArrowDamage: updatedPredictedArrowDamage,
     vortexes: newVortexes,
-    splashEffects: newSplashEffects,
+    skillVisuals: newSkillVisuals,
     damageNumbers: newDamageNumbers,
     landMines: allLandMines,
   };

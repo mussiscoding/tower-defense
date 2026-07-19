@@ -172,7 +172,7 @@ export interface GameState {
   enemies: Enemy[];
   arrows: Arrow[];
   goldPopups: GoldPopup[];
-  splashEffects: SplashEffect[];
+  skillVisuals: SkillVisual[];
   vortexes: VortexData[]; // Active vortex effects
   levelUpAnimations: LevelUpAnimation[];
   floatingTexts: FloatingText[];
@@ -220,14 +220,14 @@ export interface XpPopup {
   elementType?: string;
 }
 
-export interface SplashEffect {
+export interface SkillVisual {
   id: string;
   centerX: number;
   centerY: number;
   radius: number;
   startTime: number;
   duration: number; // milliseconds
-  style?: "earth" | "ice" | "fissure" | "earthquake" | "mortar"; // Visual style (defaults to earth)
+  style?: "earth" | "ice" | "fissure" | "earthquake" | "mortar" | "flame_column" | "blizzard" | "firestorm"; // Visual style (defaults to earth)
   width?: number; // For fissure-style effects (line length)
   angle?: number; // Rotation in radians (0 = pointing right)
 }
@@ -360,7 +360,7 @@ export interface SkillContext {
   enemies: Enemy[];
   arrows: Arrow[]; // For skills that create arrows
   elements: Record<ElementType, ElementData>;
-  splashEffects: SplashEffect[]; // For skills that create splash effects
+  skillVisuals: SkillVisual[]; // For skills that push per-frame or per-cast visual effects
   vortexes: VortexData[]; // For skills that create vortex effects
   tornados: TornadoData[]; // For skills that create tornado effects
   snowBanks: SnowBankData[]; // For skills that create snow bank zones

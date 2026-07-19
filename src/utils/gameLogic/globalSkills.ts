@@ -1,4 +1,4 @@
-import type { Enemy, SkillContext, SplashEffect, DamageNumber, VortexData, TornadoData, SnowBankData, AoeZoneData, AttackSpeedBuff, MageProgress, LightningBoltData } from "../../types/GameState";
+import type { Enemy, SkillContext, SkillVisual, DamageNumber, VortexData, TornadoData, SnowBankData, AoeZoneData, AttackSpeedBuff, MageProgress, LightningBoltData } from "../../types/GameState";
 import type { ElementType } from "../../data/elements";
 import type { ElementData } from "../../types/GameState";
 import { allSkills } from "../../data/allSkills";
@@ -7,7 +7,7 @@ import { createDamageNumber } from "./uiUtils";
 import { grantElementXP } from "./mutations";
 
 export interface GlobalSkillResults {
-  splashEffects: SplashEffect[];
+  skillVisuals: SkillVisual[];
   damageNumbers: DamageNumber[];
   vortexes: VortexData[];
   tornados: TornadoData[];
@@ -69,7 +69,7 @@ export const processGlobalSkills = (
   mageProgress?: Record<ElementType, MageProgress>
 ): GlobalSkillResults => {
   const results: GlobalSkillResults = {
-    splashEffects: [],
+    skillVisuals: [],
     damageNumbers: [],
     vortexes: [],
     tornados: [],
@@ -92,7 +92,7 @@ export const processGlobalSkills = (
       elements,
       enemies,
       arrows: [],
-      splashEffects: [],
+      skillVisuals: [],
       bonusDamage: [],
       vortexes: [],
       tornados: [],
@@ -108,7 +108,7 @@ export const processGlobalSkills = (
     skill.onGlobalCast!(skillContext);
 
     // Collect results
-    results.splashEffects.push(...skillContext.splashEffects);
+    results.skillVisuals.push(...skillContext.skillVisuals);
     results.vortexes.push(...skillContext.vortexes);
     results.tornados.push(...skillContext.tornados);
     results.snowBanks.push(...skillContext.snowBanks);

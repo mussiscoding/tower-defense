@@ -1,6 +1,6 @@
 import type { SkillContext } from "../../types/GameState";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
-import { createSplashEffect } from "../../utils/gameLogic/arrow";
+import { createSkillVisual } from "../../utils/gameLogic/arrow";
 
 export const earthEarthquakeGlobalCast = (
   context: SkillContext
@@ -21,8 +21,8 @@ export const earthEarthquakeGlobalCast = (
 
   // Full-screen earthquake visual + screen shake
   const now = Date.now();
-  context.splashEffects.push(
-    createSplashEffect(
+  context.skillVisuals.push(
+    createSkillVisual(
       GAME_DIMENSIONS.WIDTH / 2,
       GAME_DIMENSIONS.HEIGHT / 2,
       0,

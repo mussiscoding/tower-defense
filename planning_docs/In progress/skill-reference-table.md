@@ -11,6 +11,7 @@
 | **L35** | Fatal Bonds | Snow Bank | Rockfall | Tornado |
 | **L45** | Lightning Bolt | Absolute Zero | Earthquake | [TBD] |
 | **L55** | Firestorm | [TBD] | [TBD] | [TBD] |
+| **L65** | Flame Column | [TBD] | [TBD] | Madness |
 
 ## Planned Skills
 
@@ -18,7 +19,7 @@
 |-------|------|-----|-------|-----|
 | **L45** | - | - | - | Gust (knockback) |
 | **L55** | - | Brittle (damage amp) | Entangle (root circle) | Crit Vulnerability (mark for crits) |
-| **L65** | Flame Column (moving pillar) | Ice Shards (impassable wall) | Spreading Roots (chain root) | Madness (kamikaze arrows) |
+| **L65** | - | Ice Shards (impassable wall) | Spreading Roots (chain root) | - |
 | **L75** | **[OPEN]** | Snowball (growing projectile) | Sprout (3rd mage) | **[OPEN]** |
 | **L85** | Volcano (eruption + lava flow) | **[OPEN]** | **[OPEN]** | **[OPEN]** |
 

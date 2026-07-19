@@ -1,5 +1,5 @@
 import type { Enemy, SkillContext } from "../../types/GameState";
-import { createSplashEffect } from "../../utils/gameLogic/arrow";
+import { createSkillVisual } from "../../utils/gameLogic/arrow";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { calculateSkillValue } from "../../utils/skills";
 
@@ -42,11 +42,11 @@ export const earthSplashOnHit = (
 
   // Create splash effect for visual feedback
   const currentTime = Date.now();
-  const splashEffect = createSplashEffect(
+  const skillVisual = createSkillVisual(
     enemy.x + 10, // Center of enemy (enemies are 20x30, so +10 for center)
     enemy.y + 15, // Center of enemy
     splashRadius,
     currentTime
   );
-  context.splashEffects.push(splashEffect);
+  context.skillVisuals.push(skillVisual);
 };

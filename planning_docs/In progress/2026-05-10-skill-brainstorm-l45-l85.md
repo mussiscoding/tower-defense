@@ -22,8 +22,8 @@ Design bar: **Must feel unique and visually satisfying.** The best existing skil
 | **L25** | Chain Reaction | Shatter | Vine Whip | Vortex |
 | **L35** | Firestorm | Snow Bank | Rockfall | Tornado |
 | **L45** | Lightning Bolt | Absolute Zero | Earthquake | **[TBD]** |
-| **L55** | **[TBD]** | **[TBD]** | **[TBD]** | **[TBD]** |
-| **L65** | **[TBD]** | **[TBD]** | **[TBD]** | **[TBD]** |
+| **L55** | Firestorm | **[TBD]** | **[TBD]** | **[TBD]** |
+| **L65** | Flame Column ✅ | **[TBD]** | **[TBD]** | Madness ✅ |
 | **L75** | **[TBD]** | **[TBD]** | **[TBD]** | **[TBD]** |
 | **L85** | **[TBD]** | **[TBD]** | **[TBD]** | **[TBD]** |
 
@@ -36,7 +36,7 @@ Design bar: **Must feel unique and visually satisfying.** The best existing skil
 | Idea | Level? | Mechanic | Origin/Shape/Duration | Big 5 | Notes |
 |------|--------|----------|----------------------|-------|-------|
 | **Fatal Bonds** | L55 | Link a group of enemies together. Each takes a % of damage dealt to the others | Enemy / Chain / Lingering | #1 Hit more | Warlock (Dota 2). Perfect fit for fire's chain identity — chains aren't just bouncing damage, they're linking fates |
-| **Flame Column** | L65 | Moving pillar of fire that travels across the battlefield, damaging enemies it touches | Roaming / Line / Moving | #1 Hit more | Similar to Tornado but fire-themed. Straight or curved path |
+| **Flame Column** ✅ | L65 | 7 staggered fire pillars along a line — sprite animation sweeps down the row, damage lands at frame 3 of each column | Mage->Map point / Line / Staggered | #1 Hit more | Implemented. Priest_Attack effect sprite. Smart-targets densest cluster + best angle |
 | **Volcano** | L85 | Fire capstone. Eruption from the fire mage — rocks launching out as staggered AoE hits PLUS a lava flow streaming away from the mage as a persistent damage zone | Mage / Circle(s) + Rectangle / Staggered + Lingering | #1 + #5 Big moment | Combines erupting rocks AND lava pit into one big capstone package |
 | **[Open]** | L75 | | | | |
 

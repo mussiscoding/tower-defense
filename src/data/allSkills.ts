@@ -33,6 +33,7 @@ import { fireFirestormGlobalCast } from "./skillEffects/fireFirestormGlobalCast"
 import { earthLandMinesOnIdle } from "./skillEffects/earthLandMinesOnIdle";
 import { iceAbsoluteZeroGlobalCast } from "./skillEffects/iceAbsoluteZeroGlobalCast";
 import { fireFatalBondsOnAttack } from "./skillEffects/fireFatalBondsOnAttack";
+import { fireFlameColumnGlobalCast } from "./skillEffects/fireFlameColumnGlobalCast";
 
 // Centralized skill base values - single source of truth
 export const SKILL_BASE_VALUES = {
@@ -91,6 +92,9 @@ export const SKILL_BASE_VALUES = {
   FIRE_FATAL_BONDS_FLASH_DURATION: 300,
   ICE_SNOW_BANK_PERMAFROST_DURATION: 500, // 0.5s freeze on first contact
   AIR_MADNESS_STACKS: 16,
+  FIRE_FLAME_COLUMN_COUNT: 7,
+  FIRE_FLAME_COLUMN_RADIUS: 25,
+  FIRE_FLAME_COLUMN_COOLDOWN: 15000,
 } as const;
 
 export const allSkills: Skill[] = [
@@ -243,13 +247,21 @@ export const allSkills: Skill[] = [
     onGlobalCast: fireFirestormGlobalCast,
   }),
   createSkill({
-    id: "fire_placeholder_65",
-    name: "Fire Skill",
-    description: "[TBD - Fire L65 Skill]",
-    cost: 5000000,
+    id: "fire_flame_column",
+    name: "Flame Column",
+    description:
+      "A wave of fire columns sweeps across the battlefield, torching a line of enemies",
+    cost: 1000000000000,
     unlockRequirements: { fire: 65 },
     icon: "8",
-    category: "attack_modifier",
+    category: "spell",
+    global: true,
+    cooldown: SKILL_BASE_VALUES.FIRE_FLAME_COLUMN_COOLDOWN,
+    priority: 5,
+    statName: "Columns",
+    baseValue: SKILL_BASE_VALUES.FIRE_FLAME_COLUMN_COUNT,
+    unit: "",
+    onGlobalCast: fireFlameColumnGlobalCast,
   }),
   createSkill({
     id: "fire_placeholder_75",

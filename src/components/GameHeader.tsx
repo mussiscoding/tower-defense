@@ -14,7 +14,7 @@ interface GameHeaderProps {
   stateRef: React.MutableRefObject<GameState>;
   onPauseToggle: () => void;
   onReset: () => void;
-  onDevGold?: () => void;
+  onDevBoost?: () => void;
   onDifficultyChange: (delta: number) => void;
 }
 
@@ -22,7 +22,7 @@ const GameHeader: React.FC<GameHeaderProps> = ({
   stateRef,
   onPauseToggle,
   onReset,
-  onDevGold,
+  onDevBoost,
   onDifficultyChange,
 }) => {
   const core = stateRef.current.core;
@@ -96,9 +96,9 @@ const GameHeader: React.FC<GameHeaderProps> = ({
         🔄
       </button>
 
-      {onDevGold && (
-        <button className="dev-gold-button" onClick={onDevGold}>
-          💰+1M
+      {onDevBoost && (
+        <button className="dev-boost-button" onClick={onDevBoost}>
+          💰+1T ⚡L99
         </button>
       )}
     </header>

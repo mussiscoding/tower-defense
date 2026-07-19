@@ -92,7 +92,7 @@ interface SkillContext {
   enemies: Enemy[];
   arrows: Arrow[];              // Push new arrows here
   elements: Record<ElementType, ElementData>;
-  splashEffects: SplashEffect[];
+  skillVisuals: SkillVisual[];
   vortexes: VortexData[];
   tornados: TornadoData[];
   snowBanks: SnowBankData[];
@@ -173,6 +173,6 @@ calculateSkillValue(baseValue, upgradeId, purchases, maxValue?)
 - **Don't forget `predictedArrowDamage`** when creating new arrows in handlers — update the map or targeting breaks
 - **Don't add a global skill without `global: true`** — it won't be processed by `processGlobalSkills()`
 - **Don't assume handler order** — `onHit` handlers from multiple skills all fire, order isn't guaranteed
-- **Don't create damage without visual feedback** — always add to `damageNumbers` or `splashEffects`
+- **Don't create damage without visual feedback** — always add to `damageNumbers` or `skillVisuals`
 - **Don't use seconds** — all time values in the codebase are in **milliseconds**. Cooldowns, durations, timestamps — everything. If you define a cooldown as `60` instead of `60000`, it will fire every frame. If something looks like it's in seconds, it's a bug.
 - **Don't create a new damage path without XP** — damage happens in multiple places (arrow impact, splash, zone ticks, detonations, on-death effects, madness). Every place that deals damage must also grant XP. If you add a skill that deals damage in a new code path, trace every branch where `damageEnemy()` or health mutation happens and ensure `grantElementXP()` or damage flush accumulation is there too.

@@ -6,7 +6,9 @@ Planning doc for the next batch of features and improvements.
 
 # High Priority
 
-## Rethink Upgrades
+## ~~Rethink Upgrades~~ DONE
+
+Reworked via per-element upgrade brainstorms (see Completed/). All upgrades now star-gated at 6/11/16/21★ etc. and tied to specific skills.
 
 Current upgrades are tied to skills but feel disconnected from the star/leveling system.
 
@@ -40,7 +42,7 @@ Implemented Option B (CSS filter tinting). All four elements now use the same sp
 
 # Medium Priority
 
-## Click-to-Damage (Early Game Rework)
+## ~~Click-to-Damage~~ DONE (base) — Element-Linked Clicks still open
 
 Changes the early game feel significantly.
 
@@ -81,7 +83,9 @@ The game currently starts with mages already present. Instead, the player should
 
 ---
 
-## New Enemy Types
+## ~~New Enemy Types~~ DONE
+
+Bats (fast flying), slimes (splitters), mounted orcs/humans (fast), and guardian milestone bosses all implemented. See `docs/claude/enemies.md`.
 
 Adds variety and strategic depth.
 
@@ -148,7 +152,9 @@ Game feel and engagement.
 
 ---
 
-## Introduction / Tutorial Tooltips
+## ~~Introduction / Tutorial Tooltips~~ DONE
+
+Intro tooltip system implemented — see `src/data/tooltips.ts` and `src/components/IntroTooltip.tsx`.
 
 Players won't know what to do without guidance.
 
@@ -177,9 +183,9 @@ Contextual tooltip popups that guide new players through the first few minutes.
 
 # Low Priority
 
-## Background & Visual Polish
+## ~~Background & Visual Polish~~ DONE (gradient)
 
-Quick wins for game feel.
+Green diagonal gradient shipped in `App.css`. Parallax/day-night/castle asset ideas below still open.
 
 ### Current State
 
