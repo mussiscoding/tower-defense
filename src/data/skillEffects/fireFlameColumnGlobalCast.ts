@@ -5,9 +5,9 @@ import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 import { planBarrageLine } from "../../utils/gameLogic/targeting";
 
 const FLAME_COLUMN_FRAMES = 5;
-const FLAME_COLUMN_FRAME_MS = 130;
+const FLAME_COLUMN_FRAME_MS = 150;
 const FLAME_COLUMN_ANIMATION_MS = FLAME_COLUMN_FRAME_MS * FLAME_COLUMN_FRAMES;
-const FLAME_COLUMN_STAGGER = FLAME_COLUMN_FRAME_MS;
+const FLAME_COLUMN_STAGGER = 300;
 const FLAME_COLUMN_DAMAGE_OFFSET = 2 * FLAME_COLUMN_FRAME_MS; // damage lands on frame 3
 const FLAME_COLUMN_DAMAGE_DURATION = 100;
 const FLAME_COLUMN_OVERLAP = 0.85;
