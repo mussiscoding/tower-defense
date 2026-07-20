@@ -60,7 +60,7 @@ Features flow through a structured pipeline:
 4. **In Progress** — moved to `planning_docs/In progress/` when work starts. Includes `known-bugs.md` for the active bug list.
 5. **Completed** — moved to `planning_docs/Completed/` when done. Serves as a record of what was built and why.
 
-This isn't bureaucracy — it's context. When the AI picks up a feature, the brainstorm and plan docs give it the "why" alongside the "what", which leads to better decisions than just "build X".
+When the AI picks up a feature, the brainstorm and plan docs give it the "why" alongside the "what", which leads to better decisions than just "build X".
 
 ## Project Structure
 
