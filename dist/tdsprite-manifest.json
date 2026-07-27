@@ -1,0 +1,91 @@
+{
+  "sprites": [
+    {
+      "stem": "sunflower-f1",
+      "family": "sunflower",
+      "frame_num": 1,
+      "source_svg": "/Users/johnmusson/myCode/tower-defense-idle/.claude/skills/td-sprite/templates/sunflower-f1.svg",
+      "versions": [
+        {
+          "v": 1,
+          "inspect": "/tdsprite-sunflower-f1-v1-256.png",
+          "native": "/tdsprite-sunflower-f1-v1-32.png",
+          "hash": "fd3eb9b1bca755eca65c46d8d995d67f7532010194402fa151bb54b20e746899",
+          "added_at": "2026-07-26T23:55:27.043828+00:00"
+        }
+      ],
+      "latest_v": 1
+    },
+    {
+      "stem": "sunflower-f2",
+      "family": "sunflower",
+      "frame_num": 2,
+      "source_svg": "/Users/johnmusson/myCode/tower-defense-idle/.claude/skills/td-sprite/templates/sunflower-f2.svg",
+      "versions": [
+        {
+          "v": 3,
+          "inspect": "/tdsprite-sunflower-f2-v3-256.png",
+          "native": "/tdsprite-sunflower-f2-v3-32.png",
+          "hash": "fbb3d3046294b862fc956cdc088c48980053cd14c38a2c9ea8447ae90f9bdbdb",
+          "added_at": "2026-07-27T00:14:33.293953+00:00"
+        },
+        {
+          "v": 2,
+          "inspect": "/tdsprite-sunflower-f2-v2-256.png",
+          "native": "/tdsprite-sunflower-f2-v2-32.png",
+          "hash": "a0dfb1a86fc3468829bfb5aef79f7efe16e75e767bff2dc3a280da4b2af10410",
+          "added_at": "2026-07-27T00:01:24.755386+00:00"
+        },
+        {
+          "v": 1,
+          "inspect": "/tdsprite-sunflower-f2-v1-256.png",
+          "native": "/tdsprite-sunflower-f2-v1-32.png",
+          "hash": "a88f9e4cba6ae341c5386d2aec132b73c5a80caceba1cf669cc92d087c5d7c93",
+          "added_at": "2026-07-26T23:55:27.279024+00:00"
+        }
+      ],
+      "latest_v": 3
+    },
+    {
+      "stem": "sunflower-f3",
+      "family": "sunflower",
+      "frame_num": 3,
+      "source_svg": "/Users/johnmusson/myCode/tower-defense-idle/.claude/skills/td-sprite/templates/sunflower-f3.svg",
+      "versions": [
+        {
+          "v": 1,
+          "inspect": "/tdsprite-sunflower-f3-v1-256.png",
+          "native": "/tdsprite-sunflower-f3-v1-32.png",
+          "hash": "fd3eb9b1bca755eca65c46d8d995d67f7532010194402fa151bb54b20e746899",
+          "added_at": "2026-07-27T00:39:11.908206+00:00"
+        }
+      ],
+      "latest_v": 1
+    },
+    {
+      "stem": "sunflower-f4",
+      "family": "sunflower",
+      "frame_num": 4,
+      "source_svg": "/Users/johnmusson/myCode/tower-defense-idle/.claude/skills/td-sprite/templates/sunflower-f4.svg",
+      "versions": [
+        {
+          "v": 1,
+          "inspect": "/tdsprite-sunflower-f4-v1-256.png",
+          "native": "/tdsprite-sunflower-f4-v1-32.png",
+          "hash": "0e7fe29dca395dec3189f03784ebbf3e021d6b953e5ccc00494253f0d64eefe5",
+          "added_at": "2026-07-27T00:39:12.148301+00:00"
+        }
+      ],
+      "latest_v": 1
+    }
+  ],
+  "references": [
+    {
+      "stem": "ref-sunflower-kcentroid-f0",
+      "png": "/tdsprite-ref-sunflower-kcentroid-f0.png",
+      "source_ref": "/Users/johnmusson/myCode/tower-defense-idle/src/assets/reference-external/sunflower-kcentroid.png",
+      "frame": 0,
+      "added_at": "2026-07-26T22:49:41.038894+00:00"
+    }
+  ]
+}

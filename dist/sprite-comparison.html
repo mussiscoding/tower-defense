@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>td-sprite viewer</title>
+<style>
+  body {
+    background: #2a2f3a;
+    color: #e8e8ea;
+    font-family: -apple-system, sans-serif;
+    padding: 24px;
+    margin: 0;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .subtitle { color: #9aa0aa; margin-bottom: 24px; font-size: 13px; }
+  .subtitle code { background: #1a1e26; padding: 1px 6px; border-radius: 3px; }
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 40px;
+    padding: 20px 0;
+    border-bottom: 1px solid #3a4050;
+  }
+  .row-reference {
+    background: #1e1a26;
+    border-left: 4px solid #c8a000;
+    padding-left: 16px;
+    margin-bottom: 8px;
+  }
+  .row-reference h2 { color: #ffdb5c; }
+  .row-label { width: 240px; flex-shrink: 0; }
+  .row-label h2 { font-size: 16px; margin: 0 0 6px; }
+  .row-label .meta { font-size: 11px; color: #6a7080; font-family: monospace; }
+  .row-label p { font-size: 12px; color: #9aa0aa; margin: 6px 0 0; line-height: 1.4; }
+  .sprites { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; }
+  .sprites-scroll {
+    display: flex;
+    gap: 24px;
+    align-items: flex-end;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .sprites-scroll::-webkit-scrollbar { height: 8px; }
+  .sprites-scroll::-webkit-scrollbar-thumb { background: #4a5060; border-radius: 4px; }
+  .ref-sprites { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .sprite-cell { text-align: center; }
+  .sprite-cell .label { font-size: 11px; color: #9aa0aa; margin-top: 6px; }
+  .stage {
+    background: #1a1e26;
+    padding: 12px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 60px;
+    min-width: 60px;
+  }
+  .stage-large { min-height: 280px; min-width: 280px; padding: 20px; }
+  .stage-latest { border: 2px solid #c8a000; }
+  .stage-strip {
+    min-height: 220px;
+    padding: 12px;
+    overflow: auto;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .pixel-img {
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  .empty-state {
+    color: #6a7080;
+    font-size: 13px;
+    padding: 60px 40px;
+    border: 1px dashed #4a5060;
+    border-radius: 6px;
+    text-align: center;
+    max-width: 500px;
+  }
+  .empty-state code {
+    background: #1a1e26;
+    padding: 2px 8px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-top: 10px;
+    color: #b8beca;
+  }
+</style>
+</head>
+<body>
+
+<h1>td-sprite viewer</h1>
+<p class="subtitle">
+  Sprites auto-appear here after <code>compare.sh &lt;sprite.svg&gt;</code>. Sorted newest first.
+  The top row is the target aesthetic — everything below should sit as a sibling to it.
+</p>
+
+<!-- REFERENCE ROW — fixed, this is the aesthetic target. Kept to 2 sprites
+     since this page focuses on ONE current sprite at a time. -->
+<div class="row">
+  <div class="row-label">
+    <h2>Aesthetic target</h2>
+    <p>Chunky pixels, dark outlines, tiny-rpg palette. New sprites should feel like siblings.</p>
+  </div>
+  <div class="ref-sprites">
+    <div class="sprite-cell">
+      <div class="stage stage-strip">
+        <img src="/ref-slime.png" alt="Slime" class="pixel-img" style="transform: scale(2); transform-origin: left top;" />
+      </div>
+      <div class="label">Slime</div>
+    </div>
+    <div class="sprite-cell">
+      <div class="stage stage-strip">
+        <img src="/ref-orc.png" alt="Orc" class="pixel-img" style="transform: scale(2); transform-origin: left top;" />
+      </div>
+      <div class="label">Orc</div>
+    </div>
+  </div>
+</div>
+
+<!-- DYNAMIC SPRITES — populated from tdsprite-manifest.json -->
+<div id="dynamic-sprites"></div>
+
+<script>
+async function loadManifest() {
+  const container = document.getElementById('dynamic-sprites');
+  let manifest;
+
+  try {
+    const res = await fetch('/tdsprite-manifest.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('manifest fetch failed: ' + res.status);
+    manifest = await res.json();
+  } catch (err) {
+    container.innerHTML = `
+      <div class="row">
+        <div class="row-label"><h2>No sprites yet</h2></div>
+        <div class="empty-state">
+          Run the skill's trace or compare script to have entries appear here.
+        </div>
+      </div>`;
+    return;
+  }
+
+  // This page focuses on the ONE sprite FAMILY being worked on right now.
+  // Show only the newest reference + all frames of the newest family.
+  const allReferences = (manifest.references || []).slice().sort((a, b) =>
+    (b.added_at || '').localeCompare(a.added_at || ''));
+  const references = allReferences.slice(0, 1);
+
+  const allSprites = (manifest.sprites || []).slice();
+  // Determine the "newest family" from the newest per-sprite added_at
+  const familyTime = new Map();
+  for (const s of allSprites) {
+    const family = s.family || s.stem;
+    const t = (s.versions?.[0]?.added_at) || s.added_at || '';
+    if (!familyTime.has(family) || familyTime.get(family) < t) {
+      familyTime.set(family, t);
+    }
+  }
+  const currentFamily = [...familyTime.entries()]
+    .sort((a, b) => b[1].localeCompare(a[1]))[0]?.[0];
+  const sprites = allSprites.filter(s => (s.family || s.stem) === currentFamily);
+
+  const refRows = references.map(r => {
+    const addedAgo = r.added_at ? new Date(r.added_at).toLocaleString() : 'unknown';
+    return `
+      <div class="row row-reference">
+        <div class="row-label">
+          <h2>🎯 TRACING FROM: ${escapeHtml(r.stem)}</h2>
+          <div class="meta">${addedAgo} · frame ${r.frame ?? 0}</div>
+          <p>${escapeHtml(r.source_ref || '')}</p>
+        </div>
+        <div class="sprites">
+          <div class="sprite-cell">
+            <div class="stage stage-large">
+              <img src="${r.png}?t=${Date.now()}" alt="reference"
+                   class="pixel-img" style="width: 256px; height: auto; image-rendering: pixelated;" />
+            </div>
+            <div class="label">reference (upscaled)</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  // Group sprites by family. Each family becomes: N frame rows + 1 animation row.
+  const familiesMap = new Map();
+  for (const s of sprites) {
+    const family = s.family || s.stem;
+    if (!familiesMap.has(family)) familiesMap.set(family, []);
+    familiesMap.get(family).push(s);
+  }
+
+  const spriteRows = [];
+  for (const [family, frames] of familiesMap) {
+    // Sort frames by frame_num
+    frames.sort((a, b) => (a.frame_num || 1) - (b.frame_num || 1));
+
+    // One row per frame
+    for (const s of frames) {
+      const versions = s.versions || [];
+      if (versions.length === 0) continue;
+      const latest = versions[0];
+      const latestTime = latest.added_at ? new Date(latest.added_at).toLocaleString() : 'unknown';
+      const versionCells = versions.map((v, i) => {
+        const isLatest = (i === 0);
+        const t = v.added_at ? new Date(v.added_at).toLocaleTimeString() : '';
+        return `
+          <div class="sprite-cell">
+            <div class="stage stage-large ${isLatest ? 'stage-latest' : ''}">
+              <img src="${v.inspect}?t=${Date.now()}" alt="v${v.v}"
+                   class="pixel-img" style="width: 256px; height: 256px;" />
+            </div>
+            <div class="label">v${v.v}${isLatest ? ' · current' : ''}<br /><span style="opacity:0.6;font-size:10px">${t}</span></div>
+          </div>`;
+      }).join('');
+
+      spriteRows.push(`
+        <div class="row">
+          <div class="row-label">
+            <h2>${escapeHtml(family)} · frame ${s.frame_num || 1}</h2>
+            <div class="meta">${versions.length} iteration${versions.length > 1 ? 's' : ''} · latest ${latestTime}</div>
+            <p>${escapeHtml(s.source_svg || '')}</p>
+          </div>
+          <div class="sprites-scroll">${versionCells}</div>
+        </div>`);
+    }
+
+    // Animation row: current version of each frame, cycled at ~200ms
+    if (frames.length >= 2) {
+      const animFrames = frames
+        .filter(s => s.versions && s.versions.length > 0)
+        .map(s => ({ frame_num: s.frame_num, src: s.versions[0].native }));
+      const animData = JSON.stringify(animFrames);
+      const frameStrip = animFrames.map(f => `
+        <div class="sprite-cell">
+          <div class="stage" style="min-height: 140px;">
+            <img src="${f.src}?t=${Date.now()}" class="pixel-img"
+                 style="width: 128px; height: 128px;" />
+          </div>
+          <div class="label">frame ${f.frame_num}</div>
+        </div>`).join('');
+
+      spriteRows.push(`
+        <div class="row">
+          <div class="row-label">
+            <h2>${escapeHtml(family)} · animation</h2>
+            <div class="meta">${animFrames.length} frames · looping @ 200ms</div>
+            <p>Current version of each frame, cycled.</p>
+          </div>
+          <div class="sprites">
+            <div class="sprite-cell">
+              <div class="stage stage-large stage-latest">
+                <img id="anim-${escapeHtml(family)}" class="pixel-img"
+                     style="width: 256px; height: 256px;"
+                     data-frames='${animData}' src="${animFrames[0].src}?t=${Date.now()}" />
+              </div>
+              <div class="label">looping playback</div>
+            </div>
+            ${frameStrip}
+          </div>
+        </div>`);
+    }
+  }
+  const spriteRowsHtml = spriteRows.join('');
+
+  const html = refRows + spriteRowsHtml;
+  if (!html) {
+    container.innerHTML = `
+      <div class="row">
+        <div class="row-label"><h2>Manifest is empty</h2></div>
+        <div class="empty-state">
+          Run <code>trace.sh</code> to start from a tiny-rpg reference,
+          or <code>compare.sh</code> on an existing SVG.
+        </div>
+      </div>`;
+  } else {
+    container.innerHTML = html;
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+// Start looping playback on any <img data-frames="..."> after render
+function startAnimations() {
+  document.querySelectorAll('img[data-frames]').forEach(img => {
+    let frames;
+    try { frames = JSON.parse(img.dataset.frames); }
+    catch { return; }
+    if (!Array.isArray(frames) || frames.length < 2) return;
+    let i = 0;
+    setInterval(() => {
+      i = (i + 1) % frames.length;
+      img.src = frames[i].src + '?t=' + Date.now();
+    }, 200);
+  });
+}
+
+loadManifest().then(startAnimations);
+</script>
+
+</body>
+</html>

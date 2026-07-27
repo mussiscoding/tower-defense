@@ -1,0 +1,5 @@
+# Auto-generated bake outputs
+templates/*.png
+templates/*_frames/
+scripts/.venv/
+scripts/__pycache__/
