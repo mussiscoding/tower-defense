@@ -4,6 +4,8 @@ A browser-based tower defense idle game built with React, TypeScript, and Vite. 
 
 This is also a greenfield exploration of **AI-assisted development practices** — figuring out what patterns actually work when building a real project with AI as a primary collaborator, not just a code generator.
 
+> **→ [What I've learned working with Claude on this project](LEARNINGS.md)** — The only fully hand written document in this repo
+
 ## Getting Started
 
 ```bash
@@ -59,8 +61,6 @@ Features flow through a structured pipeline:
 3. **Plan** — concrete implementation plan in `planning_docs/To do/`. Steps, files to modify, edge cases.
 4. **In Progress** — moved to `planning_docs/In progress/` when work starts. Includes `known-bugs.md` for the active bug list.
 5. **Completed** — moved to `planning_docs/Completed/` when done. Serves as a record of what was built and why.
-
-When the AI picks up a feature, the brainstorm and plan docs give it the "why" alongside the "what", which leads to better decisions than just "build X".
 
 ## Project Structure
 
