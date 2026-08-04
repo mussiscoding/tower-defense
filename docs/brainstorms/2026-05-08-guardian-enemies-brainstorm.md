@@ -2,7 +2,7 @@
 
 **Date:** 2026-05-08
 **Status:** Ready for planning
-**Prior art:** [docs/ideas/2026-05-08-guardian-enemies.md](../ideas/2026-05-08-guardian-enemies.md)
+**Prior art:** [docs/jots/2026-05-08-guardian-enemies.md](../ideas/2026-05-08-guardian-enemies.md)
 
 ## What We're Building
 

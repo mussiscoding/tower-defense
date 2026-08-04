@@ -56,7 +56,7 @@ The result is that session 50 is meaningfully better than session 1 — not beca
 
 Features flow through a structured pipeline:
 
-1. **Idea** — captured quickly via `/jot` into `docs/ideas/`. Rough shape, open questions, no commitment.
+1. **Idea** — captured quickly via `/jot` into `docs/jots/`. Rough shape, open questions, no commitment.
 2. **Brainstorm** — if an idea has legs, it gets explored in `docs/brainstorms/`. Requirements, approaches, design discussion.
 3. **Plan** — concrete implementation plan in `planning_docs/To do/`. Steps, files to modify, edge cases.
 4. **In Progress** — moved to `planning_docs/In progress/` when work starts. Includes `known-bugs.md` for the active bug list.
