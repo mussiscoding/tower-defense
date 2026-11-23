@@ -84,6 +84,14 @@
   user-select: none;
 }
 
+.skill-image {
+  width: 22px;
+  height: 22px;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 .skill-icon.purchased .skill-number {
   color: #fff;
 }

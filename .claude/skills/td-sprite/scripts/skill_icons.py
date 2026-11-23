@@ -1,0 +1,481 @@
+#!/usr/bin/env python3
+"""Skill icons: 11x11 pixel maps -> src/assets/skill-icons/<skill id>.svg.
+
+Each map is 11 rows of 11 chars, '.' for empty, other chars keyed in C (all
+from palette.md). Keep a 1-pixel empty border: the dark outline is added
+automatically around every filled pixel.
+
+Usage: skill_icons.py [skill_id ...] [--preview out.png]
+  --preview renders each icon on its element's locked/purchaseable/purchased tiles.
+"""
+import subprocess, sys, io
+from pathlib import Path
+from PIL import Image
+
+OUT = Path(__file__).resolve().parents[4] / "src/assets/skill-icons"
+
+OUTLINE = "#1a1010"
+C = {
+    "W": "#f4f4f8",  # white
+    "g": "#c8ccd8",  # grey light
+    "m": "#a0a4b0",  # metal
+    "I": "#bfe0ff",  # ice light
+    "B": "#6fa8e8",  # ice main
+    "Y": "#ffcc00", "H": "#ffe680", "S": "#c98f1a",
+    "P": "#7c2ea3", "L": "#a355c9", "D": "#4d1868",
+    "G": "#5a8a3a", "K": "#2a4a1a", "V": "#7cb050",
+    "R": "#d83a1a", "O": "#ff8a1a",  # fire
+    "N": "#6a4020", "n": "#3a2010", "b": "#8a6030",  # browns
+    "s": "#4a4e58",  # metal shadow
+    "E": "#c00020",  # eye red
+}
+
+ICONS = {
+    "fire_lightning_bolt": [
+        "...........",
+        "......HYY..",
+        ".....HYY...",
+        "....HYY....",
+        "...HYYYYY..",
+        "......YYS..",
+        ".....YYS...",
+        "....YYS....",
+        "...YS......",
+        "..YS.......",
+        "...........",
+    ],
+    "ice_permafrost": [
+        "...........",
+        ".....W.....",
+        "..I..W..I..",
+        "...I.W.I...",
+        "....IBI....",
+        ".WWWBWBWWW.",
+        "....IBI....",
+        "...I.W.I...",
+        "..I..W..I..",
+        ".....W.....",
+        "...........",
+    ],
+    "earth_corpse_bloom": [
+        "...........",
+        "...LL.LL...",
+        "..LLLPLLP..",
+        "..PLYYYPP..",
+        "...PYHYP...",
+        "..PPYYSPD..",
+        "..PPDPDDD..",
+        "...D.G.D...",
+        "...VG.G....",
+        "....GG.....",
+        "...........",
+    ],
+    "fire_chain": [
+        "...........",
+        ".OOOO......",
+        ".O..O......",
+        ".O..YYYY...",
+        ".OOOY..Y...",
+        "....Y..Y...",
+        "....YYOOOO.",
+        "......O..O.",
+        "......O..O.",
+        "......OOOO.",
+        "...........",
+    ],
+    "fire_percentage_damage": [
+        "...........",
+        "..OO....R..",
+        ".OYYO..RR..",
+        ".OYYO.RR...",
+        "..OO.RR....",
+        "....RR.....",
+        "...RR.OO...",
+        "..RR.OYYO..",
+        ".RR..OYYO..",
+        ".R....OO...",
+        "...........",
+    ],
+    "fire_flame_burst": [
+        "...........",
+        "........OR.",
+        "......OOYR.",
+        ".....OYYHO.",
+        "...OOYHHHY.",
+        ".RYYHHHHHY.",
+        "...OOYHHHY.",
+        ".....OYYHO.",
+        "......OOYR.",
+        "........OR.",
+        "...........",
+    ],
+    "fire_chain_reaction": [
+        "...........",
+        "........OY.",
+        "......O.RO.",
+        ".....O.....",
+        ".OOO.......",
+        ".OHYOOOOOY.",
+        ".OYYO...RO.",
+        ".OOO.O.....",
+        "......O.OY.",
+        "........RO.",
+        "...........",
+    ],
+    "fire_fatal_bonds": [
+        "...........",
+        "...WWWWW...",
+        "..WWWWWWW..",
+        ".WWWWWWWWW.",
+        ".WEEWWWEEW.",
+        ".WEEWWWEEW.",
+        ".gWWWsWWWg.",
+        "..gWWWWWg..",
+        "...WsWsW...",
+        "...gWgWg...",
+        "...........",
+    ],
+    "fire_firestorm": [
+        "...........",
+        ".....O.....",
+        ".....OO....",
+        "..O.OYO.O..",
+        ".OO.OYO.OO.",
+        ".OYOYHYOYO.",
+        ".OYHYHYHYO.",
+        ".RYHHHHHYR.",
+        ".RROYYYORR.",
+        "..RRRRRRR..",
+        "...........",
+    ],
+    "fire_flame_column": [
+        "...........",
+        "....O.O....",
+        "....OOO....",
+        "...OOYOO...",
+        "...OYHYO...",
+        "...OYHYO...",
+        "...OYHYO...",
+        "...OYHYO...",
+        "..ROYHYOR..",
+        "..RRRRRRR..",
+        "...........",
+    ],
+    "ice_slow": [
+        "...........",
+        ".......III.",
+        "........WI.",
+        ".......WBI.",
+        "......WB...",
+        ".....WB....",
+        "....WB.....",
+        "..IWB......",
+        ".I.I.......",
+        "..I........",
+        "...........",
+    ],
+    "ice_blizzard": [
+        "...........",
+        "....WW.....",
+        "..WWWWWW...",
+        ".WWWWWWWWW.",
+        ".WWWWWWWWW.",
+        "..ggggggg..",
+        "..I..I..I..",
+        "...I..I..I.",
+        "..I..I..I..",
+        "...I..I..I.",
+        "...........",
+    ],
+    "shatter": [
+        "...........",
+        ".I...I.....",
+        "....IWI..I.",
+        "...IWW.I...",
+        "..IWB.BBI..",
+        ".IWB.BBBBI.",
+        "..IB.BBBI..",
+        "...I.BBI...",
+        ".I..BBI..I.",
+        ".....I.....",
+        "...........",
+    ],
+    "ice_snow_bank": [
+        "...........",
+        "..W....W...",
+        "......W....",
+        "...........",
+        "...WW......",
+        "..WWWWW....",
+        ".WWWWWWWW..",
+        ".IWWWWWWWW.",
+        ".IIWWWWWII.",
+        ".BBIIIIIBB.",
+        "...........",
+    ],
+    "ice_absolute_zero": [
+        "...........",
+        "....WWW....",
+        "....W.W.I..",
+        "....W.W....",
+        "....W.W.I..",
+        "....W.W....",
+        "....WBW.I..",
+        "...WBBBW...",
+        "...WBIBW...",
+        "....WWW....",
+        "...........",
+    ],
+    "earth_splash": [
+        "...........",
+        "..s.....m..",
+        "......s....",
+        "....gm.....",
+        "...gmms....",
+        "..gmmss.gm.",
+        "..mmssgmms.",
+        ".gmmssmmss.",
+        ".mmsssmsss.",
+        ".sssssssss.",
+        "...........",
+    ],
+    "earth_land_mines": [
+        "...........",
+        ".V....V....",
+        "...NNNNN...",
+        "..NWNNNWN..",
+        ".NNNNWNNNN.",
+        ".nnnnnnnnn.",
+        "....WWg....",
+        "....WWg....",
+        "...WWWgg...",
+        "..GGGGGGG..",
+        "...........",
+    ],
+    "earth_smart_targeting": [
+        "...........",
+        ".....W.....",
+        "...WWWWW...",
+        "..W..W..W..",
+        ".W.......W.",
+        ".WWW.E.WWW.",
+        ".W.......W.",
+        "..W..W..W..",
+        "...WWWWW...",
+        ".....W.....",
+        "...........",
+    ],
+    "earth_fissure": [
+        "...........",
+        ".......GG..",
+        "......G..G.",
+        "..VV..G....",
+        "...VG.G....",
+        ".....GG.VV.",
+        "......G.V..",
+        ".....GGG...",
+        "...KGG.....",
+        "..KK.......",
+        "...........",
+    ],
+    "earth_mortars": [
+        "...........",
+        ".g...g.....",
+        "..g...g....",
+        "...g.mmm...",
+        "....mggmm..",
+        "...mgmmmss.",
+        "...mmmmsss.",
+        "....mmsss..",
+        ".....sss...",
+        "..nnnnnnn..",
+        "...........",
+    ],
+    "earth_earthquake": [
+        "...........",
+        "....N.N....",
+        ".....N.....",
+        ".GGGG.GGGG.",
+        ".NNNN..NNN.",
+        ".NNNNN.NNN.",
+        ".NNN..NNNN.",
+        ".nnn.nnnnn.",
+        ".nnnn..nnn.",
+        ".nnnnn.nnn.",
+        "...........",
+    ],
+    "air_burst": [
+        "...........",
+        ".......W...",
+        ".gWWWWWWW..",
+        ".......W...",
+        "........W..",
+        "..gWWWWWWW.",
+        "........W..",
+        ".......W...",
+        ".gWWWWWWW..",
+        ".......W...",
+        "...........",
+    ],
+    "air_critical_hit": [
+        "...........",
+        ".....Y.....",
+        ".Y...Y...Y.",
+        "..Y.YHY.Y..",
+        "...YHHHY...",
+        ".YYHHWHHYY.",
+        "...YHHHY...",
+        "..Y.YHY.Y..",
+        ".Y...Y...Y.",
+        ".....Y.....",
+        "...........",
+    ],
+    "air_double_attack_speed": [
+        "...........",
+        ".gg.WW.....",
+        "..gg.WW....",
+        "...gg.WW...",
+        "....gg.WW..",
+        ".....gg.WW.",
+        "....gg.WW..",
+        "...gg.WW...",
+        "..gg.WW....",
+        ".gg.WW.....",
+        "...........",
+    ],
+    "air_vortex": [
+        "...........",
+        "..WWWWWW...",
+        ".W......W..",
+        ".W.gggg..W.",
+        ".W.g...g.W.",
+        ".W.g.m.g.W.",
+        ".W.g.mm..W.",
+        ".W..g...W..",
+        "..W..gg.W..",
+        "...WWWWW...",
+        "...........",
+    ],
+    "air_madness": [
+        "...........",
+        ".L.......L.",
+        "...WWWWW...",
+        "..WWLLLWW..",
+        ".WWLPDPLWW.",
+        ".WLPDLDPLW.",
+        ".WWLPDPLWW.",
+        "..WWLLLWW..",
+        "...WWWWW...",
+        ".L.......L.",
+        "...........",
+    ],
+    "air_tornado": [
+        "...........",
+        ".WWWWWWWW..",
+        "..gggggggm.",
+        "..WWWWWWW..",
+        "...gggggm..",
+        "....WWWW...",
+        "...gggm....",
+        "....WWW....",
+        ".....gm....",
+        "......W....",
+        "...........",
+    ],
+}
+
+
+def to_svg(rows):
+    n = len(rows)
+    filled = {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c != "."}
+    outline = set()
+    for x, y in filled:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            p = (x + dx, y + dy)
+            if p not in filled and 0 <= p[0] < n and 0 <= p[1] < n:
+                outline.add(p)
+    grid = [[None] * n for _ in range(n)]
+    for x, y in outline:
+        grid[y][x] = OUTLINE
+    for x, y in filled:
+        grid[y][x] = C[rows[y][x]]
+    rects = []
+    for y in range(n):
+        x = 0
+        while x < n:
+            col = grid[y][x]
+            if col is None:
+                x += 1
+                continue
+            w = 1
+            while x + w < n and grid[y][x + w] == col:
+                w += 1
+            rects.append(f'<rect x="{x*2}" y="{y*2}" width="{w*2}" height="2" fill="{col}"/>')
+            x += w
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {n*2} {n*2}" '
+            f'width="{n*2}" height="{n*2}" shape-rendering="crispEdges">\n  '
+            + "\n  ".join(rects) + "\n</svg>\n")
+
+
+def render(svg_path, px):
+    png = subprocess.check_output(["rsvg-convert", "-w", str(px), "-h", str(px), str(svg_path)])
+    return Image.open(io.BytesIO(png)).convert("RGBA")
+
+
+# Element tile colours, from getElementThemeStyle in Mages.tsx.
+TILES = {"fire": "#ff4444", "ice": "#6688ff", "earth": "#cd853f", "air": "#7eacc4"}
+
+
+def hex2rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def mix(a, b, t):
+    return tuple(round(a[i] * (1 - t) + b[i] * t) for i in range(3))
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    args = sys.argv[1:]
+    preview = None
+    if "--preview" in args:
+        i = args.index("--preview")
+        preview = Path(args[i + 1])
+        del args[i:i + 2]
+    only = set(args)
+    for name, rows in ICONS.items():
+        if only and name not in only:
+            continue
+        assert len(rows) == 11 and all(len(r) == 11 for r in rows), name
+        (OUT / f"{name}.svg").write_text(to_svg(rows))
+    if preview:
+        save_preview(preview)
+
+
+def save_preview(path):
+    # Per icon: a 3x purchased tile, plus real-size locked/purchaseable/purchased.
+    scale, tile, pad, per_row = 3, 28, 6, 6
+    panel_bg = hex2rgb("#141414")
+    names = sorted(ICONS, key=lambda n: ["fire", "ice", "shatter", "earth", "air"].index(n.split("_")[0]))
+    cell_w = tile * scale + pad + tile + pad
+    rows_n = (len(names) + per_row - 1) // per_row
+    sheet = Image.new("RGBA", (pad + per_row * cell_w, pad + rows_n * (tile * scale + pad)), panel_bg + (255,))
+    for i, name in enumerate(names):
+        el = "ice" if name == "shatter" else name.split("_")[0]
+        col = hex2rgb(TILES[el])
+        cx = pad + (i % per_row) * cell_w
+        cy = pad + (i // per_row) * (tile * scale + pad)
+        tiles = [(col, scale, cx, cy)] + [
+            (bg, 1, cx + tile * scale + pad, cy + k * (tile + 1))
+            for k, bg in enumerate([mix(panel_bg, col, 0.3), mix(col, (255, 255, 255), 0.3), col])]
+        for bg, s_, x, y in tiles:
+            t = Image.new("RGBA", (tile * s_, tile * s_), bg + (255,))
+            t.alpha_composite(render(OUT / f"{name}.svg", 22 * s_), (3 * s_, 3 * s_))
+            sheet.alpha_composite(t, (x, y))
+    sheet.save(path)
+    print(path)
+
+
+if __name__ == "__main__":
+    main()

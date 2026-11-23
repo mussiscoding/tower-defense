@@ -173,6 +173,12 @@ Add new templates when a fresh archetype is proven (a slime after your first blo
 # ALWAYS follow with: "View at http://localhost:5173/sprite-comparison.html"
 .claude/skills/td-sprite/scripts/compare.sh path/to/sprite.svg
 
+# Skill icons (the skills-row tiles) are a separate, simpler pipeline: 11x11 pixel
+# maps in this script -> src/assets/skill-icons/<skill id>.svg, outline added
+# automatically. No tracing. Add a map, re-run, check the preview.
+.claude/skills/td-sprite/scripts/.venv/bin/python3 .claude/skills/td-sprite/scripts/skill_icons.py \
+    [skill_id ...] --preview /tmp/icons.png
+
 # Only needed standalone if you want a specific size without touching the viewer.
 .claude/skills/td-sprite/scripts/bake.sh path/to/sprite.svg 256   # or 32, 64, 128
 ```

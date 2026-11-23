@@ -69,6 +69,27 @@ Why this matters: colour drift across the roster is what makes a game feel visua
 | Yellow bright | `#ffcc00` | Primary yellow. |
 | Yellow highlight | `#ffe680` | Sharp highlight, use in single pixels. |
 
+## Whites & greys (snow, wind, bone, stone)
+
+| Name | Hex | Notes |
+|---|---|---|
+| White | `#f4f4f8` | Snow, wind, bone. Slightly cool so it isn't stark. |
+| Grey light | `#c8ccd8` | Shade on white; light stone. |
+
+## Ice blues
+
+| Name | Hex | Notes |
+|---|---|---|
+| Ice light | `#bfe0ff` | Frost, shard edges, snowflakes. |
+| Ice main | `#6fa8e8` | Ice body, cores. |
+
+## Fire
+
+| Name | Hex | Notes |
+|---|---|---|
+| Fire red | `#d83a1a` | Flame base and outer edge. Pair with yellows for the core. |
+| Fire orange | `#ff8a1a` | Flame body. |
+
 ## Accents (eyes, gems, blood, magic)
 
 | Name | Hex | Notes |
@@ -88,3 +109,4 @@ When you add a new colour, note the sprite that drove the addition. This is how 
 
 - Initial palette — extracted from the flower v2 + goblin v1 sessions (2026-07-26).
 - Human skin tones — added for armoured_human_idle (2026-07-26). Palette hexes from pixel-chunky.md's skin/skin-dark suggestions.
+- Whites/greys, ice blues, fire red/orange — added for the skill icons (2026-11-23).

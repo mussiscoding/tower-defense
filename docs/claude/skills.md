@@ -166,6 +166,7 @@ calculateSkillValue(baseValue, upgradeId, purchases, maxValue?)
 4. **Add upgrade** (if needed) in `upgrades.ts` with matching `prerequisiteSkill`
 5. **Audit every damage path for XP** — if the skill deals damage in a new way (zone, direct mutation, delayed), every code path where that damage is applied must also grant XP via `grantElementXP()` or the damage flush system. Check: arrow hits, splash kills, zone ticks, detonations, on-death effects. This is the most commonly missed step.
 6. **Test the visual feedback** — can the player see and feel the skill firing?
+7. **Draw an icon** — add an 11x11 pixel map for the skill id to `.claude/skills/td-sprite/scripts/skill_icons.py` and run it. `SkillsRow.tsx` picks up `src/assets/skill-icons/<skill id>.svg` automatically; without one, the tile shows `icon` (the slot number).
 
 ## Don't Do This
 

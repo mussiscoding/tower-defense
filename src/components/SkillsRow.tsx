@@ -6,6 +6,24 @@ import { getSkillStatesForElement } from "../utils/skillUtils";
 import { getSkillById } from "../utils/skills";
 import { formatNumber } from "../utils/formatNumber";
 
+// Skills with a src/assets/skill-icons/<skill id>.svg show it; the rest show their number.
+const SKILL_ICON_URLS: Record<string, string> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<{ default: string }>("../assets/skill-icons/*.svg", {
+      eager: true,
+    }),
+  ).map(([path, mod]) => [path.split("/").pop()!.replace(".svg", ""), mod.default]),
+);
+
+const SkillIcon: React.FC<{ skill: Skill; className: string }> = ({
+  skill,
+  className,
+}) => {
+  const url = SKILL_ICON_URLS[skill.id];
+  if (url) return <img className="skill-image" src={url} alt="" />;
+  return <span className={className}>{skill.icon}</span>;
+};
+
 interface SkillsRowProps {
   elementType: ElementType;
   elements: Record<ElementType, ElementData>;
@@ -79,9 +97,7 @@ const SkillsRow: React.FC<SkillsRowProps> = ({
               }}
               onMouseLeave={() => setHoveredSkill(null)}
             >
-              <span className="skill-number">
-                {skill.icon}
-              </span>
+              <SkillIcon skill={skill} className="skill-number" />
 
               {/* Hover popup */}
               {hoveredSkill === skill.id && (
@@ -95,11 +111,7 @@ const SkillsRow: React.FC<SkillsRowProps> = ({
                 >
                   <div className="skill-popup-content">
                     <div className="skill-popup-header">
-                      <span
-                        className="skill-popup-icon"
-                      >
-                        {skill.icon}
-                      </span>
+                      <SkillIcon skill={skill} className="skill-popup-icon" />
                       <span className="skill-popup-name">{skill.name}</span>
                     </div>
 
