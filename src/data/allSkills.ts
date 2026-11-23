@@ -31,6 +31,7 @@ import { iceSnowBankGlobalCast } from "./skillEffects/iceSnowBankGlobalCast";
 import { iceBlizzardGlobalCast } from "./skillEffects/iceBlizzardGlobalCast";
 import { fireFirestormGlobalCast } from "./skillEffects/fireFirestormGlobalCast";
 import { earthLandMinesOnIdle } from "./skillEffects/earthLandMinesOnIdle";
+import { corpseBloomOnDeath } from "./skillEffects/corpseBloomOnDeath";
 import { iceAbsoluteZeroGlobalCast } from "./skillEffects/iceAbsoluteZeroGlobalCast";
 import { fireFatalBondsOnAttack } from "./skillEffects/fireFatalBondsOnAttack";
 import { fireFlameColumnGlobalCast } from "./skillEffects/fireFlameColumnGlobalCast";
@@ -80,6 +81,15 @@ export const SKILL_BASE_VALUES = {
   LAND_MINE_CONTACT_RADIUS: 20,
   LAND_MINE_SPLASH_RADIUS: 50,
   LAND_MINE_EXPLOSION_DURATION: 240, // 3 frames at 80ms
+  CORPSE_BLOOM_SPAWN_CHANCE: 0.35,
+  CORPSE_BLOOM_MAX_LIVE: 12,
+  CORPSE_BLOOM_RANGE: 150,
+  CORPSE_BLOOM_COOLDOWN_MS: 1000,
+  CORPSE_BLOOM_ATTACKS_BEFORE_WILT: 2,
+  CORPSE_BLOOM_WINDUP_MS: 200,
+  CORPSE_BLOOM_SHOOT_ANIM_MS: 150,
+  CORPSE_BLOOM_SPAWN_MS: 2000,
+  CORPSE_BLOOM_WILT_MS: 2000,
   EARTH_MORTAR_COUNT: 1,
   EARTH_MORTAR_SPLASH_RADIUS: 50,
   EARTH_MORTAR_COOLDOWN: 30000,
@@ -482,13 +492,19 @@ export const allSkills: Skill[] = [
     category: "attack_modifier",
   }),
   createSkill({
-    id: "earth_placeholder_75",
-    name: "Earth Skill",
-    description: "[TBD - Earth L75 Skill]",
-    cost: 10000000,
+    id: "earth_corpse_bloom",
+    name: "Corpse Bloom",
+    description:
+      "35% chance on enemy death: a flower sprouts at the corpse and fires earth-damage thorns at nearby enemies before wilting.",
+    cost: 10_000_000_000_000,
     unlockRequirements: { earth: 75 },
     icon: "9",
     category: "attack_modifier",
+    statName: "Thorns",
+    baseValue: SKILL_BASE_VALUES.CORPSE_BLOOM_ATTACKS_BEFORE_WILT,
+    upgradeId: "earth_corpse_bloom_attacks_upgrade",
+    unit: "",
+    onEnemyDeath: corpseBloomOnDeath,
   }),
   createSkill({
     id: "earth_placeholder_85",

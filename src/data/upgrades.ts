@@ -226,6 +226,17 @@ export const allUpgrades: UpgradeShopItem[] = [
     descriptionSuffix: " cooldown reduction",
     requiredStars: (purchaseCount) => purchaseCount >= 3 ? UPGRADE_MAXED_STARS : [21, 26, 31][purchaseCount],
   }),
+  createUpgrade({
+    id: "earth_corpse_bloom_attacks_upgrade",
+    name: "Extra Thorns",
+    upgradeAmount: 1, // +1 attack per purchase (2→3→4)
+    cost: 25000000000000, // 25T — within 21★ bracket
+    prerequisiteSkill: "earth_corpse_bloom",
+    costScalingFactor: 1024,
+    unit: "",
+    descriptionSuffix: " thorns",
+    requiredStars: (purchaseCount) => purchaseCount >= 2 ? UPGRADE_MAXED_STARS : [21, 26][purchaseCount],
+  }),
   // Air element ability upgrades
   createUpgrade({
     id: "air_burst_shots_upgrade",

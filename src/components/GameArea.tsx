@@ -22,6 +22,7 @@ import VortexEffect from "./VortexEffect";
 import TornadoEffect from "./TornadoEffect";
 import SnowBankEffect from "./SnowBankEffect";
 import LandMineEffect from "./LandMineEffect";
+import FlowerEffect from "./FlowerEffect";
 import LightningBoltEffect, { LIGHTNING_CHARGE_FRACTION } from "./LightningBoltEffect";
 import ConeEffectComponent from "./ConeEffect";
 import MergeAnimationComponent from "./MergeAnimation";
@@ -42,6 +43,7 @@ import {
   processAoeZones,
   resetAoeZoneTracking,
   processLandMines,
+  processFlowers,
   processMadness,
   getArrowProgress,
   processArrowImpacts,
@@ -305,6 +307,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         elements: updatedElements,
         killedEnemies,
         achievementEvents,
+        flowers: newFlowersFromDeaths,
       } = processArrowImpacts(
         [...state.entities.arrows, ...newArrows],
         enemiesAfterDefenderAttacks,
@@ -398,6 +401,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         snowBanks: [],
         aoeZones: [],
         landMines: [],
+        flowers: [],
         predictedArrowDamage: finalPredictedArrowDamage,
         damageNumbers: state.visuals.damageNumbers,
         coneEffects: state.visuals.coneEffects,
@@ -497,8 +501,32 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
 
       // Update game state
       state.entities.enemies = enemiesAfterCastle;
-      state.entities.arrows = activeArrows;
       state.entities.vortexes = [...state.entities.vortexes, ...newVortexes];
+
+      // Corpse Bloom: merge newly-spawned flowers into state, FIFO cap.
+      if (newFlowersFromDeaths.length > 0) {
+        state.entities.flowers.push(...newFlowersFromDeaths);
+        const cap = SKILL_BASE_VALUES.CORPSE_BLOOM_MAX_LIVE;
+        while (state.entities.flowers.length > cap) {
+          state.entities.flowers.shift();
+        }
+      }
+
+      const corpseBloomAttacks = calculateSkillValue(
+        SKILL_BASE_VALUES.CORPSE_BLOOM_ATTACKS_BEFORE_WILT,
+        "earth_corpse_bloom_attacks_upgrade",
+        state.core.purchases,
+      );
+      const { flowers: updatedFlowers, newArrows: flowerArrows } = processFlowers(
+        state.entities.flowers,
+        state.entities.enemies,
+        now,
+        corpseBloomAttacks,
+      );
+      state.entities.flowers = updatedFlowers;
+      state.entities.arrows = flowerArrows.length > 0
+        ? [...activeArrows, ...flowerArrows]
+        : activeArrows;
       state.core.gold += goldGained;
       state.core.castleHealth = castleHealth;
       state.core.elements = updatedElements;
@@ -944,6 +972,14 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
           <LandMineEffect
             key={mine.id}
             mine={mine}
+            currentTime={Date.now()}
+          />
+        ))}
+
+        {entities.flowers?.map((flower) => (
+          <FlowerEffect
+            key={flower.id}
+            flower={flower}
             currentTime={Date.now()}
           />
         ))}

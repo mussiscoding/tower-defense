@@ -41,6 +41,8 @@ export {
 // Mutation functions
 export { grantElementXP } from "./mutations";
 
+export { processFlowers } from "./flower";
+
 // Game state functions
 export { handleCastleDestruction } from "./gameState";
 

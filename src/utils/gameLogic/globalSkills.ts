@@ -99,6 +99,7 @@ export const processGlobalSkills = (
       snowBanks: [],
       aoeZones: [],
       landMines: [],
+      flowers: [],
       predictedArrowDamage: new Map(),
       damageNumbers: [],
       coneEffects: [],

@@ -10,6 +10,7 @@ import type {
   DamageNumber,
   SkillContext,
   Skill,
+  FlowerData,
 } from "../../types/GameState";
 import type { ActivePowerUp } from "../../types/GameStateSlices";
 import type { ElementType } from "../../data/elements";
@@ -124,9 +125,11 @@ export const processArrowImpacts = (
   coneEffects: ConeEffect[];
   killedEnemies: KilledEnemy[];
   achievementEvents: AchievementEvents;
+  flowers: FlowerData[];
 } => {
   const activeArrows: Arrow[] = [];
   let updatedEnemies = [...enemies];
+  const newFlowers: FlowerData[] = [];
   let totalGoldGained = 0;
   const newGoldPopups: GoldPopup[] = [];
   const newSkillVisuals: SkillVisual[] = [];
@@ -218,6 +221,7 @@ export const processArrowImpacts = (
             snowBanks: [],
             aoeZones: [],
             landMines: [],
+            flowers: newFlowers,
             predictedArrowDamage: updatedPredictedArrowDamage,
             damageNumbers: newDamageNumbers,
             coneEffects: newConeEffects,
@@ -304,6 +308,7 @@ export const processArrowImpacts = (
               snowBanks: [],
               aoeZones: [],
               landMines: [],
+              flowers: newFlowers,
               predictedArrowDamage: updatedPredictedArrowDamage,
               damageNumbers: newDamageNumbers,
               coneEffects: newConeEffects,
@@ -368,5 +373,6 @@ export const processArrowImpacts = (
     coneEffects: newConeEffects,
     killedEnemies,
     achievementEvents: collectedAchievementEvents,
+    flowers: newFlowers,
   };
 };

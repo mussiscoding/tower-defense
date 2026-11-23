@@ -9,6 +9,7 @@ import type {
   SnowBankData,
   AoeZoneData,
   LandMineData,
+  FlowerData,
   AttackSpeedBuff,
   GoldPopup,
   XpPopup,
@@ -94,6 +95,7 @@ export interface EntityState {
   snowBanks: SnowBankData[];
   aoeZones: AoeZoneData[];
   landMines: LandMineData[];
+  flowers: FlowerData[];
   attackSpeedBuff?: AttackSpeedBuff;
   spawnedPowerUp: SpawnedPowerUp | null;
 }

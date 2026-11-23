@@ -290,6 +290,17 @@ export interface LandMineData {
   detonatedTime?: number; // When set, mine has detonated — explosion animation plays before removal
 }
 
+export interface FlowerData {
+  id: string;
+  x: number;
+  y: number;
+  spawnedAt: number;
+  attacksFired: number;
+  lastAttackAt?: number;
+  attackStartedAt?: number;
+  wiltStartedAt?: number;
+}
+
 export interface LightningBoltData {
   id: string;
   sourceX: number;
@@ -366,6 +377,7 @@ export interface SkillContext {
   snowBanks: SnowBankData[]; // For skills that create snow bank zones
   aoeZones: AoeZoneData[]; // For skills that create AOE zone effects (blizzard, firestorm, etc.)
   landMines: LandMineData[]; // For skills that create land mines
+  flowers: FlowerData[]; // For Corpse Bloom — flowers spawned on enemy death
   attackSpeedBuff?: AttackSpeedBuff; // For skills that apply attack speed buffs
   bonusDamage: BonusDamage[];
   predictedArrowDamage: Map<string, number>;
