@@ -127,9 +127,7 @@ const SkillsRow: React.FC<SkillsRowProps> = ({
                                 isMet ? "met" : "not-met"
                               }`}
                             >
-                              {element.charAt(0).toUpperCase() +
-                                element.slice(1)}{" "}
-                              {requiredLevel}
+                              Level {requiredLevel}
                               {isMet ? " ✓" : ""}
                             </span>
                           );
