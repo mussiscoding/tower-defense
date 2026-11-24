@@ -179,6 +179,11 @@ Add new templates when a fresh archetype is proven (a slime after your first blo
 .claude/skills/td-sprite/scripts/.venv/bin/python3 .claude/skills/td-sprite/scripts/skill_icons.py \
     [skill_id ...] --preview /tmp/icons.png
 
+# Mage recolours: material-aware palette swap of src/assets/mages/*.png per element,
+# plus an experimental "elemental" tier. Writes sprite-demo/mages/ for review at
+# http://localhost:5173/sprite-demo/mages.html; copy approved frames to src/assets/mages/<element>/.
+.claude/skills/td-sprite/scripts/.venv/bin/python3 .claude/skills/td-sprite/scripts/mage_recolor.py [element ...]
+
 # Only needed standalone if you want a specific size without touching the viewer.
 .claude/skills/td-sprite/scripts/bake.sh path/to/sprite.svg 256   # or 32, 64, 128
 ```

@@ -20,6 +20,23 @@ export const mageAttackSprites = {
   attack8: attack7, // Reuse attack7 image for extended last frame
 };
 
+type MageSpriteSet = typeof mageAttackSprites;
+
+// Per-element recolours in mages/<element>/ (made by td-sprite/scripts/mage_recolor.py).
+// Any frame an element lacks falls back to the base (grey) frame.
+const elementFrameUrls = import.meta.glob<{ default: string }>("./*/*.png", {
+  eager: true,
+});
+
+export const elementMageSprites: Record<string, MageSpriteSet> = {};
+for (const [path, mod] of Object.entries(elementFrameUrls)) {
+  const [, element, file] = path.match(/^\.\/([^/]+)\/(\w+)\.png$/)!;
+  const set = (elementMageSprites[element] ??= { ...mageAttackSprites });
+  const key = file.toLowerCase() as keyof MageSpriteSet;
+  set[key] = mod.default;
+  if (key === "attack7") set.attack8 = mod.default;
+}
+
 // Animation timing constants
 export const ANIMATION_CONFIG = {
   FRAME_DURATION: 100, // milliseconds per frame (doubled from 50ms)

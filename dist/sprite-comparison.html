@@ -232,7 +232,7 @@ async function loadManifest() {
     if (frames.length >= 2) {
       const animFrames = frames
         .filter(s => s.versions && s.versions.length > 0)
-        .map(s => ({ frame_num: s.frame_num, src: s.versions[0].inspect }));
+        .map(s => ({ frame_num: s.frame_num, src: s.versions[0].native }));
       const animData = JSON.stringify(animFrames);
       const frameStrip = animFrames.map(f => `
         <div class="sprite-cell">

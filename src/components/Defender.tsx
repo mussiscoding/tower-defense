@@ -1,7 +1,8 @@
 import "./Defender.css";
 import type { ElementType } from "../data/elements";
 import type { MageProgress } from "../types/GameState";
-import { mageAttackSprites } from "../assets/mages/mage-sprites";
+import { mageAttackSprites, elementMageSprites } from "../assets/mages/mage-sprites";
+import MageSprite from "./MageSprite";
 import { getRankColor } from "../utils/starSystem";
 
 interface DefenderProps {
@@ -64,7 +65,7 @@ const Defender: React.FC<DefenderProps> = ({
     currentAnimationFrame === 0
       ? "idle"
       : (`attack${currentAnimationFrame}` as keyof typeof mageAttackSprites);
-  const spriteSrc = mageAttackSprites[spriteKey];
+  const spriteSrc = (elementMageSprites[type] ?? mageAttackSprites)[spriteKey];
 
   return (
     <div
@@ -74,13 +75,7 @@ const Defender: React.FC<DefenderProps> = ({
         top: `${y}px`,
       }}
     >
-      <div className="defender-sprite-container">
-        <img
-          src={spriteSrc}
-          alt={`${type} mage attack frame ${currentAnimationFrame}`}
-          className={`defender-sprite-image defender-sprite-${type}`}
-        />
-      </div>
+      <MageSprite type={type} src={spriteSrc} animationFrame={currentAnimationFrame} />
       {isSpeedBuffed && (
         <svg className="wind-gust-effect" viewBox="0 0 50 40" xmlns="http://www.w3.org/2000/svg">
           <path d="M2 12 Q10 10 20 12 Q30 14 38 11" stroke="rgba(180,220,255,0.7)" strokeWidth="1.5" fill="none" strokeLinecap="round" />
