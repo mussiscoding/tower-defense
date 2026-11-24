@@ -1,0 +1,8 @@
+.projectile-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 15;
+}

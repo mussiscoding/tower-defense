@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Projectiles</title>
+  <style>
+    body { background: #1e1e1e; color: #ddd; font-family: monospace; padding: 20px; margin: 0; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    p { color: #999; font-size: 12px; margin: 0 0 12px; }
+    .controls { margin-bottom: 12px; font-size: 12px; display: flex; gap: 16px; }
+    .field {
+      position: relative;
+      width: 1000px;
+      height: 600px;
+      background: linear-gradient(135deg, #3a5f3a 0%, #2d4a2d 100%);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    canvas { position: absolute; left: 0; top: 0; width: 1000px; height: 600px; image-rendering: pixelated; }
+    .lane { position: absolute; left: 10px; font-size: 11px; color: #cfe0cf; }
+  </style>
+</head>
+<body>
+  <h1>Projectiles</h1>
+  <p>Uses src/components/projectileRenderer.ts directly — edit it and this page hot-reloads. Each lane fires at a random point on the right. Add ?at=500 to freeze 500ms in.</p>
+  <div class="controls">
+    <label><input type="checkbox" id="slow"> Slow motion (4×)</label>
+    <label><input type="checkbox" id="angled" checked> Angled shots</label>
+  </div>
+  <div class="field" id="field"></div>
+
+  <script type="module">
+    import { createProjectileRenderer, PROJ_W, PROJ_H } from "/src/components/projectileRenderer.ts";
+
+    const LANES = [
+      { label: "fire", elementType: "fire" },
+      { label: "ice", elementType: "ice" },
+      { label: "earth", elementType: "earth" },
+      { label: "air", elementType: "air" },
+      { label: "madness", elementType: "air", projectile: "madness" },
+      { label: "fatal bonds", elementType: "fire", projectile: "fatal_bonds" },
+    ];
+    const field = document.getElementById("field");
+    LANES.forEach((lane, i) => {
+      lane.y = 60 + i * 95;
+      field.insertAdjacentHTML("beforeend", `<div class="lane" style="top:${lane.y - 22}px">${lane.label}</div>`);
+    });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = PROJ_W;
+    canvas.height = PROJ_H;
+    field.append(canvas);
+    const ctx = canvas.getContext("2d");
+    const draw = createProjectileRenderer();
+
+    let clock = 0, lastReal = performance.now(), n = 0;
+    const arrows = [];
+    const nextShot = LANES.map(() => 0);
+
+    // ?at=700 freezes the scene 700ms in, for inspecting a single moment.
+    const freezeAt = new URLSearchParams(location.search).get("at");
+
+    const loop = (real) => {
+      const slow = document.getElementById("slow").checked ? 4 : 1;
+      clock = freezeAt !== null ? Number(freezeAt) : clock + (real - lastReal) / slow;
+      lastReal = real;
+      const angled = document.getElementById("angled").checked;
+      LANES.forEach((lane, i) => {
+        if (clock < nextShot[i]) return;
+        const startTime = nextShot[i];
+        nextShot[i] += 700;
+        const endX = 700 + Math.random() * 250;
+        const endY = lane.y + (angled ? (Math.random() - 0.5) * 120 : 0);
+        arrows.push({
+          id: `a${n++}`, startX: 60, startY: lane.y, endX, endY, startTime,
+          duration: (Math.hypot(endX - 60, endY - lane.y) / 300) * 1000,
+          elementType: lane.elementType, projectile: lane.projectile,
+        });
+      });
+      for (let i = arrows.length - 1; i >= 0; i--) {
+        if (clock >= arrows[i].startTime + arrows[i].duration) arrows.splice(i, 1);
+      }
+      draw(ctx, arrows, clock);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

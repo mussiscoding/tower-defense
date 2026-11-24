@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Vine Whip</title>
+  <style>
+    body { background: #1e1e1e; color: #ddd; font-family: monospace; padding: 20px; margin: 0; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    p { color: #999; font-size: 12px; margin: 0 0 12px; }
+    .controls { margin-bottom: 12px; font-size: 12px; display: flex; gap: 16px; }
+    .field {
+      position: relative;
+      width: 1000px;
+      height: 600px;
+      background: linear-gradient(135deg, #3a5f3a 0%, #2d4a2d 100%);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    canvas { position: absolute; left: 0; top: 0; width: 1000px; height: 600px; image-rendering: pixelated; }
+    .mage { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #cd853f; }
+  </style>
+</head>
+<body>
+  <h1>Vine Whip</h1>
+  <p>Uses src/components/skillVisuals/vineWhipRenderer.ts directly — edit it and this page hot-reloads. The dot is the earth mage. Add ?at=300 to freeze 300ms into the lash.</p>
+  <div class="controls">
+    <label>Angle <input type="range" id="angle" min="-40" max="40" value="10"> <span id="angle-val">10</span>°</label>
+    <label><input type="checkbox" id="random" checked> Random angle each lash</label>
+    <label><input type="checkbox" id="slow"> Slow motion (4×)</label>
+  </div>
+  <div class="field" id="field"><div class="mage" id="mage"></div></div>
+
+  <script type="module">
+    import { createVineWhipRenderer, VINE_W, VINE_H, VINE_DURATION } from "/src/components/skillVisuals/vineWhipRenderer.ts";
+
+    // Earth mage centre (MAGE_POSITIONS.earth.center, plus the 20px defender offset).
+    const MAGE = { x: 50, y: 407 };
+    const mage = document.getElementById("mage");
+    mage.style.left = `${MAGE.x}px`;
+    mage.style.top = `${MAGE.y}px`;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = VINE_W;
+    canvas.height = VINE_H;
+    document.getElementById("field").append(canvas);
+    const ctx = canvas.getContext("2d");
+
+    const angle = document.getElementById("angle");
+    angle.oninput = () => { document.getElementById("angle-val").textContent = angle.value; };
+
+    let clock = 0, lastReal = performance.now();
+    let draw, start;
+    const lash = () => {
+      if (document.getElementById("random").checked) {
+        angle.value = Math.round(Math.random() * 60 - 30);
+        angle.oninput();
+      }
+      start = clock;
+      draw = createVineWhipRenderer({
+        id: "demo", centerX: MAGE.x, centerY: MAGE.y, radius: 30, startTime: start,
+        duration: VINE_DURATION, style: "fissure", angle: (angle.value * Math.PI) / 180,
+      });
+    };
+
+    // ?at=300 freezes the lash 300ms in, for inspecting a single moment.
+    const freezeAt = new URLSearchParams(location.search).get("at");
+
+    const loop = (real) => {
+      const slow = document.getElementById("slow").checked ? 4 : 1;
+      clock += (real - lastReal) / slow;
+      if (freezeAt !== null && draw) clock = start + Number(freezeAt);
+      lastReal = real;
+      if (!draw || clock > start + VINE_DURATION + 600) lash();
+      draw(ctx, clock);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

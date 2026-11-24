@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Snow Bank</title>
+  <style>
+    body { background: #1e1e1e; color: #ddd; font-family: monospace; padding: 20px; margin: 0; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    p { color: #999; font-size: 12px; margin: 0 0 16px; }
+    .row { display: flex; gap: 24px; align-items: flex-start; }
+    .field {
+      position: relative;
+      width: 300px;
+      height: 600px;
+      background: linear-gradient(135deg, #3a5f3a 0%, #2d4a2d 100%);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .zoom { width: 300px; height: 300px; }
+    canvas { position: absolute; top: 0; image-rendering: pixelated; }
+    label { font-size: 11px; color: #999; display: block; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Snow Bank</h1>
+  <p>Uses src/components/snowBankRenderer.ts directly — edit it and this page hot-reloads. Loops: grow 1s, hold, break up 1s.</p>
+  <div class="controls" style="margin-bottom: 12px; font-size: 12px;">
+    Duration <input type="range" id="dur" min="3000" max="10000" step="500" value="5000"> <span id="dur-val">5.0</span>s
+  </div>
+  <div class="row">
+    <div><label>Game size</label><div class="field" id="game"></div></div>
+    <div><label>2× (top half)</label><div class="field zoom" id="zoom"></div></div>
+  </div>
+
+  <script type="module">
+    import { createSnowBankRenderer, SNOW_CANVAS_W, SNOW_PX } from "/src/components/snowBankRenderer.ts";
+
+    const H = 600;
+    const make = (parent, scale) => {
+      const c = document.createElement("canvas");
+      c.width = SNOW_CANVAS_W;
+      c.height = H / SNOW_PX;
+      c.style.width = `${SNOW_CANVAS_W * SNOW_PX * scale}px`;
+      c.style.height = `${H * scale}px`;
+      c.style.left = `${150 - (SNOW_CANVAS_W * SNOW_PX * scale) / 2}px`;
+      parent.append(c);
+      return c.getContext("2d");
+    };
+    const game = make(document.getElementById("game"), 1);
+    const zoom = make(document.getElementById("zoom"), 2);
+
+    const dur = document.getElementById("dur");
+    dur.oninput = () => { document.getElementById("dur-val").textContent = (dur.value / 1000).toFixed(1); };
+
+    let bank, draw, n = 0;
+    const restart = () => {
+      bank = { id: `demo_${n++}`, x: 150, width: 40, startTime: Date.now(), duration: Number(dur.value), slowEffect: 50, damagePerTick: 1, permafrost: false };
+      draw = createSnowBankRenderer(bank);
+    };
+    restart();
+
+    const loop = () => {
+      const now = Date.now();
+      if (now > bank.startTime + bank.duration + 800) restart();
+      draw(game, now);
+      zoom.clearRect(0, 0, SNOW_CANVAS_W, H / SNOW_PX);
+      zoom.drawImage(game.canvas, 0, 0);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

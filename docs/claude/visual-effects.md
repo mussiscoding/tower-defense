@@ -85,12 +85,16 @@ For skills that need damage-over-time or slow inside a circle (blizzard, firesto
 - **Delayed damage:** Damage is NOT applied when bolt is created. Instead, it fires when charge-up reaches `LIGHTNING_CHARGE_FRACTION` of duration. This is processed in the game loop cleanup section (GameArea.tsx).
 - `pendingDamage: { targetId, amount, elementType }` stored on the bolt data
 
-## Snow Bank Tile Animation
+## Projectiles
 
-Complex multi-tile rendering with deterministic seeding from bank ID:
-- 7 sprite frames: 3 grow, 1 hold, 3 shatter
-- Tiles grow from top, hold, then shatter from top
-- Each tile has random position/rotation seeded from bank ID for reproducibility
+All arrows are drawn by `ProjectileLayer.tsx` on one canvas over the field, via `projectileRenderer.ts` (2 screen px per art pixel, like the other pixel effects). Each element has its own sprite and trail — fireball, ice shard, tumbling rock, wind blade — and `Arrow.projectile` swaps in a special look (`"madness"` orb, `"fatal_bonds"` skull). When an arrow disappears from the list it gets a small burst in its colours. Tune on `sprite-demo/projectiles.html` (dev only; `?at=500` freezes a moment).
+
+## Snow Bank
+
+`SnowBankEffect.tsx` is a canvas drawn by `snowBankRenderer.ts` at 2 screen px per art pixel:
+- Static snow is painted once per bank (seeded from its id): overlapping dome mounds lit from the upper left, an icy rim and a ground shadow, plus twinkling sparkles.
+- Visible rows come from `getSnowBankYExtent()` — the same extent that slows enemies — with ragged leading edges. Snow pours in at the growing front, falls lightly while it holds, and puffs blow off the top as it breaks up.
+- Tune it on `sprite-demo/snowbank.html` (dev only), which imports the same renderer.
 
 ## Mage Sprites & Particles
 

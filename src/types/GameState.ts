@@ -200,7 +200,7 @@ export interface Arrow {
   onHitEffects?: Skill[]; // Skills that should trigger when this arrow hits
   damageOverride?: number; // Override damage (e.g. bounce arrows deal reduced damage)
   bounceCount?: number; // How many times this arrow has bounced (for chain limit)
-  emoji?: string; // Override the default element emoji for this projectile
+  projectile?: "madness" | "fatal_bonds"; // Special projectile look instead of the element's
 }
 
 export interface GoldPopup {

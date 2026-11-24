@@ -9,16 +9,11 @@
   animation: splashArrowGlow 0.3s ease-out;
 }
 
-.splash-fissure-line {
+.vine-whip {
   position: absolute;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(139, 90, 43, 0.6) 30%,
-    rgba(180, 120, 50, 0.8) 50%,
-    rgba(139, 90, 43, 0.6) 70%,
-    transparent 100%
-  );
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
   pointer-events: none;
   z-index: 14;
 }

@@ -81,7 +81,7 @@ export const fireFatalBondsOnAttack = (
     target.id,
     [bondHitEffect],
   );
-  arrow.emoji = "💀";
+  arrow.projectile = "fatal_bonds";
 
   context.arrows.push(arrow);
 };

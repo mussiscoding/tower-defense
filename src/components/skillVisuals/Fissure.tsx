@@ -1,24 +1,33 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import type { SkillVisualRendererProps } from "./types";
+import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
+import { createVineWhipRenderer, VINE_H, VINE_W } from "./vineWhipRenderer";
 import "../SkillVisual.css";
 
-const Fissure: React.FC<SkillVisualRendererProps> = ({ visual, progress }) => {
-  const gameWidth = visual.width || 800;
-  // Diagonal length so the line reaches the edge at any angle
-  const lineWidth = Math.sqrt(gameWidth * gameWidth + 600 * 600);
-  const angleDeg = (visual.angle || 0) * (180 / Math.PI);
+// Vine Whip ("fissure" style): a canvas over the field with its own animation loop.
+const Fissure: React.FC<SkillVisualRendererProps> = ({ visual }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    const draw = createVineWhipRenderer(visual);
+    let raf = 0;
+    const tick = () => {
+      draw(ctx, Date.now());
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [visual]);
+
   return (
-    <div
-      className="splash-fissure-line"
-      style={{
-        left: `${visual.centerX}px`,
-        top: `${visual.centerY - visual.radius}px`,
-        width: `${lineWidth}px`,
-        height: `${visual.radius * 2}px`,
-        opacity: 1 - progress,
-        transformOrigin: `0% 50%`,
-        transform: `rotate(${angleDeg}deg)`,
-      }}
+    <canvas
+      ref={canvasRef}
+      className="vine-whip"
+      width={VINE_W}
+      height={VINE_H}
+      style={{ width: GAME_DIMENSIONS.WIDTH, height: GAME_DIMENSIONS.HEIGHT }}
     />
   );
 };

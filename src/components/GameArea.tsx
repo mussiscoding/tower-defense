@@ -10,7 +10,7 @@ import { useEffect, useRef, useCallback } from "react";
 import Enemy from "./Enemy";
 import Castle from "./Castle";
 import Defender from "./Defender";
-import Arrow from "./Arrow";
+import ProjectileLayer from "./ProjectileLayer";
 import GoldPopup from "./GoldPopup";
 import XpPopup from "./XpPopup";
 import SkillVisualComponent from "./SkillVisual";
@@ -45,7 +45,6 @@ import {
   processLandMines,
   processFlowers,
   processMadness,
-  getArrowProgress,
   processArrowImpacts,
   handleEnemyDeath,
   processGuardianKill,
@@ -855,21 +854,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
           );
         })}
 
-        {entities.arrows.map((arrow) => {
-          const progress = getArrowProgress(arrow, Date.now());
-          return (
-            <Arrow
-              key={arrow.id}
-              startX={arrow.startX}
-              startY={arrow.startY}
-              endX={arrow.endX}
-              endY={arrow.endY}
-              progress={progress}
-              elementType={arrow.elementType}
-              emoji={arrow.emoji}
-            />
-          );
-        })}
+        <ProjectileLayer arrows={entities.arrows} />
 
         {entities.enemies.map((enemy) => (
           <Enemy
@@ -961,11 +946,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         ))}
 
         {entities.snowBanks?.map((snowBank) => (
-          <SnowBankEffect
-            key={snowBank.id}
-            snowBank={snowBank}
-            currentTime={Date.now()}
-          />
+          <SnowBankEffect key={snowBank.id} snowBank={snowBank} />
         ))}
 
         {entities.landMines?.map((mine) => (

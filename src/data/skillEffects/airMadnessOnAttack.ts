@@ -75,7 +75,7 @@ export const fireMadnessArrows = (
       target.id,
       [madnessHitEffect],
     );
-    arrow.emoji = "💜";
+    arrow.projectile = "madness";
     arrow.damageOverride = 0; // Madness arrows deal no direct damage
     arrow.sourceDefenderId = defender.id;
 
