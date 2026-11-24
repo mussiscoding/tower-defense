@@ -5,6 +5,7 @@ import type { ElementType } from "../data/elements";
 import { getSkillStatesForElement } from "../utils/skillUtils";
 import { getSkillById } from "../utils/skills";
 import { formatNumber } from "../utils/formatNumber";
+import GoldIcon from "./GoldIcon";
 
 // Skills with a src/assets/skill-icons/<skill id>.svg show it; the rest show their number.
 const SKILL_ICON_URLS: Record<string, string> = Object.fromEntries(
@@ -149,7 +150,7 @@ const SkillsRow: React.FC<SkillsRowProps> = ({
 
                     {state !== "purchased" && (
                       <div className="skill-popup-cost">
-                        💰 {formatNumber(skill.cost)}
+                        <GoldIcon /> {formatNumber(skill.cost)}
                       </div>
                     )}
 

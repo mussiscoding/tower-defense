@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { achievementMap } from "../data/achievements";
 import { formatNumber } from "../utils/formatNumber";
 import "./AchievementPopup.css";
+import GoldIcon from "./GoldIcon";
 
 interface AchievementPopupProps {
   achievementId: string;
@@ -36,7 +37,7 @@ const AchievementPopup: React.FC<AchievementPopupProps> = ({
           <div className="achievement-popup-name">{def.name}</div>
           <div className="achievement-popup-desc">{def.description}</div>
         </div>
-        <div className="achievement-popup-reward">💰 {formatNumber(def.reward)}</div>
+        <div className="achievement-popup-reward"><GoldIcon /> {formatNumber(def.reward)}</div>
       </div>
     </div>
   );

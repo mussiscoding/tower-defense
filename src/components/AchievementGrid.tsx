@@ -3,6 +3,7 @@ import type { GameState } from "../types/GameStateSlices";
 import { achievements, type AchievementDef } from "../data/achievements";
 import { formatNumber } from "../utils/formatNumber";
 import "./AchievementGrid.css";
+import GoldIcon from "./GoldIcon";
 
 interface AchievementGridProps {
   state: GameState;
@@ -208,7 +209,7 @@ const AchievementGrid: React.FC<AchievementGridProps> = ({ state }) => {
             )}
             {!unlocked && !isHidden && (
               <div className="achievement-tooltip-reward">
-                Reward: 💰 {formatNumber(def.reward)}
+                Reward: <GoldIcon /> {formatNumber(def.reward)}
               </div>
             )}
             {progress && progress.current > 0 && !unlocked && (

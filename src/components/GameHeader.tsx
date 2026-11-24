@@ -3,6 +3,7 @@ import type { GameState } from "../types/GameStateSlices";
 import { formatNumber } from "../utils/formatNumber";
 import { WAVE_BASE_HP, WAVE_GROWTH_RATE } from "../utils/gameLogic/waveGenerator";
 import "./GameHeader.css";
+import GoldIcon from "./GoldIcon";
 
 const getWaveStats = (level: number) => {
   const hp = Math.floor(WAVE_BASE_HP * Math.pow(WAVE_GROWTH_RATE, level - 1));
@@ -40,7 +41,7 @@ const GameHeader: React.FC<GameHeaderProps> = ({
   return (
     <header className="game-header">
       <div className="header-stat">
-        <span className="stat-icon">💰</span>
+        <span className="stat-icon"><GoldIcon /></span>
         <span className="stat-label">Gold:</span>
         <span className="stat-value gold-value">{formatNumber(core.gold)}</span>
       </div>
@@ -74,7 +75,7 @@ const GameHeader: React.FC<GameHeaderProps> = ({
           +
         </button>
         <span className="wave-info">
-          💰 {formatNumber(currentStats.gold)} / ❤️ {formatNumber(currentStats.hp)}
+          <GoldIcon /> {formatNumber(currentStats.gold)} / ❤️ {formatNumber(currentStats.hp)}
         </span>
         {tooltipInfo && (
           <div
@@ -82,7 +83,7 @@ const GameHeader: React.FC<GameHeaderProps> = ({
             style={{ left: tooltipInfo.x, top: tooltipInfo.y }}
           >
             <div className="level-tooltip-title">Level {tooltipInfo.level}</div>
-            <div className="level-tooltip-stat">💰 {formatNumber(getWaveStats(tooltipInfo.level).gold)}</div>
+            <div className="level-tooltip-stat"><GoldIcon /> {formatNumber(getWaveStats(tooltipInfo.level).gold)}</div>
             <div className="level-tooltip-stat">❤️ {formatNumber(getWaveStats(tooltipInfo.level).hp)}</div>
           </div>
         )}

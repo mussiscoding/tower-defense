@@ -19,6 +19,7 @@ import { tryUnlockAchievement } from "../utils/achievementUtils";
 import AchievementGrid from "./AchievementGrid";
 import "./GameSidebar.css";
 import Mages from "./Mages";
+import GoldIcon from "./GoldIcon";
 
 type SidebarTab = "mages" | "stats";
 
@@ -298,7 +299,7 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
               <span className="stat-value">{formatNumber(core.totalEnemiesKilled)}</span>
             </div>
             <div className="stat-row">
-              <span className="stat-icon">💰</span>
+              <span className="stat-icon"><GoldIcon /></span>
               <span className="stat-label">Total Gold Earned:</span>
               <span className="stat-value">{formatNumber(core.totalGoldEarned)}</span>
             </div>

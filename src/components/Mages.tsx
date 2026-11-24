@@ -20,6 +20,19 @@ import {
 } from "../utils/starSystem";
 import { getBaseDamageWithLevelBonus } from "../data/elements";
 import SkillsRow from "./SkillsRow";
+import GoldIcon from "./GoldIcon";
+import hatFire from "../assets/ui-icons/hat_fire.svg";
+import hatIce from "../assets/ui-icons/hat_ice.svg";
+import hatEarth from "../assets/ui-icons/hat_earth.svg";
+import hatAir from "../assets/ui-icons/hat_air.svg";
+import castleIcon from "../assets/ui-icons/castle.svg";
+
+const ELEMENT_HATS: Record<ElementType, string> = {
+  fire: hatFire,
+  ice: hatIce,
+  earth: hatEarth,
+  air: hatAir,
+};
 
 
 interface MagesProps {
@@ -48,9 +61,7 @@ const Mages: React.FC<MagesProps> = ({
   forceElement = null,
 }) => {
   const defaultProgress: MageProgress = { stars: 1, tier: "initiate" };
-  const [selectedElement, setSelectedElement] = useState<ElementType | "general" | null>(
-    null
-  );
+  const [selectedElement, setSelectedElement] = useState<ElementType | "general">("fire");
   const [elementTab, setElementTab] = useState<"stats" | "shop">("shop");
 
   useEffect(() => {
@@ -109,10 +120,6 @@ const Mages: React.FC<MagesProps> = ({
     return elementType.charAt(0).toUpperCase() + elementType.slice(1);
   };
 
-  const handleElementClick = (elementType: ElementType) => {
-    setSelectedElement(elementType);
-  };
-
   const handlePurchaseMage = (elementType: ElementType) => {
     if (onPurchaseMage) {
       onPurchaseMage(elementType);
@@ -122,12 +129,6 @@ const Mages: React.FC<MagesProps> = ({
   const navButtons = (
     <div className="element-detail-header">
       <div className="element-nav-buttons">
-        <button
-          className="element-nav-btn"
-          onClick={() => setSelectedElement(null)}
-        >
-          X
-        </button>
         {(["fire", "ice", "earth", "air"] as const).map((el) => (
           <button
             key={el}
@@ -135,7 +136,7 @@ const Mages: React.FC<MagesProps> = ({
             onClick={() => setSelectedElement(el)}
             disabled={selectedElement === el}
           >
-            {el.charAt(0).toUpperCase()}
+            <img className="element-nav-icon" src={ELEMENT_HATS[el]} alt={el} />
           </button>
         ))}
         <button
@@ -143,7 +144,7 @@ const Mages: React.FC<MagesProps> = ({
           onClick={() => setSelectedElement("general")}
           disabled={selectedElement === "general"}
         >
-          🖱️
+          <img className="element-nav-icon" src={castleIcon} alt="General" />
         </button>
       </div>
     </div>
@@ -173,7 +174,7 @@ const Mages: React.FC<MagesProps> = ({
               onClick={() => canAffordCastle && onPurchaseUpgrade?.(castleMaxHpUpgrade.id)}
             >
               <h5 className="shop-item-name">
-                Fortify Castle - 💰{formatNumber(castleCost)}
+                Fortify Castle - <GoldIcon />{formatNumber(castleCost)}
               </h5>
               <p className="shop-item-description">
                 5x castle max HP ({formatNumber(maxCastleHealth)} → {formatNumber(nextMaxHp)})
@@ -185,7 +186,7 @@ const Mages: React.FC<MagesProps> = ({
               onClick={() => canAffordEmpower && onPurchaseUpgrade?.(empowerClickUpgrade.id)}
             >
               <h5 className="shop-item-name">
-                Empower Click - 💰{formatNumber(empowerCost)}
+                Empower Click - <GoldIcon />{formatNumber(empowerCost)}
               </h5>
               <p className="shop-item-description">
                 Set click damage to half your strongest mage's damage ({formatNumber(Math.floor(strongestDamage / 2))})
@@ -197,345 +198,279 @@ const Mages: React.FC<MagesProps> = ({
     );
   }
 
-  if (selectedElement) {
-    const elementData = elements[selectedElement];
+  const elementData = elements[selectedElement];
 
-    // Get all purchased skills that unlock with this element
-    const purchasedSkillsForElement = allSkills.filter((skill) => {
-      // Check if skill has unlock requirement for this element AND is purchased
-      const hasElementRequirement =
-        skill.unlockRequirements[selectedElement] !== undefined;
-      const isPurchased = purchases[skill.id] > 0;
-      const hasStats = skill.statName && skill.statValue;
+  // Get all purchased skills that unlock with this element
+  const purchasedSkillsForElement = allSkills.filter((skill) => {
+    // Check if skill has unlock requirement for this element AND is purchased
+    const hasElementRequirement =
+      skill.unlockRequirements[selectedElement] !== undefined;
+    const isPurchased = purchases[skill.id] > 0;
+    const hasStats = skill.statName && skill.statValue;
 
-      return hasElementRequirement && isPurchased && hasStats;
-    });
+    return hasElementRequirement && isPurchased && hasStats;
+  });
 
-    // Create abilities object dynamically from skills
-    const currentAbilities: Record<string, string | number> = {};
-    purchasedSkillsForElement.forEach((skill) => {
-      if (skill.statName && skill.statValue) {
-        const value =
-          typeof skill.statValue === "function"
-            ? skill.statValue(purchases)
-            : skill.statValue;
-        currentAbilities[skill.statName] = value;
-      }
-    });
-    return (
-      <div className="mages-container" style={getElementThemeStyle(selectedElement)}>
-        {navButtons}
+  // Create abilities object dynamically from skills
+  const currentAbilities: Record<string, string | number> = {};
+  purchasedSkillsForElement.forEach((skill) => {
+    if (skill.statName && skill.statValue) {
+      const value =
+        typeof skill.statValue === "function"
+          ? skill.statValue(purchases)
+          : skill.statValue;
+      currentAbilities[skill.statName] = value;
+    }
+  });
+  return (
+    <div className="mages-container" style={getElementThemeStyle(selectedElement)}>
+      {navButtons}
 
-        <div className="element-detail-content">
-          {/* Element Header with Icon and Name */}
-          <div className="element-detail-header">
-            <div
-              className="element-icon-large"
-              style={{ backgroundColor: getElementColor(selectedElement) }}
-            >
-              {selectedElement.charAt(0).toUpperCase()}
-            </div>
-            <div className="element-detail-info">
-              <h2>{getElementName(selectedElement)}</h2>
-              <div className="element-level">Level {elementData.level}</div>
-              {mageProgress && (
-                <div
-                  className="element-stars"
-                  style={{ color: getRankColor(mageProgress[selectedElement].tier) }}
-                >
-                  {"★".repeat(mageProgress[selectedElement].stars)}
-                  {"☆".repeat(5 - mageProgress[selectedElement].stars)}
-                  {" "}{getRankName(mageProgress[selectedElement].tier)}
-                </div>
-              )}
-              <div className="element-xp-bar">
-                <div
-                  className="xp-progress"
-                  style={{
-                    width: `${getXPProgress(elementData)}%`,
-                    backgroundColor: getElementColor(selectedElement),
-                  }}
-                />
+      <div className="element-detail-content">
+        {/* Element Header with Icon and Name */}
+        <div className="element-detail-header">
+          <div className="element-detail-info">
+            <h2>{getElementName(selectedElement)}</h2>
+            <div className="element-level">Level {elementData.level}</div>
+            {mageProgress && (
+              <div
+                className="element-stars"
+                style={{ color: getRankColor(mageProgress[selectedElement].tier) }}
+              >
+                {"★".repeat(mageProgress[selectedElement].stars)}
+                {"☆".repeat(5 - mageProgress[selectedElement].stars)}
+                {" "}{getRankName(mageProgress[selectedElement].tier)}
               </div>
-            </div>
-          </div>
-
-          {/* Element Tab Navigation */}
-          <div className="element-tabs">
-            <button
-              className={`element-tab-button ${
-                elementTab === "shop" ? "active" : ""
-              }`}
-              onClick={() => setElementTab("shop")}
-            >
-              🛒 Shop
-            </button>
-            <button
-              className={`element-tab-button ${
-                elementTab === "stats" ? "active" : ""
-              }`}
-              onClick={() => setElementTab("stats")}
-            >
-              📊 Stats
-            </button>
-          </div>
-
-          {elementTab === "stats" && (
-            <>
-              <div className="element-detail-stats">
-                <div className="stat-grid">
-                  <div className="stat-item">
-                    <span className="stat-label">Base Damage:</span>
-                    <span className="stat-value">
-                      {getBaseDamageWithLevelBonus(selectedElement, elementData.level)}
-                    </span>
-                  </div>
-                  <div className="stat-item">
-                    <span className="stat-label">Star Multiplier:</span>
-                    <span className="stat-value">
-                      {formatNumber(getStarDamageMultiplier(mageProgress?.[selectedElement] ?? defaultProgress))}x
-                    </span>
-                  </div>
-                  <div className="stat-item">
-                    <span className="stat-label">Effective Damage:</span>
-                    <span className="stat-value">
-                      {formatNumber(elementData.baseStats.damage)}
-                    </span>
-                  </div>
-                  <div className="stat-item">
-                    <span className="stat-label">Attack Speed:</span>
-                    <span className="stat-value">
-                      {elementData.baseStats.attackSpeed.toFixed(1)}
-                    </span>
-                  </div>
-                  <div className="stat-item">
-                    <span className="stat-label">Range:</span>
-                    <span className="stat-value">
-                      {elementData.baseStats.range}
-                    </span>
-                  </div>
-                  {/* Dynamically display purchased skill stats */}
-                  {Object.entries(currentAbilities).map(
-                    ([statName, statValue], index) => (
-                      <div
-                        key={statName}
-                        className={`stat-item ${
-                          index === Object.entries(currentAbilities).length - 1
-                            ? "stat-item-last"
-                            : ""
-                        }`}
-                      >
-                        <span className="stat-label">{statName}:</span>
-                        <span className="stat-value">{statValue}</span>
-                      </div>
-                    )
-                  )}
-
-                  <div className="stat-separator"></div>
-
-                  <div className="stat-item">
-                    <span className="stat-label">Total XP:</span>
-                    <span className="stat-value">{formatNumber(elementData.xp)}</span>
-                  </div>
-                  <div className="stat-item">
-                    <span className="stat-label">Next Level At:</span>
-                    <span className="stat-value">
-                      {formatNumber(getXPForLevel(elementData.level + 1))}
-                    </span>
-                  </div>
-                  <div className="stat-item">
-                    <span className="stat-label">Remaining XP:</span>
-                    <span className="stat-value">
-                      {formatNumber(getXPForLevel(elementData.level + 1) - elementData.xp)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-
-          {elementTab === "shop" && (
-            <div className="element-shop-section">
-              {/* Skills Row */}
-              <SkillsRow
-                elementType={selectedElement}
-                elements={elements}
-                currentGold={currentGold}
-                purchases={purchases}
-                onPurchaseSkill={onPurchaseSkill}
+            )}
+            <div className="element-xp-bar">
+              <div
+                className="xp-progress"
+                style={{
+                  width: `${getXPProgress(elementData)}%`,
+                  backgroundColor: getElementColor(selectedElement),
+                }}
               />
+            </div>
+          </div>
+        </div>
 
-              {/* Mage Purchase / Merge */}
-              {(() => {
-                const progress = mageProgress?.[selectedElement] ?? defaultProgress;
-                const magesOnField = defenders.filter(
-                  (d) => d.type === selectedElement
-                ).length;
-                const isMerge = magesOnField >= 2;
-                const cost = isMerge ? getStarUpgradeCost(progress) : getTrainMageCost(progress);
-                const canAfford = currentGold >= cost;
-                const canBuyMore = canPurchaseMoreStars(progress);
-                const canPurchase = canAfford && canBuyMore;
-                const nextTotal = getTotalStars(progress) + 1;
-                const nextStars = ((nextTotal - 1) % 5) + 1;
-                const nextRank = getNextRankName(nextTotal);
-                const nextColor = getRankColor(progressFromTotalStars(nextTotal).tier);
+        {/* Element Tab Navigation */}
+        <div className="element-tabs">
+          <button
+            className={`element-tab-button ${
+              elementTab === "shop" ? "active" : ""
+            }`}
+            onClick={() => setElementTab("shop")}
+          >
+            🛒 Shop
+          </button>
+          <button
+            className={`element-tab-button ${
+              elementTab === "stats" ? "active" : ""
+            }`}
+            onClick={() => setElementTab("stats")}
+          >
+            📊 Stats
+          </button>
+        </div>
 
-                return (
-                  <div
-                    className={`shop-item shop-item-buy-mage ${!canPurchase ? "disabled" : ""}`}
-                    onClick={() =>
-                      canPurchase && handlePurchaseMage(selectedElement)
-                    }
-                  >
-                    <div className="shop-item-row">
-                      {isMerge ? (
-                        <div className="merge-preview" style={{ color: nextColor }}>
-                          <span className="merge-stars">{"★".repeat(nextStars)}</span>
-                          <span className="merge-rank">{nextRank}</span>
-                        </div>
-                      ) : (
-                        <div
-                          className="mage-preview"
-                          style={{ backgroundColor: getElementColor(selectedElement) }}
-                        >
-                          {selectedElement.charAt(0).toUpperCase()}
-                        </div>
-                      )}
-                      <div className="shop-item-text">
-                        <h5 className="shop-item-name">
-                          {isMerge ? `Become ${nextRank} ${nextStars}` : `Train ${getRankName(progress.tier)} ${progress.stars}`}
-                        </h5>
-                        <span className="shop-item-cost">💰{formatNumber(cost)}</span>
-                      </div>
+        {elementTab === "stats" && (
+          <>
+            <div className="element-detail-stats">
+              <div className="stat-grid">
+                <div className="stat-item">
+                  <span className="stat-label">Base Damage:</span>
+                  <span className="stat-value">
+                    {getBaseDamageWithLevelBonus(selectedElement, elementData.level)}
+                  </span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-label">Star Multiplier:</span>
+                  <span className="stat-value">
+                    {formatNumber(getStarDamageMultiplier(mageProgress?.[selectedElement] ?? defaultProgress))}x
+                  </span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-label">Effective Damage:</span>
+                  <span className="stat-value">
+                    {formatNumber(elementData.baseStats.damage)}
+                  </span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-label">Attack Speed:</span>
+                  <span className="stat-value">
+                    {elementData.baseStats.attackSpeed.toFixed(1)}
+                  </span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-label">Range:</span>
+                  <span className="stat-value">
+                    {elementData.baseStats.range}
+                  </span>
+                </div>
+                {/* Dynamically display purchased skill stats */}
+                {Object.entries(currentAbilities).map(
+                  ([statName, statValue], index) => (
+                    <div
+                      key={statName}
+                      className={`stat-item ${
+                        index === Object.entries(currentAbilities).length - 1
+                          ? "stat-item-last"
+                          : ""
+                      }`}
+                    >
+                      <span className="stat-label">{statName}:</span>
+                      <span className="stat-value">{statValue}</span>
                     </div>
-                    {!canBuyMore && (
-                      <p className="shop-item-description">Max rank reached!</p>
-                    )}
-                  </div>
-                );
-              })()}
+                  )
+                )}
 
-              {/* Element-specific upgrades */}
-              {allUpgrades
-                .filter((item) => {
-                  const matchesElement = item.id.startsWith(selectedElement);
+                <div className="stat-separator"></div>
 
-                  const hasPrerequisite =
-                    !item.prerequisiteSkill ||
-                    (purchases[item.prerequisiteSkill] || 0) > 0;
+                <div className="stat-item">
+                  <span className="stat-label">Total XP:</span>
+                  <span className="stat-value">{formatNumber(elementData.xp)}</span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-label">Next Level At:</span>
+                  <span className="stat-value">
+                    {formatNumber(getXPForLevel(elementData.level + 1))}
+                  </span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-label">Remaining XP:</span>
+                  <span className="stat-value">
+                    {formatNumber(getXPForLevel(elementData.level + 1) - elementData.xp)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
 
-                  // Hide maxed-out upgrades (requiredStars returns 999+ when at max purchases)
-                  const purchaseCount = purchases[item.id] || 0;
-                  const starsRequired = getUpgradeRequiredStars(item, purchaseCount);
-                  const isMaxed = starsRequired >= UPGRADE_MAXED_STARS;
+        {elementTab === "shop" && (
+          <div className="element-shop-section">
+            {/* Skills Row */}
+            <SkillsRow
+              elementType={selectedElement}
+              elements={elements}
+              currentGold={currentGold}
+              purchases={purchases}
+              onPurchaseSkill={onPurchaseSkill}
+            />
 
-                  return matchesElement && hasPrerequisite && !isMaxed;
-                })
-                .map((item) => {
-                  const purchaseCount = purchases[item.id] || 0;
-                  const totalStars = mageProgress
-                    ? getTotalStars(mageProgress[selectedElement])
-                    : 1;
-                  const starsNeeded = getUpgradeRequiredStars(item, purchaseCount);
-                  const starLocked = starsNeeded > 0 && totalStars < starsNeeded;
+            {/* Mage Purchase / Merge */}
+            {(() => {
+              const progress = mageProgress?.[selectedElement] ?? defaultProgress;
+              const magesOnField = defenders.filter(
+                (d) => d.type === selectedElement
+              ).length;
+              const isMerge = magesOnField >= 2;
+              const cost = isMerge ? getStarUpgradeCost(progress) : getTrainMageCost(progress);
+              const canAfford = currentGold >= cost;
+              const canBuyMore = canPurchaseMoreStars(progress);
+              const canPurchase = canAfford && canBuyMore;
+              const nextTotal = getTotalStars(progress) + 1;
+              const nextStars = ((nextTotal - 1) % 5) + 1;
+              const nextRank = getNextRankName(nextTotal);
+              const nextColor = getRankColor(progressFromTotalStars(nextTotal).tier);
 
-                  if (starLocked) {
-                    const rankNeeded = getRankName(progressFromTotalStars(starsNeeded).tier);
-                    return (
-                      <div
-                        key={item.id}
-                        className="shop-item disabled"
-                      >
-                        <h5 className="shop-item-name">
-                          {item.name} - 🔒
-                        </h5>
-                        <p className="shop-item-description">
-                          Unlocks at {rankNeeded}
-                        </p>
-                      </div>
-                    );
+              return (
+                <div
+                  className={`shop-item shop-item-buy-mage ${!canPurchase ? "disabled" : ""}`}
+                  onClick={() =>
+                    canPurchase && handlePurchaseMage(selectedElement)
                   }
+                >
+                  <div className="shop-item-row">
+                    {isMerge ? (
+                      <div className="merge-preview" style={{ color: nextColor }}>
+                        <span className="merge-stars">{"★".repeat(nextStars)}</span>
+                        <span className="merge-rank">{nextRank}</span>
+                      </div>
+                    ) : (
+                      <div
+                        className="mage-preview"
+                        style={{ backgroundColor: getElementColor(selectedElement) }}
+                      >
+                        {selectedElement.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="shop-item-text">
+                      <h5 className="shop-item-name">
+                        {isMerge ? `Become ${nextRank} ${nextStars}` : `Train ${getRankName(progress.tier)} ${progress.stars}`}
+                      </h5>
+                      <span className="shop-item-cost"><GoldIcon />{formatNumber(cost)}</span>
+                    </div>
+                  </div>
+                  {!canBuyMore && (
+                    <p className="shop-item-description">Max rank reached!</p>
+                  )}
+                </div>
+              );
+            })()}
 
-                  const cost = getCurrentPrice(item, purchases);
-                  const canAfford = currentGold >= cost;
+            {/* Element-specific upgrades */}
+            {allUpgrades
+              .filter((item) => {
+                const matchesElement = item.id.startsWith(selectedElement);
+
+                const hasPrerequisite =
+                  !item.prerequisiteSkill ||
+                  (purchases[item.prerequisiteSkill] || 0) > 0;
+
+                // Hide maxed-out upgrades (requiredStars returns 999+ when at max purchases)
+                const purchaseCount = purchases[item.id] || 0;
+                const starsRequired = getUpgradeRequiredStars(item, purchaseCount);
+                const isMaxed = starsRequired >= UPGRADE_MAXED_STARS;
+
+                return matchesElement && hasPrerequisite && !isMaxed;
+              })
+              .map((item) => {
+                const purchaseCount = purchases[item.id] || 0;
+                const totalStars = mageProgress
+                  ? getTotalStars(mageProgress[selectedElement])
+                  : 1;
+                const starsNeeded = getUpgradeRequiredStars(item, purchaseCount);
+                const starLocked = starsNeeded > 0 && totalStars < starsNeeded;
+                const cost = getCurrentPrice(item, purchases);
+
+                if (starLocked) {
+                  const rankNeeded = getRankName(progressFromTotalStars(starsNeeded).tier);
                   return (
                     <div
                       key={item.id}
-                      className={`shop-item ${!canAfford ? "disabled" : ""}`}
-                      onClick={() => canAfford && onPurchaseUpgrade?.(item.id)}
+                      className="shop-item disabled"
                     >
                       <h5 className="shop-item-name">
-                        {item.name} - 💰{formatNumber(cost)}
+                        {item.name} - <GoldIcon />{formatNumber(cost)}
                       </h5>
                       <p className="shop-item-description">
-                        {item.description}
+                        Unlocks at {rankNeeded}
                       </p>
                     </div>
                   );
-                })}
+                }
 
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="mages-container">
-      <h2>Mages</h2>
-      <div className="elements-overview">
-        {Object.entries(elements).map(([elementType, elementData]) => (
-          <div
-            key={elementType}
-            className="element-card clickable"
-            onClick={() => handleElementClick(elementType as ElementType)}
-          >
-            <div className="element-header">
-              <div
-                className="element-icon"
-                style={{
-                  backgroundColor: getElementColor(elementType as ElementType),
-                }}
-              >
-                {elementType.charAt(0).toUpperCase()}
-              </div>
-              <div className="element-info">
-                <h3>{getElementName(elementType as ElementType)}</h3>
-                <div className="element-level">Level {elementData.level}</div>
-                {mageProgress && (
+                const canAfford = currentGold >= cost;
+                return (
                   <div
-                    className="element-stars"
-                    style={{ color: getRankColor(mageProgress[elementType as ElementType].tier) }}
+                    key={item.id}
+                    className={`shop-item ${!canAfford ? "disabled" : ""}`}
+                    onClick={() => canAfford && onPurchaseUpgrade?.(item.id)}
                   >
-                    {"★".repeat(mageProgress[elementType as ElementType].stars)}
-                    {"☆".repeat(5 - mageProgress[elementType as ElementType].stars)}
+                    <h5 className="shop-item-name">
+                      {item.name} - <GoldIcon />{formatNumber(cost)}
+                    </h5>
+                    <p className="shop-item-description">
+                      {item.description}
+                    </p>
                   </div>
-                )}
-              </div>
-            </div>
+                );
+              })}
 
-            <div className="xp-section">
-              <div className="xp-bar-container">
-                <div className="xp-bar">
-                  <div
-                    className="xp-progress"
-                    style={{
-                      width: `${getXPProgress(elementData)}%`,
-                      backgroundColor: getElementColor(
-                        elementType as ElementType
-                      ),
-                    }}
-                  />
-                </div>
-                <div className="xp-tooltip">
-                  XP: {elementData.xp} / {getXPForLevel(elementData.level + 1)}
-                </div>
-              </div>
-            </div>
           </div>
-        ))}
+        )}
       </div>
     </div>
   );

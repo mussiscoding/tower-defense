@@ -1,5 +1,6 @@
 import { formatNumber } from "../utils/formatNumber";
 import "./GoldPopup.css";
+import GoldIcon from "./GoldIcon";
 
 interface GoldPopupProps {
   id: string;
@@ -19,7 +20,7 @@ const GoldPopup: React.FC<GoldPopupProps> = ({ x, y, amount, onComplete }) => {
       }}
       onAnimationEnd={onComplete}
     >
-      +{formatNumber(amount)} 💰
+      +{formatNumber(amount)} <GoldIcon />
     </div>
   );
 };

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Skill icons: 11x11 pixel maps -> src/assets/skill-icons/<skill id>.svg.
+"""Pixel icons: 11x11 skill maps -> src/assets/skill-icons/<skill id>.svg, and
+square UI maps (any size) -> src/assets/ui-icons/<name>.svg.
 
 Each map is 11 rows of 11 chars, '.' for empty, other chars keyed in C (all
 from palette.md). Keep a 1-pixel empty border: the dark outline is added
@@ -13,6 +14,7 @@ from pathlib import Path
 from PIL import Image
 
 OUT = Path(__file__).resolve().parents[4] / "src/assets/skill-icons"
+UI_OUT = OUT.parent / "ui-icons"
 
 OUTLINE = "#1a1010"
 C = {
@@ -385,7 +387,63 @@ ICONS = {
 }
 
 
-def to_svg(rows):
+# ── UI icons ───────────────────────────────────────────────────────────────
+# Show at 2 screen px per pixel: the 10x10 coin at 20px, 11x11 icons at 22px.
+
+COIN = [  # 10x10 at 20px: rim shadow, shine, engraved inner ring
+    "..........",
+    "...YYYY...",
+    "..YHHYYS..",
+    ".YHYSSYYS.",
+    ".YHSYYSYS.",
+    ".YYSYYSYS.",
+    ".YYYSSYSS.",
+    "..YYYYSS..",
+    "...SSSS...",
+    "..........",
+]
+
+CASTLE = [  # general tab: crenellated keep with a gate (a pair of windows reads as a face)
+    "...........",
+    ".m.m.m.m.m.",
+    ".mmmmmmmmm.",
+    ".gmmmmmmmm.",
+    ".gmmmmmmmm.",
+    ".gmmmmmmmm.",
+    ".gmmmsmmmm.",
+    ".gmmsssmmm.",
+    ".gmmsssmmm.",
+    ".sssssssss.",
+    "...........",
+]
+
+# Wizard hat: a = light, b = main, c = dark; B = gold band.
+HAT = [
+    "...........",
+    "......aD...",
+    ".....abbc..",
+    ".....abc...",
+    "....abbc...",
+    "....abbbc..",
+    "...abbbbc..",
+    "...YYYYYY..",
+    ".aabbbbbbc.",
+    ".ccccccccc.",
+    "...........",
+]
+HAT_COLOURS = {  # from the mage recolour themes
+    "fire": {"a": "#ff8a1a", "b": "#d83a1a", "c": "#5a120c", "D": "#5a120c"},
+    "ice": {"a": "#bfe0ff", "b": "#6fa8e8", "c": "#22306a", "D": "#22306a"},
+    "earth": {"a": "#7cb050", "b": "#5a8a3a", "c": "#2a4a1a", "D": "#2a4a1a"},
+    "air": {"a": "#f4f4f8", "b": "#c8ccd8", "c": "#5a6878", "D": "#5a6878"},
+}
+
+UI_ICONS = {"coin": (COIN, None), "castle": (CASTLE, None)} | {
+    f"hat_{el}": (HAT, cols) for el, cols in HAT_COLOURS.items()
+}
+
+def to_svg(rows, colors=None):
+    colors = {**C, **(colors or {})}
     n = len(rows)
     filled = {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c != "."}
     outline = set()
@@ -398,7 +456,7 @@ def to_svg(rows):
     for x, y in outline:
         grid[y][x] = OUTLINE
     for x, y in filled:
-        grid[y][x] = C[rows[y][x]]
+        grid[y][x] = colors[rows[y][x]]
     rects = []
     for y in range(n):
         x = 0
@@ -449,6 +507,12 @@ def main():
             continue
         assert len(rows) == 11 and all(len(r) == 11 for r in rows), name
         (OUT / f"{name}.svg").write_text(to_svg(rows))
+    UI_OUT.mkdir(parents=True, exist_ok=True)
+    for name, (rows, colours) in UI_ICONS.items():
+        if only and name not in only:
+            continue
+        assert all(len(r) == len(rows) for r in rows), name
+        (UI_OUT / f"{name}.svg").write_text(to_svg(rows, colours))
     if preview:
         save_preview(preview)
 
