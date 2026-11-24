@@ -9,7 +9,7 @@ import { formatNumber } from "../utils/formatNumber";
 import { allUpgrades, castleMaxHpUpgrade, empowerClickUpgrade, getStrongestMageDamage, getUpgradeRequiredStars, UPGRADE_MAXED_STARS } from "../data/upgrades";
 import {
   getStarUpgradeCost,
-  getTrainMageCost,
+  getHireMageCost,
   canPurchaseMoreStars,
   getStarDamageMultiplier,
   getTotalStars,
@@ -359,16 +359,13 @@ const Mages: React.FC<MagesProps> = ({
               onPurchaseSkill={onPurchaseSkill}
             />
 
-            {/* Mage Purchase / Merge */}
+            {/* Hire the element's mage, then buy its stars */}
             {(() => {
               const progress = mageProgress?.[selectedElement] ?? defaultProgress;
-              const magesOnField = defenders.filter(
-                (d) => d.type === selectedElement
-              ).length;
-              const isMerge = magesOnField >= 2;
-              const cost = isMerge ? getStarUpgradeCost(progress) : getTrainMageCost(progress);
+              const hired = defenders.some((d) => d.type === selectedElement);
+              const cost = hired ? getStarUpgradeCost(progress) : getHireMageCost(progress);
               const canAfford = currentGold >= cost;
-              const canBuyMore = canPurchaseMoreStars(progress);
+              const canBuyMore = !hired || canPurchaseMoreStars(progress);
               const canPurchase = canAfford && canBuyMore;
               const nextTotal = getTotalStars(progress) + 1;
               const nextStars = ((nextTotal - 1) % 5) + 1;
@@ -383,22 +380,23 @@ const Mages: React.FC<MagesProps> = ({
                   }
                 >
                   <div className="shop-item-row">
-                    {isMerge ? (
+                    {hired ? (
                       <div className="merge-preview" style={{ color: nextColor }}>
                         <span className="merge-stars">{"★".repeat(nextStars)}</span>
                         <span className="merge-rank">{nextRank}</span>
                       </div>
                     ) : (
-                      <div
-                        className="mage-preview"
-                        style={{ backgroundColor: getElementColor(selectedElement) }}
-                      >
-                        {selectedElement.charAt(0).toUpperCase()}
-                      </div>
+                      <img
+                        className="mage-preview-hat"
+                        src={ELEMENT_HATS[selectedElement]}
+                        alt=""
+                      />
                     )}
                     <div className="shop-item-text">
                       <h5 className="shop-item-name">
-                        {isMerge ? `Become ${nextRank} ${nextStars}` : `Train ${getRankName(progress.tier)} ${progress.stars}`}
+                        {hired
+                          ? `Become ${nextRank} ${nextStars}`
+                          : `Hire ${getElementName(selectedElement)} Mage`}
                       </h5>
                       <span className="shop-item-cost"><GoldIcon />{formatNumber(cost)}</span>
                     </div>

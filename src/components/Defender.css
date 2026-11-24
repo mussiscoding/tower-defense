@@ -11,11 +11,14 @@
 }
 
 
-/* 80px frame + 8px particle margin (96 sprite px), drawn so the frame is 30px. */
+/* 80px frame + 8px particle margin (96 sprite px), drawn so the frame is 40px,
+   centred on the 40px defender box with the feet just below it. */
 .mage-sprite {
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
+  position: absolute;
+  left: -4px;
+  top: -11px;
+  width: 48px;
+  height: 48px;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
 }
 
@@ -30,10 +33,11 @@
 }
 
 .defender-stars-arc {
-  position: relative;
+  position: absolute;
+  left: 0;
+  top: 30px;
   width: 40px;
   height: 16px;
-  margin-top: -6px;
 }
 
 .defender-star {

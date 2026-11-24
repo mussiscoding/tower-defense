@@ -6,8 +6,8 @@ import { MAGE_FRAMES, ParticleSystem } from "./mageParticleEmitters";
 // coordinates: the 80px sprite plus an 8px margin for particles, in sprite pixels.
 const PAD = 8;
 const SIZE = 80 + PAD * 2;
-// The game shrinks the 80px sprite to 30px, so 3 sprite px ≈ 1 screen px.
-const PARTICLE_SCALE = 3;
+// The game draws the 80px sprite at 40px, so 2 sprite px = 1 screen px.
+const PARTICLE_SCALE = 2;
 
 const images = new Map<string, HTMLImageElement>();
 const loadImage = (src: string) => {

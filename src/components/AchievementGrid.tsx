@@ -103,7 +103,7 @@ const AchievementGrid: React.FC<AchievementGridProps> = ({ state }) => {
   const [tooltip, setTooltip] = useState<string | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const totalUnlocked = Object.keys(state.core.achievements).length;
+  const totalUnlocked = achievements.filter((a) => state.core.achievements[a.id]).length;
   const slots = getDisplaySlots(state);
 
   const tooltipWidth = 160; // matches width in CSS

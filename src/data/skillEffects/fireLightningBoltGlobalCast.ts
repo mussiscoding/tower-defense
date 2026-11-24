@@ -1,6 +1,6 @@
 import type { SkillContext } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
-import { MAGE_POSITIONS } from "../../constants/gameDimensions";
+import { MAGE_Y } from "../../constants/gameDimensions";
 
 // Fire Lightning Bolt - massive damage to highest HP enemy
 export const fireLightningBoltGlobalCast = (
@@ -25,7 +25,7 @@ export const fireLightningBoltGlobalCast = (
   context.lightningBolts.push({
     id: `lightning_${now}_${Math.random().toString(36).slice(2, 7)}`,
     sourceX: 55,
-    sourceY: MAGE_POSITIONS.fire.center,
+    sourceY: MAGE_Y.fire,
     targetX: target.x + 15,
     targetY: target.y + 15,
     startTime: now,

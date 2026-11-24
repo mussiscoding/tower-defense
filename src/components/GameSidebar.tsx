@@ -9,9 +9,9 @@ import {
   createUpgradeAnimation,
   createFloatingText,
 } from "../utils/gameLogic/uiUtils";
-import { GAME_DIMENSIONS, MAGE_POSITIONS } from "../constants/gameDimensions";
+import { GAME_DIMENSIONS, MAGE_Y } from "../constants/gameDimensions";
 import { purchaseSkillSliced } from "../utils/skillUtils";
-import { advanceStar, getStarUpgradeCost, getTrainMageCost, getTotalStars } from "../utils/starSystem";
+import { advanceStar, getStarUpgradeCost, getHireMageCost, getTotalStars } from "../utils/starSystem";
 import { recalculateElementDamage } from "../utils/gameLogic/mutations";
 import { formatNumber } from "../utils/formatNumber";
 
@@ -154,74 +154,37 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
   const handlePurchaseMage = (elementType: ElementType) => {
     const state = stateRef.current;
     const progress = state.core.mageProgress[elementType];
-    const magesOfType = state.entities.defenders.filter(
-      (d) => d.type === elementType
-    );
-    const count = magesOfType.length;
-    const cost = count >= 2 ? getStarUpgradeCost(progress) : getTrainMageCost(progress);
+    const mage = state.entities.defenders.find((d) => d.type === elementType);
+    const cost = mage ? getStarUpgradeCost(progress) : getHireMageCost(progress);
 
     if (state.core.gold < cost) return;
-
-    const positions = MAGE_POSITIONS[elementType];
-    const spawnX = GAME_DIMENSIONS.DEFENDER_SPAWN_X;
 
     state.core.gold -= cost;
     state.core.totalGoldSpent += cost;
 
-    if (count === 0) {
-      // First mage: place at center
+    if (!mage) {
       state.entities.defenders = [
         ...state.entities.defenders,
-        createDefender(spawnX, positions.center, elementType),
-      ];
-    } else if (count === 1) {
-      // Second mage: reposition existing to slot1, create new at slot2
-      magesOfType[0].y = positions.slot1;
-      state.entities.defenders = [
-        ...state.entities.defenders,
-        createDefender(spawnX, positions.slot2, elementType),
+        createDefender(GAME_DIMENSIONS.DEFENDER_SPAWN_X, MAGE_Y[elementType], elementType),
       ];
     } else {
-      // Merge: remove one, reposition survivor to center, advance star
+      // Star up: one mage per element, each purchase adds a star.
       state.core.totalMerges++;
-      const fromPositions = magesOfType.map((d) => ({ x: d.x, y: d.y }));
-      const toPosition = { x: spawnX, y: positions.center };
-
-      // Remove the second defender
-      state.entities.defenders = state.entities.defenders.filter(
-        (d) => d.id !== magesOfType[1].id
-      );
-      // Reposition survivor to center and reset attack state
-      magesOfType[0].y = positions.center;
-      magesOfType[0].skillCooldowns = {};
-      magesOfType[0].lastAttack = 0;
-
-      // Advance star
       const newProgress = advanceStar(progress);
       state.core.mageProgress[elementType] = newProgress;
+      recalculateElementDamage(state.core.elements, elementType, newProgress);
 
-      // Recalculate element damage with new star multiplier
-      recalculateElementDamage(
-        state.core.elements,
-        elementType,
-        newProgress
-      );
-
-      // Create merge animation
-      const mergeAnim: MergeAnimation = {
+      const starUp: MergeAnimation = {
         id: `merge_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         elementType,
-        fromPositions,
-        toPosition,
+        fromPositions: [],
+        toPosition: { x: mage.x, y: mage.y },
         startTime: Date.now(),
         duration: 1000,
         resultStars: newProgress.stars,
         resultTier: newProgress.tier,
       };
-      state.visuals.mergeAnimations = [
-        ...state.visuals.mergeAnimations,
-        mergeAnim,
-      ];
+      state.visuals.mergeAnimations = [...state.visuals.mergeAnimations, starUp];
     }
 
     state.core.purchases = {

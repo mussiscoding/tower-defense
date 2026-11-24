@@ -52,7 +52,7 @@ export const achievements: AchievementDef[] = [
   {
     id: "first_mage",
     name: "Apprentice Trainer",
-    description: "Train your first mage",
+    description: "Hire your first mage",
     icon: "🧙",
     reward: 100,
     category: "start",
@@ -99,7 +99,7 @@ export const achievements: AchievementDef[] = [
   {
     id: "first_merge",
     name: "Rising Star",
-    description: "Merge a mage for the first time",
+    description: "Give a mage its first extra star",
     icon: "⭐",
     reward: 500,
     category: "progression",
@@ -1144,17 +1144,6 @@ export const achievements: AchievementDef[] = [
     hidden: true,
     checkType: "event",
     check: () => true,
-  },
-  {
-    id: "fully_loaded",
-    name: "Fully Loaded",
-    description: "Have 8 mages on the board at once",
-    icon: "🏰",
-    reward: 500,
-    category: "hidden",
-    hidden: true,
-    checkType: "state",
-    check: (state) => state.entities.defenders.length >= 8,
   },
   {
     id: "gotta_catch_em_all",

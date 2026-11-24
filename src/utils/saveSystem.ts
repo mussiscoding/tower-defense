@@ -1,15 +1,15 @@
 import type { GameState } from "../types/GameStateSlices";
 import type { MageProgress } from "../types/GameState";
 import type { ElementType } from "../data/elements";
-import { getBaseDamageWithLevelBonus } from "../data/elements";
+import { getBaseDamageWithLevelBonus, elements as elementConfig } from "../data/elements";
 import {
   createInitialCoreState,
   createInitialEntityState,
   createInitialVisuals,
   createInitialMageProgress,
 } from "./initialState";
-import { progressFromTotalStars, getStarDamageMultiplier } from "./starSystem";
-import { MAGE_POSITIONS } from "../constants/gameDimensions";
+import { progressFromTotalStars, getStarDamageMultiplier, getHireMageCost } from "./starSystem";
+import { MAGE_Y } from "../constants/gameDimensions";
 
 const SAVE_KEY = "towerDefenseSave";
 
@@ -84,28 +84,24 @@ export const loadGame = (): GameState | null => {
       }
     });
 
-    // Migrate defenders: trim to max 2 per element and reposition to fixed slots
+    // One mage per element: drop extras (refunding their hire cost), put each
+    // in its row, and take attack speed from the current element config.
     let defenders = parsed.entities?.defenders ?? defaultEntities.defenders;
+    let refund = 0;
     elementTypes.forEach((et) => {
       const magesOfType = defenders.filter((d: { type: ElementType }) => d.type === et);
-      if (magesOfType.length > 2) {
-        // Keep only first 2
-        const toRemove = magesOfType.slice(2);
-        defenders = defenders.filter((d: { id: string }) => !toRemove.some((r: { id: string }) => r.id === d.id));
-      }
-      // Reposition to fixed slots
-      const remaining = defenders.filter((d: { type: ElementType }) => d.type === et);
-      if (remaining.length === 1) {
-        remaining[0].y = MAGE_POSITIONS[et].center;
-      } else if (remaining.length === 2) {
-        remaining[0].y = MAGE_POSITIONS[et].slot1;
-        remaining[1].y = MAGE_POSITIONS[et].slot2;
+      const extras = magesOfType.slice(1);
+      refund += extras.length * getHireMageCost(mageProgress[et]);
+      defenders = defenders.filter((d: { id: string }) => !extras.some((r: { id: string }) => r.id === d.id));
+      if (magesOfType[0]) {
+        magesOfType[0].y = MAGE_Y[et];
+        magesOfType[0].attackSpeed = elementConfig[et].baseStats.attackSpeed;
       }
     });
 
     const validatedState: GameState = {
       core: {
-        gold: parsed.core?.gold ?? defaultCore.gold,
+        gold: (parsed.core?.gold ?? defaultCore.gold) + refund,
         castleHealth: parsed.core?.castleHealth ?? defaultCore.castleHealth,
         maxCastleHealth: parsed.core?.maxCastleHealth ?? defaultCore.maxCastleHealth,
         timeSurvived: parsed.core?.timeSurvived ?? defaultCore.timeSurvived,

@@ -58,30 +58,26 @@ Returns next star position. Caps at 50 (Archon 5).
 | 20 | ~1.2 billion |
 | 50 | ~8.6 x 10^23 |
 
-### `getStarUpgradeCost(progress)` — merge cost
+### `getStarUpgradeCost(progress)` — next star
 ```
-floor(100 * 4^totalStars)
+floor(125 * 4^totalStars)
 ```
 | Stars | Cost |
 |-------|------|
-| 1 | 400 |
-| 2 | 1,600 |
-| 5 | 102,400 |
-| 10 | ~105M |
+| 1 | 500 |
+| 2 | 2,000 |
+| 5 | 128,000 |
+| 10 | ~131M |
 
-### `getTrainMageCost(progress)` — buy 2nd mage cost
+### `getHireMageCost(progress)` — hire the element's mage
 ```
 floor(100 * 4^(totalStars - 1))
 ```
-Always 1/4 of merge cost — ensures 2nd mage is affordable after merging.
+100 gold in a new game (1 star).
 
-## Merge Flow
+## One Mage Per Element
 
-1. Player has two mages of the same element (both at same star level)
-2. Pays merge cost: `getStarUpgradeCost(progress)`
-3. Both mages merge into one at `advanceStar(progress)`
-4. `recalculateElementDamage()` updates `baseStats.damage` with new star multiplier
-5. Player can then train a new 2nd mage at `getTrainMageCost(newProgress)`
+Each element has exactly one mage, at `MAGE_Y[element]`. The mage-shop button hires it, then each further purchase adds a star (`advanceStar`, `recalculateElementDamage`, a star-up burst via `mergeAnimations`; `totalMerges` counts star-ups). Saves with two mages of an element keep one and refund the other's hire cost.
 
 ## How Stars Affect Stats
 

@@ -16,25 +16,25 @@ export interface ElementDefinition {
 export const elements: Record<ElementType, ElementDefinition> = {
   fire: {
     name: "Fire",
-    baseStats: { damage: 9, attackSpeed: 0.45, range: 700 },
+    baseStats: { damage: 9, attackSpeed: 0.585, range: 700 },
     abilities: {},
     upgradeFactors: {},
   },
   ice: {
     name: "Ice",
-    baseStats: { damage: 8, attackSpeed: 0.5, range: 700 },
+    baseStats: { damage: 8, attackSpeed: 0.65, range: 700 },
     abilities: { slowEffect: 5, slowDuration: 3 },
     upgradeFactors: { slowEffect: 1.2 },
   },
   earth: {
     name: "Earth",
-    baseStats: { damage: 15, attackSpeed: 0.25, range: 700 },
+    baseStats: { damage: 15, attackSpeed: 0.325, range: 700 },
     abilities: { splashDamage: 20, splashRadius: 50 },
     upgradeFactors: { splashDamage: 1.4, splashRadius: 1.2 },
   },
   air: {
     name: "Air",
-    baseStats: { damage: 5, attackSpeed: 0.75, range: 700 },
+    baseStats: { damage: 5, attackSpeed: 0.975, range: 700 },
     abilities: {
       burstShots: 2,
       burstCooldown: 8,
