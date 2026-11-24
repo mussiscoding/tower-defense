@@ -2,6 +2,7 @@ import React from "react";
 import type { ActivePowerUp } from "../types/GameStateSlices";
 import { getPowerUpDef, getPowerUpColor } from "../data/powerups";
 import "./ActiveBuffsHUD.css";
+import PixelIcon from "./PixelIcon";
 
 interface ActiveBuffsHUDProps {
   activePowerUps: ActivePowerUp[];
@@ -37,7 +38,7 @@ const ActiveBuffsHUD: React.FC<ActiveBuffsHUDProps> = ({ activePowerUps }) => {
             className="buff-indicator"
             style={{ ["--glow-color" as string]: color }}
           >
-            <div className="buff-icon">{def.icon}</div>
+            <div className="buff-icon"><PixelIcon name={def.icon} size={22} /></div>
             <div className="buff-timer">{seconds}s</div>
             <div className="buff-tooltip">{tooltip}</div>
           </div>

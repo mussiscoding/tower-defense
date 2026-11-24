@@ -4,6 +4,7 @@ import { formatNumber } from "../utils/formatNumber";
 import { WAVE_BASE_HP, WAVE_GROWTH_RATE } from "../utils/gameLogic/waveGenerator";
 import "./GameHeader.css";
 import GoldIcon from "./GoldIcon";
+import PixelIcon from "./PixelIcon";
 
 const getWaveStats = (level: number) => {
   const hp = Math.floor(WAVE_BASE_HP * Math.pow(WAVE_GROWTH_RATE, level - 1));
@@ -14,7 +15,7 @@ const getWaveStats = (level: number) => {
 interface GameHeaderProps {
   stateRef: React.MutableRefObject<GameState>;
   onPauseToggle: () => void;
-  onReset: () => void;
+  onReset?: () => void;
   onDevBoost?: () => void;
   onDifficultyChange: (delta: number) => void;
 }
@@ -47,13 +48,13 @@ const GameHeader: React.FC<GameHeaderProps> = ({
       </div>
 
       <div className="header-stat">
-        <span className="stat-icon">🏰</span>
+        <span className="stat-icon"><PixelIcon name="castle" size={22} /></span>
         <span className="stat-label">Castle:</span>
         <span className="stat-value">{formatNumber(core.castleHealth)}/{formatNumber(core.maxCastleHealth)}</span>
       </div>
 
       <div className="header-stat level-stat">
-        <span className="stat-icon">⚔️</span>
+        <span className="stat-icon"><PixelIcon name="sword" size={22} /></span>
         <span className="stat-label">Level:</span>
         <button
           className="level-btn"
@@ -75,7 +76,7 @@ const GameHeader: React.FC<GameHeaderProps> = ({
           +
         </button>
         <span className="wave-info">
-          <GoldIcon /> {formatNumber(currentStats.gold)} / ❤️ {formatNumber(currentStats.hp)}
+          <GoldIcon /> {formatNumber(currentStats.gold)} / <PixelIcon name="heart" size={22} inline /> {formatNumber(currentStats.hp)}
         </span>
         {tooltipInfo && (
           <div
@@ -84,18 +85,20 @@ const GameHeader: React.FC<GameHeaderProps> = ({
           >
             <div className="level-tooltip-title">Level {tooltipInfo.level}</div>
             <div className="level-tooltip-stat"><GoldIcon /> {formatNumber(getWaveStats(tooltipInfo.level).gold)}</div>
-            <div className="level-tooltip-stat">❤️ {formatNumber(getWaveStats(tooltipInfo.level).hp)}</div>
+            <div className="level-tooltip-stat"><PixelIcon name="heart" size={22} inline /> {formatNumber(getWaveStats(tooltipInfo.level).hp)}</div>
           </div>
         )}
       </div>
 
       <button className="pause-button" onClick={onPauseToggle}>
-        {core.isPaused ? "▶️" : "⏸️"}
+        <PixelIcon name={core.isPaused ? "play" : "pause"} size={22} />
       </button>
 
-      <button className="reset-button" onClick={onReset}>
-        🔄
-      </button>
+      {onReset && (
+        <button className="reset-button" onClick={onReset}>
+          🔄
+        </button>
+      )}
 
       {onDevBoost && (
         <button className="dev-boost-button" onClick={onDevBoost}>

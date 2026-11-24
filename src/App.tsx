@@ -187,8 +187,9 @@ function App() {
         <GameHeader
           stateRef={stateRef}
           onPauseToggle={togglePause}
-          onReset={resetGame}
-          onDevBoost={addDevBoost}
+          // Testing tools: only in `npm run dev`, never in the deployed build.
+          onReset={import.meta.env.DEV ? resetGame : undefined}
+          onDevBoost={import.meta.env.DEV ? addDevBoost : undefined}
           onDifficultyChange={handleDifficultyChange}
         />
         <div className="game-container">

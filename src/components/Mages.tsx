@@ -26,6 +26,7 @@ import hatIce from "../assets/ui-icons/hat_ice.svg";
 import hatEarth from "../assets/ui-icons/hat_earth.svg";
 import hatAir from "../assets/ui-icons/hat_air.svg";
 import castleIcon from "../assets/ui-icons/castle.svg";
+import PixelIcon from "./PixelIcon";
 
 const ELEMENT_HATS: Record<ElementType, string> = {
   fire: hatFire,
@@ -262,7 +263,7 @@ const Mages: React.FC<MagesProps> = ({
             }`}
             onClick={() => setElementTab("shop")}
           >
-            🛒 Shop
+            <PixelIcon name="cart" size={22} inline /> Shop
           </button>
           <button
             className={`element-tab-button ${
@@ -270,7 +271,7 @@ const Mages: React.FC<MagesProps> = ({
             }`}
             onClick={() => setElementTab("stats")}
           >
-            📊 Stats
+            <PixelIcon name="chart" size={22} inline /> Stats
           </button>
         </div>
 

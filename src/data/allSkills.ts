@@ -9,6 +9,7 @@ import type {
 import { calculateSkillValue } from "../utils/skills";
 import {
   fireChainOnHit,
+  fireFlameBurstOnHit,
   shatterOnEnemyDeath,
   iceSlowOnHit,
   icePermafrostOnHit,
@@ -41,6 +42,7 @@ export const SKILL_BASE_VALUES = {
   FIRE_CHAIN_RADIUS: 80,
   FIRE_PERCENTAGE_DAMAGE: 5,
   FIRE_FLAME_BURST_RANGE: 80,
+  FIRE_FLAME_BURST_CHANCE: 0.25,
   FIRE_LIGHTNING_BOLT_COOLDOWN: 10000,
   ICE_SLOW_EFFECT: 5,
   EARTH_SPLASH_DAMAGE: 20,
@@ -182,15 +184,16 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "fire_flame_burst",
     name: "Flame Burst",
-    description: "20% chance fire bounces explode in a cone instead",
+    description: "25% chance any fire hit, including chain bounces, bursts into a cone of flame",
     cost: 200000,
     unlockRequirements: { fire: 15 },
-    prerequisiteSkill: "fire_chain",
     icon: "3",
     category: "attack_modifier",
     statName: "Cone Range",
     baseValue: SKILL_BASE_VALUES.FIRE_FLAME_BURST_RANGE,
+    upgradeId: "fire_flame_burst_range_upgrade",
     unit: "px",
+    onHit: fireFlameBurstOnHit,
   }),
   createSkill({
     id: "fire_chain_reaction",

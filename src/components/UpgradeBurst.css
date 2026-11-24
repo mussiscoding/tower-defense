@@ -1,0 +1,6 @@
+.upgrade-burst {
+  position: absolute;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 1000;
+}

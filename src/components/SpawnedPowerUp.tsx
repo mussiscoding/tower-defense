@@ -2,6 +2,7 @@ import React from "react";
 import type { SpawnedPowerUp } from "../types/GameStateSlices";
 import { getPowerUpDef } from "../data/powerups";
 import "./SpawnedPowerUp.css";
+import PixelIcon from "./PixelIcon";
 
 interface SpawnedPowerUpProps {
   powerUp: SpawnedPowerUp;
@@ -35,7 +36,7 @@ const SpawnedPowerUpComponent: React.FC<SpawnedPowerUpProps> = ({
       }}
     >
       <div className="powerup-timer-ring" />
-      <div className="powerup-icon">{def.icon}</div>
+      <div className="powerup-icon"><PixelIcon name={def.icon} size={33} /></div>
       <div className="powerup-tooltip">{def.description}</div>
     </div>
   );

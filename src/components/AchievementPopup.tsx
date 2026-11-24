@@ -3,6 +3,7 @@ import { achievementMap } from "../data/achievements";
 import { formatNumber } from "../utils/formatNumber";
 import "./AchievementPopup.css";
 import GoldIcon from "./GoldIcon";
+import PixelIcon from "./PixelIcon";
 
 interface AchievementPopupProps {
   achievementId: string;
@@ -31,7 +32,7 @@ const AchievementPopup: React.FC<AchievementPopupProps> = ({
     <div className={`achievement-popup ${fading ? "fading-out" : ""}`}>
       <div className="achievement-popup-glow" />
       <div className="achievement-popup-content">
-        <div className="achievement-popup-icon">{def.icon}</div>
+        <div className="achievement-popup-icon"><PixelIcon name={def.icon} size={33} /></div>
         <div className="achievement-popup-text">
           <div className="achievement-popup-label">Achievement Unlocked!</div>
           <div className="achievement-popup-name">{def.name}</div>

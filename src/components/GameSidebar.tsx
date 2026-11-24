@@ -7,7 +7,6 @@ import { allUpgrades, castleMaxHpUpgrade, getStrongestMageDamage, getUpgradeRequ
 import { createDefender } from "../utils/gameLogic/defender";
 import {
   createUpgradeAnimation,
-  createFloatingText,
 } from "../utils/gameLogic/uiUtils";
 import { GAME_DIMENSIONS, MAGE_Y } from "../constants/gameDimensions";
 import { purchaseSkillSliced } from "../utils/skillUtils";
@@ -20,6 +19,7 @@ import AchievementGrid from "./AchievementGrid";
 import "./GameSidebar.css";
 import Mages from "./Mages";
 import GoldIcon from "./GoldIcon";
+import PixelIcon from "./PixelIcon";
 
 type SidebarTab = "mages" | "stats";
 
@@ -111,26 +111,15 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
         (defender) => defender.type === elementType
       );
 
-      // Create fireworks animation and floating text for each mage
-      const newUpgradeAnimations = magesOfType.map((mage) => {
-        return createUpgradeAnimation(
-          upgradeItem.shortName || item.name,
+      const newUpgradeAnimations = magesOfType.map((mage) =>
+        createUpgradeAnimation(
           elementType,
-          mage.x - 5,
-          mage.y - 5,
+          // The mage's body, not its frame: the staff fills the frame's right side.
+          mage.x + 14,
+          mage.y + 20,
           Date.now()
-        );
-      });
-
-      const newFloatingTexts = magesOfType.map((mage) => {
-        return createFloatingText(
-          upgradeItem.shortName || item.name,
-          mage.x + 20,
-          mage.y - 2,
-          elementType,
-          Date.now()
-        );
-      });
+        )
+      );
 
       // Update state
       state.core.gold -= currentPrice;
@@ -142,10 +131,6 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
       state.visuals.upgradeAnimations = [
         ...state.visuals.upgradeAnimations,
         ...newUpgradeAnimations,
-      ];
-      state.visuals.floatingTexts = [
-        ...state.visuals.floatingTexts,
-        ...newFloatingTexts,
       ];
       triggerRender();
     }
@@ -177,7 +162,6 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
       const starUp: MergeAnimation = {
         id: `merge_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         elementType,
-        fromPositions: [],
         toPosition: { x: mage.x, y: mage.y },
         startTime: Date.now(),
         duration: 1000,
@@ -204,7 +188,7 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
           className={`sidebar-tab ${activeTab === "mages" ? "active" : ""}`}
           onClick={() => setActiveTab("mages")}
         >
-          🧙 Mages
+          <PixelIcon name="hat_purple" size={22} inline /> Mages
         </button>
         <button
           className={`sidebar-tab ${activeTab === "stats" ? "active" : ""}`}
@@ -214,7 +198,7 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
             triggerRender();
           }}
         >
-          📊 Stats
+          <PixelIcon name="chart" size={22} inline /> Stats
         </button>
       </div>
 
@@ -240,24 +224,24 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
           <div className="stats-section">
             <h3>Game Stats</h3>
             <div className="stat-row">
-              <span className="stat-icon">⏱️</span>
+              <span className="stat-icon"><PixelIcon name="hourglass" size={22} /></span>
               <span className="stat-label">Time Played:</span>
               <span className="stat-value">{formatTime(core.timeSurvived)}</span>
             </div>
             <div className="stat-row">
-              <span className="stat-icon">💾</span>
+              <span className="stat-icon"><PixelIcon name="floppy" size={22} /></span>
               <span className="stat-label">Last Save:</span>
               <span className="stat-value">
                 {new Date(core.lastSave).toLocaleTimeString()}
               </span>
             </div>
             <div className="stat-row">
-              <span className="stat-icon">🖱️</span>
+              <span className="stat-icon"><PixelIcon name="cursor" size={22} /></span>
               <span className="stat-label">Click Damage:</span>
               <span className="stat-value">{core.clickDamage}</span>
             </div>
             <div className="stat-row">
-              <span className="stat-icon">💀</span>
+              <span className="stat-icon"><PixelIcon name="skull" size={22} /></span>
               <span className="stat-label">Enemies Killed:</span>
               <span className="stat-value">{formatNumber(core.totalEnemiesKilled)}</span>
             </div>
@@ -267,7 +251,7 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
               <span className="stat-value">{formatNumber(core.totalGoldEarned)}</span>
             </div>
             <div className="stat-row">
-              <span className="stat-icon">🏰</span>
+              <span className="stat-icon"><PixelIcon name="castle" size={22} /></span>
               <span className="stat-label">Castle Deaths:</span>
               <span className="stat-value">{core.totalCastleDeaths}</span>
             </div>

@@ -4,6 +4,7 @@ import { achievements, type AchievementDef } from "../data/achievements";
 import { formatNumber } from "../utils/formatNumber";
 import "./AchievementGrid.css";
 import GoldIcon from "./GoldIcon";
+import PixelIcon from "./PixelIcon";
 
 interface AchievementGridProps {
   state: GameState;
@@ -172,7 +173,7 @@ const AchievementGrid: React.FC<AchievementGridProps> = ({ state }) => {
                 </svg>
               )}
               <span className="achievement-slot-icon">
-                {isHidden ? "?" : def.icon}
+                {isHidden ? "?" : <PixelIcon name={def.icon} size={22} />}
               </span>
 
             </div>

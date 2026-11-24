@@ -57,7 +57,6 @@ export const createLevelUpAnimation = (
 };
 
 export const createUpgradeAnimation = (
-  shortName: string,
   elementType: ElementType,
   mageX: number,
   mageY: number,
@@ -65,12 +64,11 @@ export const createUpgradeAnimation = (
 ): UpgradeAnimation => {
   return {
     id: generateUpgradeAnimationId(),
-    shortName,
     elementType,
     mageX,
     mageY,
     startTime: currentTime,
-    duration: 1500, // 1.5 seconds duration
+    duration: 1400,
   };
 };
 

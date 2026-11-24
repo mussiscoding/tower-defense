@@ -17,13 +17,6 @@ export const fireChainOnHit = (
   const maxBounces = calculateSkillValue(SKILL_BASE_VALUES.FIRE_CHAIN_MAX_BOUNCES, "fire_chain_bounce_upgrade", context.purchases);
   if (currentBounceCount >= maxBounces) return;
 
-  // If flame burst is purchased, 20% chance to cone instead of bounce
-  const hasFlameBurst = (context.purchases["fire_flame_burst"] || 0) > 0;
-  if (hasFlameBurst && Math.random() < 0.2) {
-    flameBurst(enemy, damage, context);
-    return;
-  }
-
   bounce(enemy, damage, context, currentBounceCount);
 };
 
@@ -98,44 +91,4 @@ const bounce = (enemy: Enemy, damage: number, context: SkillContext, currentBoun
     const current = context.predictedArrowDamage.get(t.id) || 0;
     context.predictedArrowDamage.set(t.id, current + damage);
   }
-};
-
-const flameBurst = (enemy: Enemy, damage: number, context: SkillContext) => {
-  const range = SKILL_BASE_VALUES.FIRE_FLAME_BURST_RANGE;
-  const rangeSq = range * range;
-  const halfCone = Math.PI / 6; // 30 degrees each side = 60 total
-  const now = Date.now();
-
-  for (const e of context.enemies) {
-    if (e.id === enemy.id || e.health <= 0) continue;
-
-    const dx = e.x - enemy.x;
-    const dy = e.y - enemy.y;
-    const distSq = dx * dx + dy * dy;
-
-    if (distSq > rangeSq || distSq === 0) continue;
-
-    const angle = Math.atan2(dy, dx);
-    if (Math.abs(angle) <= halfCone) {
-      e.health = Math.max(0, e.health - damage);
-
-      context.bonusDamage.push({
-        amount: damage,
-        x: e.x + (Math.random() - 0.5) * 20,
-        y: e.y - 10,
-        elementType: "fire",
-      });
-    }
-  }
-
-  context.coneEffects.push({
-    id: `cone_${now}_${Math.random().toString(36).substr(2, 9)}`,
-    originX: enemy.x + 10,
-    originY: enemy.y + 15,
-    direction: 0,
-    range,
-    spreadAngle: Math.PI / 3,
-    startTime: now,
-    duration: 400,
-  });
 };

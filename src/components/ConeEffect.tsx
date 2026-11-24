@@ -1,60 +1,44 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import type { ConeEffect as ConeEffectType } from "../types/GameState";
+import { createFlameBurstRenderer, flameCanvasSize, FLAME_PX } from "./flameBurstRenderer";
 import "./ConeEffect.css";
 
 interface ConeEffectProps {
   effect: ConeEffectType;
 }
 
+// Flame Burst: a pixel-art fire jet on a canvas centred on the cone's origin.
 const ConeEffect: React.FC<ConeEffectProps> = ({ effect }) => {
-  const r = effect.range;
-  const halfSpread = effect.spreadAngle / 2;
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const size = flameCanvasSize(effect);
 
-  // Build the arc in local space (pointing right from origin)
-  const topX = r * Math.cos(-halfSpread);
-  const topY = r * Math.sin(-halfSpread);
-  const botX = r * Math.cos(halfSpread);
-  const botY = r * Math.sin(halfSpread);
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    const draw = createFlameBurstRenderer(effect);
+    let raf = 0;
+    const tick = () => {
+      draw(ctx, Date.now());
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [effect]);
 
-  const padding = 2;
-  const viewWidth = r + padding;
-  const viewHeight = 2 * r * Math.sin(halfSpread) + padding;
-  const offsetY = viewHeight / 2;
-
-  const d = [
-    `M 0 ${offsetY}`,
-    `L ${topX} ${offsetY + topY}`,
-    `A ${r} ${r} 0 0 1 ${botX} ${offsetY + botY}`,
-    `Z`,
-  ].join(" ");
-
-  const rotationDeg = (effect.direction * 180) / Math.PI;
-
+  const px = size * FLAME_PX;
   return (
-    <svg
+    <canvas
+      ref={canvasRef}
       className="cone-effect"
+      width={size}
+      height={size}
       style={{
-        left: `${effect.originX}px`,
-        top: `${effect.originY - offsetY}px`,
-        width: `${viewWidth}px`,
-        height: `${viewHeight}px`,
-        transformOrigin: `0px ${offsetY}px`,
-        transform: `rotate(${rotationDeg}deg)`,
+        left: effect.originX - px / 2,
+        top: effect.originY - px / 2,
+        width: px,
+        height: px,
       }}
-      viewBox={`0 0 ${viewWidth} ${viewHeight}`}
-    >
-      <defs>
-        <radialGradient id={`coneGrad-${effect.id}`} cx="0" cy="50%" r="100%">
-          <stop offset="0%" stopColor="rgba(255, 80, 20, 0.7)" />
-          <stop offset="100%" stopColor="rgba(255, 40, 0, 0.5)" />
-        </radialGradient>
-      </defs>
-      <path
-        d={d}
-        fill={`url(#coneGrad-${effect.id})`}
-        className="cone-effect-path"
-      />
-    </svg>
+    />
   );
 };
 

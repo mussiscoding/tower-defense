@@ -32,9 +32,10 @@
   font-weight: bold;
 }
 
+/* Centred under the mage's body (~14px in), not the 40px box: the staff fills the sprite's right side. */
 .defender-stars-arc {
   position: absolute;
-  left: 0;
+  left: -6px;
   top: 30px;
   width: 40px;
   height: 16px;

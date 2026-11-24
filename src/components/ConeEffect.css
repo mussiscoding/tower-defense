@@ -2,21 +2,5 @@
   position: absolute;
   pointer-events: none;
   z-index: 14;
-  overflow: visible;
-}
-
-.cone-effect-path {
-  animation: coneFlash 0.4s ease-out forwards;
-}
-
-@keyframes coneFlash {
-  0% {
-    opacity: 0.9;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
+  image-rendering: pixelated;
 }

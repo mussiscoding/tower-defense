@@ -29,7 +29,7 @@ export interface PowerUpDef {
   id: string;
   name: string;
   description: string;
-  icon: string;
+  icon: string; // name of a pixel icon in src/assets/ui-icons/
   color: string;
   duration: number; // 0 = instant, otherwise ms
   applyEffect: (state: GameState) => void;

@@ -40,7 +40,6 @@ export interface MageProgress {
 export interface MergeAnimation {
   id: string;
   elementType: ElementType;
-  fromPositions: { x: number; y: number }[];
   toPosition: { x: number; y: number };
   startTime: number;
   duration: number;
@@ -145,7 +144,6 @@ export interface FloatingText {
 
 export interface UpgradeAnimation {
   id: string;
-  shortName: string;
   startTime: number;
   duration: number;
   elementType: ElementType;
@@ -350,7 +348,6 @@ export interface ShopItem {
   cost: number;
   type: "defender" | "upgrade" | "castle";
   costScalingFactor: number;
-  shortName?: string;
 }
 
 export type SkillState =

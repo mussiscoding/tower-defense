@@ -30,7 +30,6 @@ const createUpgrade = (config: {
   displayAmount?: string; // override for display (e.g., "+0.5s" when upgradeAmount is 0.5)
   descriptionSuffix?: string; // custom description ending
   description?: string; // full override for description
-  shortName?: string; // full override for shortName
   requiredStars?: number | ((purchaseCount: number) => number);
 }): UpgradeShopItem => {
   const displayAmt = config.displayAmount
@@ -39,7 +38,6 @@ const createUpgrade = (config: {
     id: config.id,
     name: config.name,
     description: config.description ?? `Increase ${config.name.toLowerCase()} +${displayAmt}${config.descriptionSuffix || ""}`,
-    shortName: config.shortName ?? `+${displayAmt}`,
     cost: config.cost,
     type: "upgrade",
     costScalingFactor: config.costScalingFactor || 2.0,
@@ -71,6 +69,16 @@ export const allUpgrades: UpgradeShopItem[] = [
     unit: "",
     descriptionSuffix: " extra bounce",
     requiredStars: (purchaseCount) => 6 + purchaseCount * 5, // 6, 11, 16, 21, ...
+  }),
+  createUpgrade({
+    id: "fire_flame_burst_range_upgrade",
+    name: "Flame Burst Range",
+    upgradeAmount: 16, // +20% of the 80px base per purchase
+    cost: 1000000,
+    prerequisiteSkill: "fire_flame_burst",
+    costScalingFactor: 1024,
+    unit: "px",
+    requiredStars: (purchaseCount) => purchaseCount >= 5 ? UPGRADE_MAXED_STARS : [6, 11, 16, 21, 26][purchaseCount], // max 5
   }),
   createUpgrade({
     id: "fire_chain_split_upgrade",
@@ -186,7 +194,6 @@ export const allUpgrades: UpgradeShopItem[] = [
     id: "earth_land_mine_damage_upgrade",
     name: "Spore Damage",
     description: "Double spore trap explosion damage",
-    shortName: "2x",
     upgradeAmount: 1,
     cost: 2000000000, // 2B — within 11★ bracket
     prerequisiteSkill: "earth_land_mines",
@@ -197,7 +204,6 @@ export const allUpgrades: UpgradeShopItem[] = [
     id: "earth_fissure_hits_upgrade",
     name: "Vine Whip Frequency",
     description: "Reduce vine whip attacks required by 1",
-    shortName: "-1 hit",
     upgradeAmount: -1, // Negative: reduces hits required
     cost: 400000000, // 400M — within 11★ bracket
     prerequisiteSkill: "earth_fissure",
@@ -264,7 +270,6 @@ export const allUpgrades: UpgradeShopItem[] = [
     id: "air_double_speed_multiplier_upgrade",
     name: "Attack Speed Multiplier",
     description: "Increase attack speed buff from 2x to 4x",
-    shortName: "4x",
     upgradeAmount: 2, // +2x (2→4)
     cost: 2000000000, // 2B — within 11★ bracket
     prerequisiteSkill: "air_double_attack_speed",
@@ -286,7 +291,6 @@ export const allUpgrades: UpgradeShopItem[] = [
     id: "vortex_pull_radius_upgrade",
     name: "Vortex Radius",
     description: "Double vortex pull radius",
-    shortName: "2x",
     upgradeAmount: 50, // 50→100px (doubles radius)
     cost: 400000000, // 400M — within 11★ bracket
     prerequisiteSkill: "air_vortex",
@@ -297,7 +301,6 @@ export const allUpgrades: UpgradeShopItem[] = [
     id: "vortex_pull_strength_upgrade",
     name: "Vortex Strength",
     description: "Double vortex pull strength",
-    shortName: "2x",
     upgradeAmount: 0.6, // 0.6→1.2 (doubles strength)
     cost: 5000000000000, // 5T — within 16★ bracket
     prerequisiteSkill: "air_vortex",
@@ -354,7 +357,6 @@ export const castleMaxHpUpgrade: UpgradeShopItem = {
   id: "castle_max_hp",
   name: "Fortify Castle",
   description: "5x castle max HP",
-  shortName: "5x HP",
   cost: 500,
   type: "upgrade",
   costScalingFactor: 5,
@@ -365,7 +367,6 @@ export const empowerClickUpgrade: UpgradeShopItem = {
   id: "empower_click",
   name: "Empower Click",
   description: "Set click damage to half your strongest mage's damage",
-  shortName: "Empower",
   cost: 1000,
   type: "upgrade",
   costScalingFactor: 10,

@@ -16,7 +16,7 @@ import XpPopup from "./XpPopup";
 import SkillVisualComponent from "./SkillVisual";
 import LevelUpAnimationComponent from "./LevelUpAnimation";
 import FloatingText from "./FloatingText";
-import UpgradeFireworks from "./UpgradeFireworks";
+import UpgradeBurst from "./UpgradeBurst";
 import DamageNumber from "./DamageNumber";
 import VortexEffect from "./VortexEffect";
 import TornadoEffect from "./TornadoEffect";
@@ -974,11 +974,9 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         ))}
 
         {visuals.upgradeAnimations?.map((animation) => (
-          <UpgradeFireworks
+          <UpgradeBurst
             key={animation.id}
             animation={animation}
-            x={animation.mageX}
-            y={animation.mageY}
             onComplete={handleUpgradeComplete}
           />
         ))}
