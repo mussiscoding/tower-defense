@@ -29,7 +29,7 @@ Game objects with both logic (damage, slow) and visual rendering. Processed ever
 | Type | Component | Logic File | Purpose |
 |------|-----------|------------|---------|
 | `vortexes` | VortexEffect.tsx | — | Pull enemies, rotating SVG |
-| `tornados` | TornadoEffect.tsx | tornado.ts | Moving damage zone, sprite |
+| `tornados` | TornadoEffect.tsx (tornadoRenderer.ts) | tornado.ts | Moving damage zone; pixel funnel whose foot sits on the tornado position |
 | `snowBanks` | SnowBankEffect.tsx | snowBank.ts | Slow wall, tiled sprites |
 | `aoeZones` | (no component — visual comes from paired SkillVisual) | aoeZone.ts | Damage-per-tick + optional slow within a circle. Purely a mechanic; caller pushes its own SkillVisual for rendering. |
 | `landMines` | LandMineEffect.tsx | landMine.ts | Idle + explosion sprite sheet |

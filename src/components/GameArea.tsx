@@ -931,11 +931,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         ))}
 
         {entities.tornados?.map((tornado) => (
-          <TornadoEffect
-            key={tornado.id}
-            tornado={tornado}
-            currentTime={Date.now()}
-          />
+          <TornadoEffect key={tornado.id} tornado={tornado} />
         ))}
 
         {entities.snowBanks?.map((snowBank) => (
