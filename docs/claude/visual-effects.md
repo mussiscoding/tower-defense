@@ -85,6 +85,10 @@ For skills that need damage-over-time or slow inside a circle (blizzard, firesto
 - **Delayed damage:** Damage is NOT applied when bolt is created. Instead, it fires when charge-up reaches `LIGHTNING_CHARGE_FRACTION` of duration. This is processed in the game loop cleanup section (GameArea.tsx).
 - `pendingDamage: { targetId, amount, elementType }` stored on the bolt data
 
+## Demo pages
+
+Effects below mention pages in `sprite-demo/` for tuning them on a loop (served by `npm run dev`). That folder is local and gitignored, so a fresh clone won't have them — build a page that imports the effect's renderer when you need one.
+
 ## Projectiles
 
 All arrows are drawn by `ProjectileLayer.tsx` on one canvas over the field, via `projectileRenderer.ts` (2 screen px per art pixel, like the other pixel effects). Each element has its own sprite and trail — fireball, ice shard, tumbling rock, wind blade — and `Arrow.projectile` swaps in a special look (`"madness"` orb, `"fatal_bonds"` skull). When an arrow disappears from the list it gets a small burst in its colours. Tune on `sprite-demo/projectiles.html` (dev only; `?at=500` freezes a moment).
