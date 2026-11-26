@@ -6,7 +6,7 @@ import { getXPForLevel } from "../data/elements";
 import { allSkills } from "../data/allSkills";
 import { getCurrentPrice } from "../data/shopItems";
 import { formatNumber } from "../utils/formatNumber";
-import { allUpgrades, castleMaxHpUpgrade, empowerClickUpgrade, getStrongestMageDamage, getUpgradeRequiredStars, UPGRADE_MAXED_STARS } from "../data/upgrades";
+import { allUpgrades, castleMaxHpUpgrade, empowerClickUpgrade, getStrongestMageDamage, isUpgradeMaxed } from "../data/upgrades";
 import {
   getStarUpgradeCost,
   getHireMageCost,
@@ -420,39 +420,10 @@ const Mages: React.FC<MagesProps> = ({
                   !item.prerequisiteSkill ||
                   (purchases[item.prerequisiteSkill] || 0) > 0;
 
-                // Hide maxed-out upgrades (requiredStars returns 999+ when at max purchases)
-                const purchaseCount = purchases[item.id] || 0;
-                const starsRequired = getUpgradeRequiredStars(item, purchaseCount);
-                const isMaxed = starsRequired >= UPGRADE_MAXED_STARS;
-
-                return matchesElement && hasPrerequisite && !isMaxed;
+                return matchesElement && hasPrerequisite && !isUpgradeMaxed(item, purchases);
               })
               .map((item) => {
-                const purchaseCount = purchases[item.id] || 0;
-                const totalStars = mageProgress
-                  ? getTotalStars(mageProgress[selectedElement])
-                  : 1;
-                const starsNeeded = getUpgradeRequiredStars(item, purchaseCount);
-                const starLocked = starsNeeded > 0 && totalStars < starsNeeded;
                 const cost = getCurrentPrice(item, purchases);
-
-                if (starLocked) {
-                  const rankNeeded = getRankName(progressFromTotalStars(starsNeeded).tier);
-                  return (
-                    <div
-                      key={item.id}
-                      className="shop-item disabled"
-                    >
-                      <h5 className="shop-item-name">
-                        {item.name} - <GoldIcon />{formatNumber(cost)}
-                      </h5>
-                      <p className="shop-item-description">
-                        Unlocks at {rankNeeded}
-                      </p>
-                    </div>
-                  );
-                }
-
                 const canAfford = currentGold >= cost;
                 return (
                   <div

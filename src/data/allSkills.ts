@@ -41,7 +41,7 @@ import { fireFlameColumnGlobalCast } from "./skillEffects/fireFlameColumnGlobalC
 export const SKILL_BASE_VALUES = {
   FIRE_CHAIN_RADIUS: 80,
   FIRE_RING_OF_FIRE_COOLDOWN: 12000,
-  FIRE_RING_OF_FIRE_RINGS: 4,
+  FIRE_RING_OF_FIRE_RINGS: 3,
   FIRE_RING_OF_FIRE_WIDTH: 28, // px per ring
   FIRE_RING_OF_FIRE_DAMAGE_MULT: 1, // x fire damage, per ring hit
   FIRE_FLAME_BURST_RANGE: 80,
@@ -184,6 +184,7 @@ export const allSkills: Skill[] = [
     priority: 5,
     statName: "Rings",
     baseValue: SKILL_BASE_VALUES.FIRE_RING_OF_FIRE_RINGS,
+    upgradeId: "fire_ring_of_fire_rings_upgrade",
     unit: "",
     onGlobalCast: fireRingOfFireGlobalCast,
   }),

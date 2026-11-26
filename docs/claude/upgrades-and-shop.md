@@ -16,7 +16,7 @@ interface UpgradeShopItem extends ShopItem {
   effect: (state: GameState) => GameState;  // Just increments purchases[id]
   prerequisiteSkill?: string;      // Skill that must be purchased first
   upgradeAmount?: number;          // Value added per purchase
-  requiredStars?: number | ((purchaseCount: number) => number);  // Star gate
+  maxPurchases?: number;           // Cap on purchases; no cap when unset
 }
 ```
 
@@ -36,16 +36,11 @@ Computed by `getCurrentPrice()` in `shopItems.ts`.
 | 100 | Very fast | Repeatable upgrades |
 | 1024 | Extreme | Powerful repeatables (bounce count, mine cap) |
 
-## Star Requirements
+## Pacing by price, not locks
 
-Upgrades are gated behind star progress:
+Upgrades aren't locked behind mage stars; price alone paces them. With x1024 scaling each purchase costs about what a whole tier of stars does, so the player chooses between the next star and the next upgrade rather than having it chosen for them. Price a new upgrade so each purchase costs at least what reaching the tier you'd expect it at costs (gold to buy that element's stars up to Apprentice 6, Journeyman 11, Adept 16...); otherwise it's affordable far too early.
 
-- **Static:** `requiredStars: 6` — always needs 6 stars
-- **Dynamic:** `requiredStars: (purchaseCount) => 6 + purchaseCount * 5` — increases each purchase
-  - Purchase 0: 6 stars, Purchase 1: 11 stars, Purchase 2: 16 stars...
-- **Maxed sentinel:** `UPGRADE_MAXED_STARS = 999` — upgrade fully purchased
-
-Use `getUpgradeRequiredStars(upgrade, purchaseCount)` to handle both cases.
+`maxPurchases` caps an upgrade; `isUpgradeMaxed(upgrade, purchases)` checks it, and maxed upgrades are hidden from the shop.
 
 ## How Upgrades Apply
 
@@ -94,4 +89,4 @@ export const shopItems = [...allUpgrades, empowerClickUpgrade];
 - **Don't forget `prerequisiteSkill`** — upgrades for a skill should require the skill to be purchased first
 - **Don't use scaling factor 1 for repeatable upgrades** — cost never increases, player buys infinitely
 - **Don't add upgrades without connecting them** — the upgrade ID must be referenced in the skill's `calculateSkillValue()` call or it does nothing
-- **Don't forget star requirements** for powerful upgrades — use dynamic requirements to pace across progression
+- **Don't underprice an upgrade** — with no star locks, a cheap upgrade (or slow scaling, like x100) is bought tiers earlier than intended

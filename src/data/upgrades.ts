@@ -4,9 +4,6 @@ import type { ElementType } from "./elements";
 import { getAvailableElements, getBaseDamageWithLevelBonus } from "./elements";
 import { getStarDamageMultiplier } from "../utils/starSystem";
 
-// Sentinel value: when requiredStars returns this, the upgrade is maxed out
-export const UPGRADE_MAXED_STARS = 999;
-
 export interface UpgradeEffect {
   (state: GameState): GameState;
 }
@@ -15,7 +12,7 @@ export interface UpgradeShopItem extends ShopItem {
   effect: UpgradeEffect;
   prerequisiteSkill?: string; // ID of the skill that must be purchased first
   upgradeAmount?: number;
-  requiredStars?: number | ((purchaseCount: number) => number); // Stars needed to unlock (or per-purchase function)
+  maxPurchases?: number; // no cap when unset
 }
 
 // Helper function to create upgrades with dynamic descriptions
@@ -30,7 +27,7 @@ const createUpgrade = (config: {
   displayAmount?: string; // override for display (e.g., "+0.5s" when upgradeAmount is 0.5)
   descriptionSuffix?: string; // custom description ending
   description?: string; // full override for description
-  requiredStars?: number | ((purchaseCount: number) => number);
+  maxPurchases?: number;
 }): UpgradeShopItem => {
   const displayAmt = config.displayAmount
     ?? (config.unit === "s" ? `${config.upgradeAmount / 1000}s` : `${config.upgradeAmount}${config.unit || ""}`);
@@ -43,7 +40,7 @@ const createUpgrade = (config: {
     costScalingFactor: config.costScalingFactor || 2.0,
     prerequisiteSkill: config.prerequisiteSkill,
     upgradeAmount: config.upgradeAmount,
-    requiredStars: config.requiredStars,
+    maxPurchases: config.maxPurchases,
     effect: (state: GameState) => {
       const currentUpgrades = state.purchases[config.id] || 0;
       return {
@@ -68,7 +65,17 @@ export const allUpgrades: UpgradeShopItem[] = [
     costScalingFactor: 1024,
     unit: "",
     descriptionSuffix: " extra bounce",
-    requiredStars: (purchaseCount) => 6 + purchaseCount * 5, // 6, 11, 16, 21, ...
+  }),
+  createUpgrade({
+    id: "fire_ring_of_fire_rings_upgrade",
+    name: "Ring of Fire Rings",
+    upgradeAmount: 1,
+    cost: 800000,
+    prerequisiteSkill: "fire_ring_of_fire",
+    costScalingFactor: 1024,
+    unit: "",
+    descriptionSuffix: " extra ring",
+    maxPurchases: 4,
   }),
   createUpgrade({
     id: "fire_flame_burst_range_upgrade",
@@ -78,7 +85,7 @@ export const allUpgrades: UpgradeShopItem[] = [
     prerequisiteSkill: "fire_flame_burst",
     costScalingFactor: 1024,
     unit: "px",
-    requiredStars: (purchaseCount) => purchaseCount >= 5 ? UPGRADE_MAXED_STARS : [6, 11, 16, 21, 26][purchaseCount], // max 5
+    maxPurchases: 5,
   }),
   createUpgrade({
     id: "fire_chain_split_upgrade",
@@ -89,7 +96,6 @@ export const allUpgrades: UpgradeShopItem[] = [
     costScalingFactor: 1024,
     unit: "",
     descriptionSuffix: " extra split target",
-    requiredStars: 11,
   }),
   createUpgrade({
     id: "fire_lightning_bolt_cooldown_upgrade",
@@ -100,7 +106,6 @@ export const allUpgrades: UpgradeShopItem[] = [
     costScalingFactor: 1024,
     unit: "s",
     descriptionSuffix: " cooldown reduction",
-    requiredStars: 21,
   }),
   createUpgrade({
     id: "fire_firestorm_duration_upgrade",
@@ -111,7 +116,6 @@ export const allUpgrades: UpgradeShopItem[] = [
     costScalingFactor: 1024,
     unit: "s",
     descriptionSuffix: " duration",
-    requiredStars: 21,
   }),
   createUpgrade({
     id: "fire_fatal_bonds_targets_upgrade",
@@ -122,7 +126,6 @@ export const allUpgrades: UpgradeShopItem[] = [
     costScalingFactor: 1024,
     unit: "",
     descriptionSuffix: " extra targets",
-    requiredStars: (purchaseCount) => 16 + purchaseCount * 5,
   }),
   // Ice element ability upgrades
   createUpgrade({
@@ -131,41 +134,41 @@ export const allUpgrades: UpgradeShopItem[] = [
     upgradeAmount: 500, // +0.5s per purchase
     cost: 3000000,
     prerequisiteSkill: "ice_permafrost",
-    costScalingFactor: 100, // 3M, 300M, 30B, 3T (fits 6*, 11*, 16*, 21* brackets)
+    costScalingFactor: 1024,
     descriptionSuffix: " freeze duration",
-    requiredStars: (purchaseCount) => purchaseCount >= 4 ? UPGRADE_MAXED_STARS : [6, 11, 16, 21][purchaseCount], // max 4
+    maxPurchases: 4,
   }),
   createUpgrade({
     id: "ice_blizzard_area_upgrade",
     name: "Blizzard Area",
     upgradeAmount: 33, // 80px -> 113px radius (doubles area)
-    cost: 2000000000, // 2B — within 11* bracket (400M-400B)
+    cost: 2000000000, // 2B
     prerequisiteSkill: "ice_blizzard",
     costScalingFactor: 1,
     unit: "px",
     descriptionSuffix: " radius (2x area)",
-    requiredStars: (purchaseCount) => purchaseCount >= 1 ? UPGRADE_MAXED_STARS : 11, // max 1 purchase
+    maxPurchases: 1,
   }),
   createUpgrade({
     id: "ice_snow_bank_permafrost_upgrade",
     name: "Snow Bank Permafrost",
     upgradeAmount: 1, // boolean toggle (1 purchase = enabled)
-    cost: 5000000000000, // 5T — within 16* bracket (400B-400T)
+    cost: 5000000000000, // 5T
     prerequisiteSkill: "ice_snow_bank",
     costScalingFactor: 1,
     displayAmount: "freeze",
     descriptionSuffix: " enemies for 0.5s on first contact",
-    requiredStars: (purchaseCount) => purchaseCount >= 1 ? UPGRADE_MAXED_STARS : 16, // max 1 purchase
+    maxPurchases: 1,
   }),
   createUpgrade({
     id: "ice_snow_bank_duration_upgrade",
     name: "Snow Bank Duration",
     upgradeAmount: 2000, // +2s per purchase
-    cost: 1000000000, // 1B — within 11* bracket (400M-400B)
+    cost: 1000000000, // 1B
     prerequisiteSkill: "ice_snow_bank",
-    costScalingFactor: 500, // 1B, 500B (fits 11*, 16* brackets)
+    costScalingFactor: 500, // 1B, 500B
     descriptionSuffix: " duration",
-    requiredStars: (purchaseCount) => purchaseCount >= 2 ? UPGRADE_MAXED_STARS : [11, 16][purchaseCount], // max 2
+    maxPurchases: 2,
   }),
   // Earth element ability upgrades
   createUpgrade({
@@ -177,7 +180,7 @@ export const allUpgrades: UpgradeShopItem[] = [
     costScalingFactor: 1,
     unit: "px",
     descriptionSuffix: " radius (2x area)",
-    requiredStars: (purchaseCount) => purchaseCount >= 1 ? UPGRADE_MAXED_STARS : 6, // max 1
+    maxPurchases: 1,
   }),
   createUpgrade({
     id: "earth_land_mine_cap_upgrade",
@@ -188,60 +191,60 @@ export const allUpgrades: UpgradeShopItem[] = [
     costScalingFactor: 1024, // 600K, 600M, 600B
     unit: "",
     descriptionSuffix: " max traps",
-    requiredStars: (purchaseCount) => purchaseCount >= 3 ? UPGRADE_MAXED_STARS : [6, 11, 16][purchaseCount],
+    maxPurchases: 3,
   }),
   createUpgrade({
     id: "earth_land_mine_damage_upgrade",
     name: "Spore Damage",
     description: "Double spore trap explosion damage",
     upgradeAmount: 1,
-    cost: 2000000000, // 2B — within 11★ bracket
+    cost: 2000000000, // 2B
     prerequisiteSkill: "earth_land_mines",
     costScalingFactor: 1,
-    requiredStars: (purchaseCount) => purchaseCount >= 1 ? UPGRADE_MAXED_STARS : 11,
+    maxPurchases: 1,
   }),
   createUpgrade({
     id: "earth_fissure_hits_upgrade",
     name: "Vine Whip Frequency",
     description: "Reduce vine whip attacks required by 1",
     upgradeAmount: -1, // Negative: reduces hits required
-    cost: 400000000, // 400M — within 11★ bracket
+    cost: 400000000, // 400M
     prerequisiteSkill: "earth_fissure",
     costScalingFactor: 1024,
-    requiredStars: (purchaseCount) => purchaseCount >= 5 ? UPGRADE_MAXED_STARS : [11, 16, 21, 26, 31][purchaseCount],
+    maxPurchases: 5,
   }),
   createUpgrade({
     id: "earth_mortar_count_upgrade",
     name: "Rockfall Count",
     upgradeAmount: 1, // +1 mortar per purchase (1→5)
-    cost: 2000000000, // 2B — within 11★ bracket
+    cost: 2000000000, // 2B
     prerequisiteSkill: "earth_mortars",
     costScalingFactor: 1024, // 2B, 2T, 2Q, 2Qi
     unit: "",
     descriptionSuffix: " boulder",
-    requiredStars: (purchaseCount) => purchaseCount >= 4 ? UPGRADE_MAXED_STARS : [11, 16, 21, 26][purchaseCount],
+    maxPurchases: 4,
   }),
   createUpgrade({
     id: "earth_earthquake_cooldown_upgrade",
     name: "Earthquake Cooldown",
     upgradeAmount: 15000, // 15 second reduction
-    cost: 500000000000000, // 500T — within 21★ bracket
+    cost: 500000000000000, // 500T
     prerequisiteSkill: "earth_earthquake",
     costScalingFactor: 1024, // 500T, 500Q
     unit: "s",
     descriptionSuffix: " cooldown reduction",
-    requiredStars: (purchaseCount) => purchaseCount >= 3 ? UPGRADE_MAXED_STARS : [21, 26, 31][purchaseCount],
+    maxPurchases: 3,
   }),
   createUpgrade({
     id: "earth_corpse_bloom_attacks_upgrade",
     name: "Extra Thorns",
     upgradeAmount: 1, // +1 attack per purchase (2→3→4)
-    cost: 25000000000000, // 25T — within 21★ bracket
+    cost: 250000000000000, // 250T
     prerequisiteSkill: "earth_corpse_bloom",
     costScalingFactor: 1024,
     unit: "",
     descriptionSuffix: " thorns",
-    requiredStars: (purchaseCount) => purchaseCount >= 2 ? UPGRADE_MAXED_STARS : [21, 26][purchaseCount],
+    maxPurchases: 2,
   }),
   // Air element ability upgrades
   createUpgrade({
@@ -253,7 +256,7 @@ export const allUpgrades: UpgradeShopItem[] = [
     prerequisiteSkill: "air_burst",
     unit: "",
     descriptionSuffix: " shot per burst",
-    requiredStars: (purchaseCount) => purchaseCount >= 5 ? UPGRADE_MAXED_STARS : [6, 11, 16, 21, 26][purchaseCount],
+    maxPurchases: 5,
   }),
   createUpgrade({
     id: "air_critical_hit_damage_upgrade",
@@ -264,74 +267,64 @@ export const allUpgrades: UpgradeShopItem[] = [
     costScalingFactor: 1024,
     unit: "x",
     descriptionSuffix: " crit multiplier",
-    requiredStars: (purchaseCount) => purchaseCount >= 6 ? UPGRADE_MAXED_STARS : [6, 11, 16, 21, 26, 31][purchaseCount],
+    maxPurchases: 6,
   }),
   createUpgrade({
     id: "air_double_speed_multiplier_upgrade",
     name: "Attack Speed Multiplier",
     description: "Increase attack speed buff from 2x to 4x",
     upgradeAmount: 2, // +2x (2→4)
-    cost: 2000000000, // 2B — within 11★ bracket
+    cost: 2000000000, // 2B
     prerequisiteSkill: "air_double_attack_speed",
     costScalingFactor: 1,
-    requiredStars: (purchaseCount) => purchaseCount >= 1 ? UPGRADE_MAXED_STARS : 11,
+    maxPurchases: 1,
   }),
   createUpgrade({
     id: "air_double_speed_duration_upgrade",
     name: "Attack Speed Duration",
     upgradeAmount: 2000, // +2s per purchase
-    cost: 5000000000000, // 5T — within 16★ bracket
+    cost: 5000000000000, // 5T
     prerequisiteSkill: "air_double_attack_speed",
     costScalingFactor: 1024, // 5T, 5Q
     unit: "s",
     descriptionSuffix: " duration",
-    requiredStars: (purchaseCount) => purchaseCount >= 2 ? UPGRADE_MAXED_STARS : [16, 21][purchaseCount],
+    maxPurchases: 2,
   }),
   createUpgrade({
     id: "vortex_pull_radius_upgrade",
     name: "Vortex Radius",
     description: "Double vortex pull radius",
     upgradeAmount: 50, // 50→100px (doubles radius)
-    cost: 400000000, // 400M — within 11★ bracket
+    cost: 400000000, // 400M
     prerequisiteSkill: "air_vortex",
     costScalingFactor: 1,
-    requiredStars: (purchaseCount) => purchaseCount >= 1 ? UPGRADE_MAXED_STARS : 11,
+    maxPurchases: 1,
   }),
   createUpgrade({
     id: "vortex_pull_strength_upgrade",
     name: "Vortex Strength",
     description: "Double vortex pull strength",
     upgradeAmount: 0.6, // 0.6→1.2 (doubles strength)
-    cost: 5000000000000, // 5T — within 16★ bracket
+    cost: 5000000000000, // 5T
     prerequisiteSkill: "air_vortex",
     costScalingFactor: 1,
-    requiredStars: (purchaseCount) => purchaseCount >= 1 ? UPGRADE_MAXED_STARS : 16,
+    maxPurchases: 1,
   }),
   createUpgrade({
     id: "air_tornado_cooldown_upgrade",
     name: "Tornado Cooldown",
     upgradeAmount: 10000, // 10s reduction per purchase
-    cost: 500000000000000, // 500T — within 21★ bracket
+    cost: 500000000000000, // 500T
     prerequisiteSkill: "air_tornado",
     costScalingFactor: 1024, // 500T, 500Q, 500Qi
     unit: "s",
     descriptionSuffix: " cooldown reduction",
-    requiredStars: (purchaseCount) => purchaseCount >= 3 ? UPGRADE_MAXED_STARS : [21, 26, 31][purchaseCount],
+    maxPurchases: 3,
   }),
 ];
 
-/**
- * Get the required stars for a given upgrade at a given purchase count.
- * Returns 0 if no star requirement.
- */
-export function getUpgradeRequiredStars(
-  upgrade: UpgradeShopItem,
-  purchaseCount: number
-): number {
-  if (!upgrade.requiredStars) return 0;
-  if (typeof upgrade.requiredStars === "function")
-    return upgrade.requiredStars(purchaseCount);
-  return upgrade.requiredStars;
+export function isUpgradeMaxed(upgrade: UpgradeShopItem, purchases: Record<string, number>): boolean {
+  return upgrade.maxPurchases !== undefined && (purchases[upgrade.id] || 0) >= upgrade.maxPurchases;
 }
 
 /**

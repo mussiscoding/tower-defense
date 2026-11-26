@@ -2,6 +2,7 @@ import type { SkillContext, AoeZoneData } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { createSkillVisual } from "../../utils/gameLogic/arrow";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
+import { calculateSkillValue } from "../../utils/skills";
 import {
   RING_OF_FIRE_BEAT_MS,
   RING_OF_FIRE_RING_MS,
@@ -18,7 +19,7 @@ export const fireRingOfFireGlobalCast = (context: SkillContext) => {
   );
   if (enemies.length === 0) return;
 
-  const rings = SKILL_BASE_VALUES.FIRE_RING_OF_FIRE_RINGS;
+  const rings = calculateSkillValue(SKILL_BASE_VALUES.FIRE_RING_OF_FIRE_RINGS, "fire_ring_of_fire_rings_upgrade", context.purchases);
   const width = SKILL_BASE_VALUES.FIRE_RING_OF_FIRE_WIDTH;
   const reach = rings * width;
 

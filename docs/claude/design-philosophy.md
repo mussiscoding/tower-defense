@@ -57,5 +57,5 @@ Why: Early achievements (2, 5) reward players quickly. Then consistent milestone
 ## Upgrade Design Guidelines
 
 1. **Each upgrade purchase should be noticeable**: If +1 to a stat doesn't change gameplay feel, the upgrade is too granular
-2. **Star requirements follow tier naming**: Dynamic requirements use `(purchaseCount) => (purchaseCount * 5) + 1` so each unlock aligns with a mage tier boundary (Apprentice at 6, Journeyman at 11, Adept at 16, etc.)
+2. **Price paces upgrades, not locks**: upgrades aren't gated on mage stars. Each purchase should cost about what reaching the next mage tier does, so buying it is a real choice against the next star (see upgrades-and-shop.md).
 3. **Core rule applies to upgrades too**: It is worse to have an upgrade that makes no noticeable impact than to have no upgrade at all. If the player can't feel the difference after purchasing, the upgrade needs to be stronger or removed.
