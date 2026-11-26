@@ -486,7 +486,7 @@ export const achievements: AchievementDef[] = [
     name: "Cavalry Down",
     description: "Kill a mounted enemy",
     icon: "horseshoe",
-    reward: 2000,
+    reward: 200000,
     category: "combat",
     hidden: false,
     checkType: "event",

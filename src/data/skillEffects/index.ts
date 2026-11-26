@@ -1,6 +1,6 @@
 export * from "./fireChainOnHit";
 export * from "./fireFlameBurstOnHit";
-export * from "./firePercentageDamageOnHit";
+export * from "./fireRingOfFireGlobalCast";
 export * from "./shatterOnEnemyDeath";
 export * from "./fireLightningBoltGlobalCast";
 export * from "./iceSlowOnHit";

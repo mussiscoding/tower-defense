@@ -225,7 +225,7 @@ export interface SkillVisual {
   radius: number;
   startTime: number;
   duration: number; // milliseconds
-  style?: "earth" | "ice" | "fissure" | "earthquake" | "mortar" | "flame_column" | "blizzard" | "firestorm"; // Visual style (defaults to earth)
+  style?: "earth" | "ice" | "fissure" | "earthquake" | "mortar" | "flame_column" | "blizzard" | "firestorm" | "ring_of_fire"; // Visual style (defaults to earth)
   width?: number; // For fissure-style effects (line length)
   angle?: number; // Rotation in radians (0 = pointing right)
 }
@@ -326,6 +326,8 @@ export interface AoeZoneData {
   slowEffect: number;
   damagePerTick: number;
   elementType: ElementType;
+  innerRadius?: number; // only hit the band between innerRadius and radius
+  once?: boolean; // hit each enemy at most once (a pulse, not a lingering hazard)
 }
 
 export interface AttackSpeedBuff {

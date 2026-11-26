@@ -122,6 +122,10 @@ All arrows are drawn by `ProjectileLayer.tsx` on one canvas over the field, via 
 - **Attack Speed Buff** (`MageSprite.tsx`, `windBuff`): wind ribbons circling each mage, the back half drawn behind the sprite and the front half over it.
 - Tune on `sprite-demo/status.html`.
 
+## Ring of Fire
+
+`RingOfFire.tsx` draws the `ring_of_fire` skill visual with `ringOfFireRenderer.ts` (2 screen px per art pixel, canvas centred on the cast): an ember mark winds up for `RING_OF_FIRE_WINDUP_MS`, then a disc and successive rings of flame bop outwards every `RING_OF_FIRE_BEAT_MS`, each flaring, licking up and burning down to a charred ring. The cast (`fireRingOfFireGlobalCast.ts`) imports those timings so each ring's damage (a `once` AoE zone with an `innerRadius`, hitting only its band) lands as it bops. Tune on `sprite-demo/ringoffire.html`.
+
 ## Spore Traps
 
 `LandMineEffect.tsx` draws each trap with `sporeTrapRenderer.ts` (2 screen px per art pixel, canvas centred on the trap): a spotted green spore pod that sprouts over 300ms, breathes and lets off the odd spore, then on detonation flashes and bursts into a yellow-green spore cloud across `splashRadius` with pod bits thrown out. The burst lasts `LAND_MINE_EXPLOSION_DURATION` (700ms); damage is applied once at detonation. Everything is derived from time and the trap's id. Tune on `sprite-demo/spores.html`.

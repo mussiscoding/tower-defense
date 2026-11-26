@@ -9,6 +9,7 @@ import Mortar from "./skillVisuals/Mortar";
 import FlameColumn from "./skillVisuals/FlameColumn";
 import Blizzard from "./skillVisuals/Blizzard";
 import Firestorm from "./skillVisuals/Firestorm";
+import RingOfFire from "./skillVisuals/RingOfFire";
 
 const DEFAULT_STYLE: NonNullable<SkillVisual["style"]> = "earth";
 
@@ -21,6 +22,7 @@ const RENDERERS: Record<NonNullable<SkillVisual["style"]>, React.FC<SkillVisualR
   flame_column: FlameColumn,
   blizzard: Blizzard,
   firestorm: Firestorm,
+  ring_of_fire: RingOfFire,
 };
 
 interface Props {

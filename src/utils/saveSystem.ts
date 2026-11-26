@@ -11,6 +11,22 @@ import {
 import { progressFromTotalStars, getStarDamageMultiplier, getHireMageCost } from "./starSystem";
 import { MAGE_Y } from "../constants/gameDimensions";
 
+// Skills that were replaced in a slot: a save that bought the old one owns the new one.
+const RENAMED_SKILLS: Record<string, string> = {
+  fire_percentage_damage: "fire_ring_of_fire",
+};
+
+const renameSkills = (purchases: Record<string, number>) => {
+  const out = { ...purchases };
+  for (const [from, to] of Object.entries(RENAMED_SKILLS)) {
+    if (out[from]) {
+      out[to] = out[from];
+      delete out[from];
+    }
+  }
+  return out;
+};
+
 const SAVE_KEY = "towerDefenseSave";
 
 export const saveGame = (state: GameState): void => {
@@ -109,7 +125,7 @@ export const loadGame = (): GameState | null => {
         difficultyLevel: parsed.core?.difficultyLevel ?? defaultCore.difficultyLevel,
         isPaused: parsed.core?.isPaused ?? defaultCore.isPaused,
         lastSave: parsed.core?.lastSave ?? defaultCore.lastSave,
-        purchases: parsed.core?.purchases ?? defaultCore.purchases,
+        purchases: renameSkills(parsed.core?.purchases ?? defaultCore.purchases),
         elements: loadedElements,
         mageProgress,
         achievements: parsed.core?.achievements ?? defaultCore.achievements,

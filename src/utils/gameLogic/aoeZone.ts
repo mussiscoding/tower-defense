@@ -1,14 +1,17 @@
 import type { Enemy, AoeZoneData, DamageNumber } from "../../types/GameState";
 import type { ElementType } from "../../data/elements";
 import type { ElementData, MageProgress } from "../../types/GameState";
-import { flushAccumulatedDamage, type DamageFlushState } from "./damageFlush";
+import { FLUSH_INTERVAL, flushAccumulatedDamage, type DamageFlushState } from "./damageFlush";
 
 // Module-level tracking for damage batching (transient, not saved)
 const aoeZoneTracking = new Map<string, DamageFlushState>();
+// Enemies already hit by each `once` zone
+const pulseHits = new Map<string, Set<string>>();
 
 /** Call on game reset to prevent stale tracking entries. */
 export const resetAoeZoneTracking = () => {
   aoeZoneTracking.clear();
+  pulseHits.clear();
 };
 
 /**
@@ -32,11 +35,18 @@ export const processAoeZones = (
     }
   }
 
-  // Clean up tracking for expired zones
+  // Clean up tracking for expired zones, flushing what they dealt since the
+  // last flush (short zones end before a flush would otherwise come round)
   if (aoeZoneTracking.size > 0) {
-    for (const [id] of aoeZoneTracking) {
+    for (const [id, tracking] of aoeZoneTracking) {
       if (!activeZones.some((z) => z.id === id)) {
+        const zone = zones.find((z) => z.id === id);
+        if (zone) {
+          tracking.ticksSinceFlush = FLUSH_INTERVAL - 1;
+          flushAccumulatedDamage(tracking, enemies, zone.elementType, elements, currentTime, damageNumbers, mageProgress?.[zone.elementType]);
+        }
         aoeZoneTracking.delete(id);
+        pulseHits.delete(id);
       }
     }
   }
@@ -55,14 +65,20 @@ export const processAoeZones = (
     const tracking = aoeZoneTracking.get(zone.id)!;
 
     const radiusSq = zone.radius * zone.radius;
+    const innerSq = (zone.innerRadius ?? 0) ** 2;
+    let hit = zone.once ? pulseHits.get(zone.id) : undefined;
+    if (zone.once && !hit) pulseHits.set(zone.id, (hit = new Set()));
 
     for (const enemy of enemies) {
       if (enemy.health <= 0) continue;
+      if (hit?.has(enemy.id)) continue;
       const enemyX = enemy.x + 10;
       const enemyY = enemy.y + 15;
       const dx = enemyX - zone.x;
       const dy = enemyY - zone.y;
-      if (dx * dx + dy * dy <= radiusSq) {
+      const distSq = dx * dx + dy * dy;
+      if (distSq <= radiusSq && distSq >= innerSq) {
+        hit?.add(enemy.id);
         if (zone.slowEffect > 0) {
           enemy.slowEffect = Math.max(enemy.slowEffect || 0, zone.slowEffect);
           enemy.slowEndTime = Math.max(enemy.slowEndTime || 0, currentTime + 200);
@@ -73,6 +89,7 @@ export const processAoeZones = (
       }
     }
 
+    if (zone.once) tracking.ticksSinceFlush = FLUSH_INTERVAL - 1; // show a pulse's hit straight away
     flushAccumulatedDamage(tracking, enemies, zone.elementType, elements, currentTime, damageNumbers, mageProgress?.[zone.elementType]);
   }
 

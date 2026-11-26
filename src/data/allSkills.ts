@@ -16,7 +16,7 @@ import {
   earthSplashOnHit,
   airBurstOnAttack,
   airCriticalHitOnHit,
-  firePercentageDamageOnHit,
+  fireRingOfFireGlobalCast,
   fireLightningBoltGlobalCast,
   vortexGlobalCast,
 } from "./skillEffects";
@@ -40,7 +40,10 @@ import { fireFlameColumnGlobalCast } from "./skillEffects/fireFlameColumnGlobalC
 // Centralized skill base values - single source of truth
 export const SKILL_BASE_VALUES = {
   FIRE_CHAIN_RADIUS: 80,
-  FIRE_PERCENTAGE_DAMAGE: 5,
+  FIRE_RING_OF_FIRE_COOLDOWN: 12000,
+  FIRE_RING_OF_FIRE_RINGS: 4,
+  FIRE_RING_OF_FIRE_WIDTH: 28, // px per ring
+  FIRE_RING_OF_FIRE_DAMAGE_MULT: 1, // x fire damage, per ring hit
   FIRE_FLAME_BURST_RANGE: 80,
   FIRE_FLAME_BURST_CHANCE: 0.25,
   FIRE_LIGHTNING_BOLT_COOLDOWN: 10000,
@@ -169,17 +172,20 @@ export const allSkills: Skill[] = [
   }),
 
   createSkill({
-    id: "fire_percentage_damage",
-    name: "Percentage Health Damage",
-    description: "Fire arrows deal bonus damage based on % of enemy max health",
+    id: "fire_ring_of_fire",
+    name: "Ring of Fire",
+    description: "Rings of flame burst outwards from the thickest crowd, one after another, burning every enemy they pass",
     cost: 30000,
     unlockRequirements: { fire: 10 },
     icon: "2",
-    category: "attack_modifier",
-    statName: "% Health Damage",
-    baseValue: SKILL_BASE_VALUES.FIRE_PERCENTAGE_DAMAGE,
-    unit: "%",
-    onHit: firePercentageDamageOnHit,
+    category: "spell",
+    global: true,
+    cooldown: SKILL_BASE_VALUES.FIRE_RING_OF_FIRE_COOLDOWN,
+    priority: 5,
+    statName: "Rings",
+    baseValue: SKILL_BASE_VALUES.FIRE_RING_OF_FIRE_RINGS,
+    unit: "",
+    onGlobalCast: fireRingOfFireGlobalCast,
   }),
   createSkill({
     id: "fire_flame_burst",

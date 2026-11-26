@@ -45,7 +45,7 @@ interface Skill {
 |----------|----------|---------|----------|
 | `attack_modifier` | None (passive) | Every arrow hit | Fire chain, ice slow, earth splash, air crit |
 | `active` | Per-defender (`defender.skillCooldowns`) | On defender attack/idle | Air burst, earth fissure, earth land mines, fire fatal bonds |
-| `spell` | Global (`TrackingState.globalSkillCooldowns`) | Own cooldown timer | Earthquake, blizzard, firestorm, lightning bolt |
+| `spell` | Global (`TrackingState.globalSkillCooldowns`) | Own cooldown timer | Earthquake, blizzard, firestorm, lightning bolt, ring of fire |
 
 ## Event Handlers
 
@@ -110,6 +110,14 @@ interface SkillContext {
   attackSpeedBuff?: AttackSpeedBuff;
 }
 ```
+
+## AoE zones as damage pulses
+
+Ground effects deal damage through `AoeZoneData` (`aoeZone.ts`), which damages every enemy inside `radius` each 50ms tick for `duration`. Two optional fields turn a zone into a pulse: `innerRadius` hits only the band between it and `radius`, and `once` hits each enemy at most once (used by Ring of Fire's rings). Zone damage numbers and XP are batched every 250ms, and a zone's leftover batch is flushed when it expires, so short pulses still grant XP.
+
+## Renamed skills
+
+When a skill is replaced in its slot, add `old_id: "new_id"` to `RENAMED_SKILLS` in `saveSystem.ts` so saves that bought the old one own the new one (fire L10 Percentage Health Damage → Ring of Fire).
 
 ## Cooldown Mechanics
 
