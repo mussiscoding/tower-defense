@@ -101,6 +101,18 @@
   font-size: 12px;
 }
 
+/* Cooldown clock: dark wedge for the time left, clearing clockwise until the skill fires */
+.skill-cooldown {
+  position: absolute;
+  inset: -2px;
+  border-radius: 4px;
+  pointer-events: none;
+  background: conic-gradient(
+    transparent calc((1 - var(--cooldown, 0)) * 360deg),
+    rgba(0, 0, 0, 0.6) 0
+  );
+}
+
 /* Skill Popup */
 .skill-popup {
   position: fixed;

@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./SkillsRow.css";
 import type { ElementData, Skill, SkillState } from "../types/GameState";
 import type { ElementType } from "../data/elements";
-import { getSkillStatesForElement } from "../utils/skillUtils";
+import { calculateActualCooldown, getSkillStatesForElement } from "../utils/skillUtils";
 import { getSkillById } from "../utils/skills";
 import { formatNumber } from "../utils/formatNumber";
 import GoldIcon from "./GoldIcon";
@@ -31,6 +31,7 @@ interface SkillsRowProps {
   currentGold: number;
   purchases: Record<string, number>;
   onPurchaseSkill?: (skillId: string) => void;
+  getCooldownReadyAt?: (elementType: ElementType, skill: Skill) => number | undefined;
 }
 
 const SkillsRow: React.FC<SkillsRowProps> = ({
@@ -39,7 +40,9 @@ const SkillsRow: React.FC<SkillsRowProps> = ({
   currentGold,
   purchases,
   onPurchaseSkill,
+  getCooldownReadyAt,
 }) => {
+  const cooldownEls = useRef(new Map<string, HTMLDivElement>());
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [popupPosition, setPopupPosition] = useState({ x: 0, y: 0 });
 
@@ -57,6 +60,28 @@ const SkillsRow: React.FC<SkillsRowProps> = ({
   while (paddedSkillStates.length < 10) {
     paddedSkillStates.push(null);
   }
+
+  // Cooldown clocks read live timers each frame and write straight to the DOM,
+  // so the sidebar doesn't re-render 60 times a second.
+  const purchasedRef = useRef(purchases);
+  purchasedRef.current = purchases;
+  useEffect(() => {
+    if (!getCooldownReadyAt) return;
+    let raf = 0;
+    const tick = () => {
+      const now = Date.now();
+      cooldownEls.current.forEach((el, skillId) => {
+        const skill = getSkillById(skillId);
+        const readyAt = skill && getCooldownReadyAt(elementType, skill);
+        const total = calculateActualCooldown(skillId, purchasedRef.current);
+        const remaining = readyAt && total ? Math.min(1, Math.max(0, (readyAt - now) / total)) : 0;
+        el.style.setProperty("--cooldown", String(remaining));
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [elementType, getCooldownReadyAt]);
 
   const handleSkillClick = (skillId: string, state: string) => {
     if (state === "purchaseable" && onPurchaseSkill) {
@@ -99,6 +124,15 @@ const SkillsRow: React.FC<SkillsRowProps> = ({
               onMouseLeave={() => setHoveredSkill(null)}
             >
               <SkillIcon skill={skill} className="skill-number" />
+              {state === "purchased" && skill.cooldown && (
+                <div
+                  className="skill-cooldown"
+                  ref={(el) => {
+                    if (el) cooldownEls.current.set(skill.id, el);
+                    else cooldownEls.current.delete(skill.id);
+                  }}
+                />
+              )}
 
               {/* Hover popup */}
               {hoveredSkill === skill.id && (

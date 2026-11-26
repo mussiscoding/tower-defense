@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./Mages.css";
-import type { ElementData, Defender, MageProgress } from "../types/GameState";
+import type { ElementData, Defender, MageProgress, Skill } from "../types/GameState";
 import type { ElementType } from "../data/elements";
 import { getXPForLevel } from "../data/elements";
 import { allSkills } from "../data/allSkills";
@@ -48,6 +48,7 @@ interface MagesProps {
   maxCastleHealth?: number;
   forceElement?: ElementType | "general" | null;
   forceKey?: number;
+  getCooldownReadyAt?: (elementType: ElementType, skill: Skill) => number | undefined;
 }
 
 const Mages: React.FC<MagesProps> = ({
@@ -62,6 +63,7 @@ const Mages: React.FC<MagesProps> = ({
   maxCastleHealth = 500,
   forceElement = null,
   forceKey = 0,
+  getCooldownReadyAt,
 }) => {
   const defaultProgress: MageProgress = { stars: 1, tier: "initiate" };
   const [selectedElement, setSelectedElement] = useState<ElementType | "general">("fire");
@@ -360,6 +362,7 @@ const Mages: React.FC<MagesProps> = ({
               currentGold={currentGold}
               purchases={purchases}
               onPurchaseSkill={onPurchaseSkill}
+              getCooldownReadyAt={getCooldownReadyAt}
             />
 
             {/* Hire the element's mage, then buy its stars */}

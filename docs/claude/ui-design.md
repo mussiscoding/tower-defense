@@ -49,3 +49,7 @@ There's no header bar; the HUD floats over the field in small pills: dark transl
 - **On the drawer's left edge** (`HudControls.tsx`): less-used controls: pause, stats, and the dev-only reset / boost. They ride with the drawer as it opens and closes.
 
 New HUD items go in whichever group matches how often they're used.
+
+## Skill cooldown clocks
+
+Bought skills with a cooldown show a clock on their icon in the drawer (`SkillsRow.tsx`): a dark wedge for the time left that clears clockwise from 12 o'clock, so the icon is fully lit when the skill is ready. It reads `tracking.globalSkillCooldowns` (global skills) or the element's `defender.skillCooldowns` (per-mage actives) every frame and writes a `--cooldown` CSS variable straight to the DOM; don't route it through React state.

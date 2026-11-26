@@ -1,7 +1,7 @@
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import type { GameState } from "../types/GameStateSlices";
 import type { ElementType } from "../data/elements";
-import type { MergeAnimation } from "../types/GameState";
+import type { MergeAnimation, Skill } from "../types/GameState";
 import { shopItems, getCurrentPrice } from "../data/shopItems";
 import { allUpgrades, castleMaxHpUpgrade, getStrongestMageDamage, isUpgradeMaxed } from "../data/upgrades";
 import { createDefender } from "../utils/gameLogic/defender";
@@ -41,6 +41,15 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
   activeTab,
   onTabChange: setActiveTab,
 }) => {
+  const getCooldownReadyAt = useCallback(
+    (elementType: ElementType, skill: Skill): number | undefined => {
+      const state = stateRef.current;
+      if (skill.global) return state.tracking.globalSkillCooldowns[skill.id];
+      return state.entities.defenders.find((d) => d.type === elementType)?.skillCooldowns?.[skill.id];
+    },
+    [stateRef],
+  );
+
   useEffect(() => {
     if (forceElement) setActiveTab("mages");
   }, [forceElement, forceKey, setActiveTab]);
@@ -215,6 +224,7 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
             onPurchaseSkill={handleSkillPurchase}
             forceElement={forceElement}
             forceKey={forceKey}
+            getCooldownReadyAt={getCooldownReadyAt}
           />
         </div>
       )}
