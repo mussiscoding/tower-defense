@@ -47,6 +47,7 @@ interface MagesProps {
   mageProgress?: Record<ElementType, MageProgress>;
   maxCastleHealth?: number;
   forceElement?: ElementType | "general" | null;
+  forceKey?: number;
 }
 
 const Mages: React.FC<MagesProps> = ({
@@ -60,6 +61,7 @@ const Mages: React.FC<MagesProps> = ({
   mageProgress,
   maxCastleHealth = 500,
   forceElement = null,
+  forceKey = 0,
 }) => {
   const defaultProgress: MageProgress = { stars: 1, tier: "initiate" };
   const [selectedElement, setSelectedElement] = useState<ElementType | "general">("fire");
@@ -70,7 +72,7 @@ const Mages: React.FC<MagesProps> = ({
       setSelectedElement(forceElement);
       setElementTab("shop");
     }
-  }, [forceElement]);
+  }, [forceElement, forceKey]);
 
   const getXPProgress = (element: ElementData) => {
     const currentLevelXP = getXPForLevel(element.level);

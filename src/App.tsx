@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import GameHeader from "./components/GameHeader";
 import GameArea from "./components/GameArea";
-import GameSidebar from "./components/GameSidebar";
+import GameSidebar, { type SidebarTab } from "./components/GameSidebar";
+import HudControls from "./components/HudControls";
+import Treeline from "./components/Treeline";
 import IntroTooltip from "./components/IntroTooltip";
 import TinyRpgSpriteDemo from "./components/TinyRpgSpriteDemo";
 import { useGameStateRef } from "./hooks/useGameStateRef";
@@ -59,7 +61,7 @@ function App() {
 
   const addDevBoost = () => {
     const state = stateRef.current;
-    state.core.gold += 1_000_000_000_000;
+    state.core.gold += 100_000_000_000_000;
     const l99Xp = getXPForLevel(99);
     for (const type of Object.keys(ELEMENT_DEFS) as ElementType[]) {
       const element = state.core.elements[type];
@@ -107,12 +109,30 @@ function App() {
   };
 
   const activeTooltip = getNextTooltip(stateRef.current);
-  let forceElement: ElementType | "general" | null = null;
+  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [sidebarTab, setSidebarTab] = useState<SidebarTab>("mages");
+  const [clickedMage, setClickedMage] = useState<{ element: ElementType; key: number } | null>(null);
+  const openMage = (element: ElementType) => {
+    setClickedMage({ element, key: (clickedMage?.key ?? 0) + 1 });
+    setDrawerOpen(true);
+  };
+  const openStats = () => {
+    setSidebarTab("stats");
+    setDrawerOpen(true);
+  };
+
+  let forceElement: ElementType | "general" | null = clickedMage?.element ?? null;
   if (activeTooltip?.id === "buy_first_mage") {
     forceElement = "fire";
   } else if (activeTooltip?.id === "buy_first_upgrade") {
     forceElement = getElementReadyForFirstUpgrade(stateRef.current);
   }
+  const forceKey = clickedMage?.key ?? 0;
+  // Tooltips that point into the shop need the drawer open.
+  const tooltipAnchor = activeTooltip?.anchorSelector;
+  useEffect(() => {
+    if (tooltipAnchor && document.querySelector(`.shop-drawer :is(${tooltipAnchor})`)) setDrawerOpen(true);
+  }, [tooltipAnchor]);
 
   const dismissTooltip = (
     id: string,
@@ -183,21 +203,29 @@ function App() {
 
   return (
     <div className="App">
-      <div className="game-wrapper">
-        <GameHeader
-          stateRef={stateRef}
-          onPauseToggle={togglePause}
-          // Testing tools: only in `npm run dev`, never in the deployed build.
-          onReset={import.meta.env.DEV ? resetGame : undefined}
-          onDevBoost={import.meta.env.DEV ? addDevBoost : undefined}
-          onDifficultyChange={handleDifficultyChange}
-        />
-        <div className="game-container">
-          <GameArea stateRef={stateRef} triggerRender={triggerRender} />
+      <div className="game-stage">
+        <GameArea stateRef={stateRef} triggerRender={triggerRender} onMageClick={openMage} />
+        <Treeline stateRef={stateRef} />
+        <GameHeader stateRef={stateRef} onDifficultyChange={handleDifficultyChange} />
+        <div className={`shop-drawer${drawerOpen ? " open" : ""}`}>
+          <HudControls
+            isPaused={stateRef.current.core.isPaused}
+            onPauseToggle={togglePause}
+            onStats={openStats}
+            // Testing tools: only in `npm run dev`, never in the deployed build.
+            onReset={import.meta.env.DEV ? resetGame : undefined}
+            onDevBoost={import.meta.env.DEV ? addDevBoost : undefined}
+          />
+          <button className="drawer-handle" onClick={() => setDrawerOpen(!drawerOpen)}>
+            {drawerOpen ? "▸" : "◂"} Shop
+          </button>
           <GameSidebar
             stateRef={stateRef}
             triggerRender={triggerRender}
             forceElement={forceElement}
+            forceKey={forceKey}
+            activeTab={sidebarTab}
+            onTabChange={setSidebarTab}
           />
         </div>
       </div>

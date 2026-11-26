@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { drawOutlined, madnessOrbPixels } from "./projectileRenderer";
 import "./MageCharges.css";
+import { MAGE_BODY, MAGE_FEET, MAGE_FRAME_LEFT } from "../constants/mageLayout";
 
 // Charge counters beside a mage, in the same 2-screen-px pixel art as the skills.
 const PX = 2;
@@ -60,22 +61,31 @@ export const VineCharge: React.FC<{ charge: Charge }> = ({ charge }) => {
     drawOutlined(ctx, px, "#1a2a10");
   });
 
-  return <canvas ref={canvasRef} className="vine-charge" width={VINE_W} height={VINE_H} style={{ width: VINE_W * PX, height: VINE_H * PX }} />;
+  // Grows out of the ground just left of the mage's frame.
+  const style = { left: MAGE_FRAME_LEFT - VINE_W * PX + 4, top: MAGE_FEET.y - VINE_H * PX + 1, width: VINE_W * PX, height: VINE_H * PX };
+  return <canvas ref={canvasRef} className="vine-charge" width={VINE_W} height={VINE_H} style={style} />;
 };
 
-// Madness: one orb, the same spinning swirl the Madness arrows fly as, swelling as it charges.
-const ORB = 15;
-const ORB_MAX_R = 5.5;
+// Madness: one small orb per 2 crits circling on the mage's left; the sixth
+// completes the ring, and the six fire as the Madness arrows.
+const ORB_RING = 6;
+// Fill the six positions round the ring opposite-first so it stays balanced: 1, 4, 2, 5, 3, 6.
+const FILL_ORDER = [0, 3, 1, 4, 2, 5];
+const RING = 23; // canvas, art px
+const RING_R = 7.5;
 
 export const MadnessCharge: React.FC<{ charge: Charge }> = ({ charge }) => {
   const canvasRef = useAnimatedCanvas((ctx, now) => {
-    ctx.clearRect(0, 0, ORB, ORB);
-    const fill = charge.current / charge.max;
-    const pulse = fill > 0.8 ? 0.4 * Math.sin(now / 90) : 0;
-    const r = 1.5 + (ORB_MAX_R - 1.5) * fill + pulse;
-    const c = Math.floor(ORB / 2);
-    drawOutlined(ctx, madnessOrbPixels(c, c, r, now));
+    ctx.clearRect(0, 0, RING, RING);
+    const orbs = Math.min(ORB_RING, Math.floor((charge.current * ORB_RING) / charge.max));
+    const c = Math.floor(RING / 2);
+    for (let i = 0; i < orbs; i++) {
+      const a = now / 700 + (FILL_ORDER[i] / ORB_RING) * Math.PI * 2;
+      drawOutlined(ctx, madnessOrbPixels(Math.round(c + Math.cos(a) * RING_R), Math.round(c + Math.sin(a) * RING_R), 2.6, now + i * 90));
+    }
   });
 
-  return <canvas ref={canvasRef} className="madness-charge" width={ORB} height={ORB} style={{ width: ORB * PX, height: ORB * PX }} />;
+  // Circles at body height, just left of the mage's frame.
+  const style = { left: MAGE_FRAME_LEFT - RING * PX + 6, top: MAGE_BODY.y - (RING * PX) / 2, width: RING * PX, height: RING * PX };
+  return <canvas ref={canvasRef} className="madness-charge" width={RING} height={RING} style={style} />;
 };

@@ -82,7 +82,7 @@ export const SKILL_BASE_VALUES = {
   EARTH_LAND_MINE_CAP: 5,
   LAND_MINE_CONTACT_RADIUS: 20,
   LAND_MINE_SPLASH_RADIUS: 50,
-  LAND_MINE_EXPLOSION_DURATION: 240, // 3 frames at 80ms
+  LAND_MINE_EXPLOSION_DURATION: 700, // how long a burst trap stays for its spore cloud (damage is instant)
   CORPSE_BLOOM_SPAWN_CHANCE: 0.35,
   CORPSE_BLOOM_MAX_LIVE: 12,
   CORPSE_BLOOM_RANGE: 150,
@@ -103,7 +103,7 @@ export const SKILL_BASE_VALUES = {
   FIRE_FATAL_BONDS_SHARE_PERCENT: 0.5,
   FIRE_FATAL_BONDS_FLASH_DURATION: 300,
   ICE_SNOW_BANK_PERMAFROST_DURATION: 500, // 0.5s freeze on first contact
-  AIR_MADNESS_STACKS: 16,
+  AIR_MADNESS_STACKS: 12,
   FIRE_FLAME_COLUMN_COUNT: 7,
   FIRE_FLAME_COLUMN_RADIUS: 25,
   FIRE_FLAME_COLUMN_COOLDOWN: 15000,
@@ -604,7 +604,7 @@ export const allSkills: Skill[] = [
     id: "air_madness",
     name: "Madness",
     description:
-      "Every 16 air crits, fires 6 purple arrows. Hit enemies go mad, charging into a nearby enemy dealing their HP as damage",
+      "Every 12 air crits, fires 6 purple arrows. Hit enemies go mad, charging into a nearby enemy dealing their HP as damage",
     cost: 100000000000000,
     unlockRequirements: { air: 65 },
     icon: "8",

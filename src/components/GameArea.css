@@ -1,8 +1,9 @@
 .game-area {
   width: 1000px; /* Must match GAME_DIMENSIONS.WIDTH in gameDimensions.ts */
   height: 600px; /* Must match GAME_DIMENSIONS.HEIGHT in gameDimensions.ts */
-  background: linear-gradient(135deg, #3a5f3a 0%, #2d4a2d 100%);
+  background: #4a6e3a; /* the painted meadow (Castle.tsx) covers this */
   position: relative;
+  z-index: 0;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -13,23 +14,3 @@
   position: relative;
 }
 
-.castle-area {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--castle-width, 75px);
-  height: 100%;
-  z-index: 10;
-}
-
-.castle-placeholder {
-  background: rgba(61, 107, 61, 0.8);
-  border: 2px solid #3d6b3d;
-  border-radius: 8px;
-  padding: 20px;
-  color: white;
-  font-weight: bold;
-  text-align: center;
-  min-width: 120px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-}

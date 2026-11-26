@@ -216,7 +216,7 @@ export const achievements: AchievementDef[] = [
   {
     id: "level_2",
     name: "Novice",
-    description: "Reach element level 2",
+    description: "Reach level 2 with any mage.",
     icon: "book",
     reward: 100,
     category: "progression",

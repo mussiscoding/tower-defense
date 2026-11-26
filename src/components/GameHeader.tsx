@@ -3,6 +3,7 @@ import type { GameState } from "../types/GameStateSlices";
 import { formatNumber } from "../utils/formatNumber";
 import { WAVE_BASE_HP, WAVE_GROWTH_RATE } from "../utils/gameLogic/waveGenerator";
 import "./GameHeader.css";
+import { GAME_DIMENSIONS } from "../constants/gameDimensions";
 import GoldIcon from "./GoldIcon";
 import PixelIcon from "./PixelIcon";
 
@@ -14,19 +15,12 @@ const getWaveStats = (level: number) => {
 
 interface GameHeaderProps {
   stateRef: React.MutableRefObject<GameState>;
-  onPauseToggle: () => void;
-  onReset?: () => void;
-  onDevBoost?: () => void;
   onDifficultyChange: (delta: number) => void;
 }
 
-const GameHeader: React.FC<GameHeaderProps> = ({
-  stateRef,
-  onPauseToggle,
-  onReset,
-  onDevBoost,
-  onDifficultyChange,
-}) => {
+// The stats you watch, floating over the field beside the castle. Pause and
+// stats live on the shop drawer's edge instead (HudControls).
+const GameHeader: React.FC<GameHeaderProps> = ({ stateRef, onDifficultyChange }) => {
   const core = stateRef.current.core;
   const [tooltipInfo, setTooltipInfo] = useState<{ level: number; x: number; y: number } | null>(null);
   const btnRef = useRef<{ minus: HTMLButtonElement | null; plus: HTMLButtonElement | null }>({ minus: null, plus: null });
@@ -40,22 +34,19 @@ const GameHeader: React.FC<GameHeaderProps> = ({
   };
 
   return (
-    <header className="game-header">
+    <header className="game-header" style={{ left: GAME_DIMENSIONS.CASTLE_WIDTH + 12 }}>
       <div className="header-stat">
         <span className="stat-icon"><GoldIcon /></span>
-        <span className="stat-label">Gold:</span>
         <span className="stat-value gold-value">{formatNumber(core.gold)}</span>
       </div>
 
       <div className="header-stat">
         <span className="stat-icon"><PixelIcon name="castle" size={22} /></span>
-        <span className="stat-label">Castle:</span>
         <span className="stat-value">{formatNumber(core.castleHealth)}/{formatNumber(core.maxCastleHealth)}</span>
       </div>
 
       <div className="header-stat level-stat">
         <span className="stat-icon"><PixelIcon name="sword" size={22} /></span>
-        <span className="stat-label">Level:</span>
         <button
           className="level-btn"
           ref={(el) => { btnRef.current.minus = el; }}
@@ -90,21 +81,6 @@ const GameHeader: React.FC<GameHeaderProps> = ({
         )}
       </div>
 
-      <button className="pause-button" onClick={onPauseToggle}>
-        <PixelIcon name={core.isPaused ? "play" : "pause"} size={22} />
-      </button>
-
-      {onReset && (
-        <button className="reset-button" onClick={onReset}>
-          🔄
-        </button>
-      )}
-
-      {onDevBoost && (
-        <button className="dev-boost-button" onClick={onDevBoost}>
-          💰+1T ⚡L99
-        </button>
-      )}
     </header>
   );
 };

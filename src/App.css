@@ -9,14 +9,58 @@
   width: 100%;
 }
 
-.game-wrapper {
-  display: flex;
-  flex-direction: column;
+/* Fixed stage: the 1000px field, the treeline beyond it, and the shop drawer
+   sliding over the treeline. */
+.game-stage {
+  position: relative;
   width: 1360px;
+  height: 600px;
+  margin: auto 0;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
-.game-container {
-  display: flex;
+.shop-drawer {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  z-index: 100;
+  /* Slid with `right`, not a transform: a transform would re-anchor the
+     position: fixed popups inside it (skill and achievement tooltips). */
+  right: -360px;
+  transition: right 0.3s ease;
+}
+
+.shop-drawer.open {
+  right: 0;
+}
+
+/* A wooden edge on the drawer. */
+.shop-drawer .game-sidebar {
+  background: linear-gradient(180deg, #2a2012 0%, #3a2c18 100%);
+  border-left: 6px solid #6a4a28;
+  box-shadow: -4px 0 0 #3a2410, -8px 0 12px rgba(0, 0, 0, 0.4);
+}
+
+.drawer-handle {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  background: #6a4a28;
+  border: 2px solid #c8a060;
+  border-right: none;
+  border-radius: 6px 0 0 6px;
+  color: #f4e4bc;
+  font-weight: bold;
+  padding: 12px 5px;
+  cursor: pointer;
+  margin-right: 6px;
+}
+
+.drawer-handle:hover {
+  background: #8a6030;
 }
 
 /* Responsive design for smaller screens */

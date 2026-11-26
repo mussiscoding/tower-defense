@@ -5,8 +5,10 @@ import { mageAttackSprites, elementMageSprites } from "../assets/mages/mage-spri
 import MageSprite from "./MageSprite";
 import { MadnessCharge, VineCharge } from "./MageCharges";
 import { getRankColor } from "../utils/starSystem";
+import { MAGE_BODY } from "../constants/mageLayout";
 
 interface DefenderProps {
+  onClick?: () => void;
   id: string;
   type: ElementType;
   x: number;
@@ -24,6 +26,7 @@ interface DefenderProps {
 }
 
 const Defender: React.FC<DefenderProps> = ({
+  onClick,
   type,
   x,
   y,
@@ -34,7 +37,7 @@ const Defender: React.FC<DefenderProps> = ({
   madnessProgress,
 }) => {
   const starIndicator = mageProgress && mageProgress.stars > 0 && (
-    <div className="defender-stars-arc">
+    <div className="defender-stars-arc" style={{ left: MAGE_BODY.x - 20 }}>
       {Array.from({ length: mageProgress.stars }, (_, i) => {
         const n = mageProgress.stars;
         const radius = 16;
@@ -74,7 +77,9 @@ const Defender: React.FC<DefenderProps> = ({
       style={{
         left: `${x}px`,
         top: `${y}px`,
+        ...(onClick && { pointerEvents: "auto", cursor: "pointer" }),
       }}
+      onClick={onClick}
     >
       <MageSprite type={type} src={spriteSrc} animationFrame={currentAnimationFrame} windBuff={isSpeedBuffed} />
       {starIndicator}

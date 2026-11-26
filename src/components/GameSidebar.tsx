@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { GameState } from "../types/GameStateSlices";
 import type { ElementType } from "../data/elements";
 import type { MergeAnimation } from "../types/GameState";
@@ -20,25 +20,30 @@ import "./GameSidebar.css";
 import Mages from "./Mages";
 import GoldIcon from "./GoldIcon";
 import PixelIcon from "./PixelIcon";
+import { MAGE_BODY, MAGE_FEET } from "../constants/mageLayout";
 
-type SidebarTab = "mages" | "stats";
+export type SidebarTab = "mages" | "stats";
 
 interface GameSidebarProps {
   stateRef: React.MutableRefObject<GameState>;
   triggerRender: () => void;
   forceElement?: ElementType | "general" | null;
+  forceKey?: number; // bumps to re-apply forceElement (e.g. clicking the same mage again)
+  activeTab: SidebarTab;
+  onTabChange: (tab: SidebarTab) => void;
 }
 
 const GameSidebar: React.FC<GameSidebarProps> = ({
   stateRef,
   triggerRender,
   forceElement = null,
+  forceKey = 0,
+  activeTab,
+  onTabChange: setActiveTab,
 }) => {
-  const [activeTab, setActiveTab] = useState<SidebarTab>("mages");
-
   useEffect(() => {
     if (forceElement) setActiveTab("mages");
-  }, [forceElement]);
+  }, [forceElement, forceKey, setActiveTab]);
 
   const formatTime = (seconds: number): string => {
     const hours = Math.floor(seconds / 3600);
@@ -114,9 +119,9 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
       const newUpgradeAnimations = magesOfType.map((mage) =>
         createUpgradeAnimation(
           elementType,
-          // The mage's body, not its frame: the staff fills the frame's right side.
-          mage.x + 14,
-          mage.y + 20,
+          // Centred on the mage's body, 14px above its feet (the burst's ground row).
+          mage.x + MAGE_BODY.x,
+          mage.y + MAGE_FEET.y - 14,
           Date.now()
         )
       );
@@ -215,6 +220,7 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
             onPurchaseUpgrade={handlePurchase}
             onPurchaseSkill={handleSkillPurchase}
             forceElement={forceElement}
+            forceKey={forceKey}
           />
         </div>
       )}

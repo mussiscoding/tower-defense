@@ -1,12 +1,13 @@
 import { useEffect, useRef } from "react";
 import type { ElementType } from "../data/elements";
 import { MAGE_FRAMES, ParticleSystem } from "./mageParticleEmitters";
+import { MAGE_FRAME_LEFT, MAGE_FRAME_TOP, MAGE_SCALE } from "../constants/mageLayout";
 
 // The mage frame and its particles are drawn into one canvas so they share
 // coordinates: the 80px sprite plus an 8px margin for particles, in sprite pixels.
 const PAD = 8;
 const SIZE = 80 + PAD * 2;
-// The game draws the 80px sprite at 40px, so 2 sprite px = 1 screen px.
+// Particle and wind pixels are 2 sprite px: about one screen px at the mage's scale.
 const PARTICLE_SCALE = 2;
 
 const images = new Map<string, HTMLImageElement>();
@@ -45,7 +46,7 @@ function drawWind(ctx: CanvasRenderingContext2D, t: number, front: boolean) {
       if (front !== depth > 0) continue;
       const x = Math.round((BODY_X + Math.cos(a) * r.rx) / 2) * 2;
       const y = Math.round((r.y + depth * 7) / 2) * 2;
-      // Thick at the head of the ribbon, thinning towards the tail (2px = 1 screen px).
+      // Thick at the head of the ribbon, thinning towards the tail.
       const thick = s < 0.8 ? 4 : 2;
       ctx.globalAlpha = (1 - s / ARC) * (front ? 1 : 0.65);
       ctx.fillStyle = s < 0.4 ? "#ffffff" : s < 1.2 ? "#f4f4f8" : "#bfe0ff";
@@ -96,6 +97,12 @@ const MageSprite: React.FC<MageSpriteProps> = ({ type, src, animationFrame, wind
       className="mage-sprite"
       width={SIZE}
       height={SIZE}
+      style={{
+        left: MAGE_FRAME_LEFT - PAD * MAGE_SCALE,
+        top: MAGE_FRAME_TOP - PAD * MAGE_SCALE,
+        width: SIZE * MAGE_SCALE,
+        height: SIZE * MAGE_SCALE,
+      }}
       aria-label={`${type} mage`}
     />
   );

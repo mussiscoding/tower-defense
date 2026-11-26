@@ -1,9 +1,16 @@
+.field-backdrop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 0;
+}
+
 .castle-container {
   position: absolute;
   left: 0;
   top: 0;
-  width: var(--castle-width, 75px);
   height: 100%;
-  background: #808080;
-  border-right: 3px solid #666666;
+  pointer-events: none;
 }

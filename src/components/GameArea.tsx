@@ -23,7 +23,8 @@ import TornadoEffect from "./TornadoEffect";
 import SnowBankEffect from "./SnowBankEffect";
 import LandMineEffect from "./LandMineEffect";
 import FlowerEffect from "./FlowerEffect";
-import LightningBoltEffect, { LIGHTNING_CHARGE_FRACTION } from "./LightningBoltEffect";
+import LightningBoltEffect from "./LightningBoltEffect";
+import { LIGHTNING_CHARGE_FRACTION } from "./lightningRenderer";
 import ConeEffectComponent from "./ConeEffect";
 import MergeAnimationComponent from "./MergeAnimation";
 import FatalBondsEffect from "./FatalBondsEffect";
@@ -61,7 +62,6 @@ import { getPowerUpDef, getGoldDropAmount, getXpDropAmount } from "../data/power
 import SpawnedPowerUpComponent from "./SpawnedPowerUp";
 import ActiveBuffsHUD from "./ActiveBuffsHUD";
 import { generateWave, getDebutWaveConfig } from "../utils/gameLogic/waveGenerator";
-import { GAME_DIMENSIONS } from "../constants/gameDimensions";
 import {
   GAME_TIMING,
   createInitialGameLoopMeta,
@@ -75,13 +75,15 @@ import { calculateSkillValue } from "../utils/skills";
 import { SKILL_BASE_VALUES } from "../data/allSkills";
 import AchievementPopup from "./AchievementPopup";
 import "./GameArea.css";
+import { MAGE_FEET } from "../constants/mageLayout";
 
 interface GameAreaProps {
   stateRef: React.MutableRefObject<GameState>;
   triggerRender: () => void;
+  onMageClick?: (element: ElementType) => void;
 }
 
-const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
+const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClick }) => {
   const gameAreaRef = useRef<HTMLDivElement>(null);
   const metaRef = useRef<GameLoopMeta>(createInitialGameLoopMeta());
 
@@ -340,9 +342,8 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
             newLevelUpAnimations.push(
               createLevelUpAnimation(
                 elementType,
-                // The mage's feet: its body is ~14px into the 40px box.
-                defender.x + 14,
-                defender.y + 33,
+                defender.x + MAGE_FEET.x,
+                defender.y + MAGE_FEET.y,
                 now
               )
             );
@@ -813,16 +814,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
   return (
     <div className={`game-area${hasEarthquake ? " game-area-shake" : ""}`} ref={gameAreaRef}>
       <div className="battlefield">
-        <div
-          className="castle-area"
-          style={
-            {
-              "--castle-width": `${GAME_DIMENSIONS.CASTLE_WIDTH}px`,
-            } as React.CSSProperties
-          }
-        >
-          <Castle />
-        </div>
+        <Castle />
 
         {entities.defenders.map((defender) => {
           let fissureProgress: { current: number; max: number } | undefined;
@@ -848,6 +840,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
             <Defender
               key={defender.id}
               {...defender}
+              onClick={onMageClick && (() => onMageClick(defender.type))}
               mageProgress={core.mageProgress[defender.type]}
               isSpeedBuffed={!!entities.attackSpeedBuff}
               fissureProgress={fissureProgress}
@@ -950,11 +943,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         ))}
 
         {entities.landMines?.map((mine) => (
-          <LandMineEffect
-            key={mine.id}
-            mine={mine}
-            currentTime={Date.now()}
-          />
+          <LandMineEffect key={mine.id} mine={mine} />
         ))}
 
         {entities.flowers?.map((flower) => (
@@ -966,11 +955,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         ))}
 
         {visuals.lightningBolts?.map((bolt) => (
-          <LightningBoltEffect
-            key={bolt.id}
-            bolt={bolt}
-            currentTime={Date.now()}
-          />
+          <LightningBoltEffect key={bolt.id} bolt={bolt} />
         ))}
 
         {visuals.upgradeAnimations?.map((animation) => (

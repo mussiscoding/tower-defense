@@ -15,6 +15,7 @@ A browser-based tower defense idle game with four elemental mages defending a ca
 | Upgrades, shop items, cost scaling | [upgrades-and-shop.md](docs/claude/upgrades-and-shop.md) |
 | Stars, merging, tier progression | [star-system.md](docs/claude/star-system.md) |
 | Visual effects, animations, particles | [visual-effects.md](docs/claude/visual-effects.md) |
+| UI, layout, HUD, palette, pixel-art scale | [ui-design.md](docs/claude/ui-design.md) |
 | Save/load, adding new state fields | [save-system.md](docs/claude/save-system.md) |
 | Design decisions, scaling, "feel" | [design-philosophy.md](docs/claude/design-philosophy.md) |
 

@@ -1,17 +1,7 @@
-/* Positioned against the 40px defender box; the mage's feet are at about y 33. */
+/* Positions come from constants/mageLayout.ts, set inline. */
 .vine-charge,
 .madness-charge {
   position: absolute;
   image-rendering: pixelated;
   pointer-events: none;
-}
-
-.vine-charge {
-  left: -14px;
-  top: -14px;
-}
-
-.madness-charge {
-  left: -24px;
-  top: 2px;
 }

@@ -1,46 +1,38 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import type { LandMineData } from "../types/GameState";
-import landminesImg from "../assets/effects/landmines2.png";
+import { SKILL_BASE_VALUES } from "../data/allSkills";
+import { drawSporeTrap, sporeCanvasSize, SPORE_PX } from "./sporeTrapRenderer";
 
-const FRAME_SIZE = 25;
-const TOTAL_FRAMES = 5;
-const IDLE_FRAME_DURATION = 300; // ms per idle frame
-const EXPLOSION_FRAME_DURATION = 80; // ms per explosion frame
+// Spore Trap: a pixel spore pod on a canvas centred on the trap.
+const LandMineEffect: React.FC<{ mine: LandMineData }> = ({ mine }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const size = sporeCanvasSize(mine);
 
-const BG_IMAGE = `url(${landminesImg})`;
-const BG_SIZE = `${FRAME_SIZE * TOTAL_FRAMES}px ${FRAME_SIZE}px`;
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    let raf = 0;
+    const tick = () => {
+      drawSporeTrap(ctx, mine, Date.now(), SKILL_BASE_VALUES.LAND_MINE_EXPLOSION_DURATION);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [mine]);
 
-interface LandMineEffectProps {
-  mine: LandMineData;
-  currentTime: number;
-}
-
-const LandMineEffect: React.FC<LandMineEffectProps> = ({ mine, currentTime }) => {
-  let frameIndex: number;
-
-  if (mine.detonatedTime !== undefined) {
-    // Explosion: frames 2-4 (0-indexed), 3 explosion frames
-    const elapsed = currentTime - mine.detonatedTime;
-    const explosionFrame = Math.min(2, Math.floor(elapsed / EXPLOSION_FRAME_DURATION));
-    frameIndex = 2 + explosionFrame;
-  } else {
-    // Idle: alternate frames 0 and 1 (1-indexed frames 1-2)
-    const elapsed = currentTime - mine.plantedTime;
-    frameIndex = Math.floor(elapsed / IDLE_FRAME_DURATION) % 2;
-  }
-
+  const px = size * SPORE_PX;
   return (
-    <div
+    <canvas
+      ref={canvasRef}
+      width={size}
+      height={size}
       style={{
         position: "absolute",
-        left: mine.x - FRAME_SIZE / 2,
-        top: mine.y - FRAME_SIZE / 2,
-        width: FRAME_SIZE,
-        height: FRAME_SIZE,
-        backgroundImage: BG_IMAGE,
-        backgroundPosition: `${-frameIndex * FRAME_SIZE}px 0`,
-        backgroundSize: BG_SIZE,
-        backgroundRepeat: "no-repeat",
+        left: mine.x - px / 2,
+        top: mine.y - px / 2,
+        width: px,
+        height: px,
+        imageRendering: "pixelated",
         pointerEvents: "none",
       }}
     />

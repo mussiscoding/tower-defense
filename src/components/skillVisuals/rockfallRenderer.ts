@@ -1,6 +1,7 @@
 import type { SkillVisual } from "../../types/GameState";
 import { GAME_DIMENSIONS, MAGE_Y } from "../../constants/gameDimensions";
 import { drawChunk } from "./rubbleRenderer";
+import { MAGE_STAFF_HEAD } from "../../constants/mageLayout";
 
 // Pixel-art Rockfall: a boulder lobbed from the earth mage lands at the halfway
 // point (when the damage applies), throwing up dust, cracks and debris. Drawn
@@ -14,9 +15,9 @@ const STONE = ["#c8ccd8", "#a0a4b0", "#4a4e58"];
 const DIRT = ["#8a6030", "#6a4020", "#3a2010"];
 const MARK = "#c98f1a";
 
-// Launched from the earth mage's staff (the mage's body is ~14px into its box).
-const LAUNCH_X = (GAME_DIMENSIONS.DEFENDER_SPAWN_X + 18) / ROCK_PX;
-const LAUNCH_Y = (MAGE_Y.earth + 8) / ROCK_PX;
+// Launched from the earth mage's staff.
+const LAUNCH_X = (GAME_DIMENSIONS.DEFENDER_SPAWN_X + MAGE_STAFF_HEAD.x) / ROCK_PX;
+const LAUNCH_Y = (MAGE_Y.earth + MAGE_STAFF_HEAD.y) / ROCK_PX;
 
 // A lumpy 13x13 boulder with a few pits, built once.
 const B = 13;
