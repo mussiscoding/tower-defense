@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import type { FloatingText as FloatingTextType } from "../types/GameState";
-import { getElementColor } from "../constants/elementColors";
+import { ELEMENT_BRIGHT_COLORS } from "../constants/elementColors";
 import "./FloatingText.css";
 
 interface FloatingTextProps {
@@ -38,7 +38,7 @@ const FloatingText: React.FC<FloatingTextProps> = ({ text, onComplete }) => {
         left: text.x,
         top: text.y + yOffset,
         opacity: opacity,
-        color: getElementColor(text.elementType),
+        color: ELEMENT_BRIGHT_COLORS[text.elementType],
         transform: "translate(-50%, -50%)",
         pointerEvents: "none",
         zIndex: 1000,

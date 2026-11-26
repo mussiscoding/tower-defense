@@ -51,6 +51,34 @@ const SKULL = [".WWWWg.", "WWWWWWg", "WEEWEEg", "WEEWEEg", "WWWgWWg", ".WWWWg.",
 
 const FIRE_TAIL = ["#ffcc00", "#ff8a1a", "#ff8a1a", "#d83a1a", "#d83a1a", "#5a120c"];
 
+/** A spinning purple Madness orb (also used for the air mage's Madness charge). */
+export function madnessOrbPixels(cx: number, cy: number, radius: number, now: number): [number, number, string][] {
+  const px: [number, number, string][] = [];
+  const r = Math.ceil(radius);
+  for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+    const d = Math.hypot(i, j);
+    if (d > radius) continue;
+    const spin = Math.sin(Math.atan2(j, i) * 2 + now / 60) > 0.3;
+    px.push([cx + i, cy + j, d < radius * 0.38 ? "#f4f4f8" : spin ? "#a355c9" : "#7c2ea3"]);
+  }
+  return px;
+}
+
+/** Fill pixels with a one-pixel outline wherever they meet empty space. */
+export function drawOutlined(ctx: CanvasRenderingContext2D, pixels: [number, number, string][], outline = "#1a1010") {
+  const filled = new Set(pixels.map(([x, y]) => `${x},${y}`));
+  ctx.fillStyle = outline;
+  for (const [x, y] of pixels) {
+    for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if (!filled.has(`${x + ex},${y + ey}`)) ctx.fillRect(x + ex, y + ey, 1, 1);
+    }
+  }
+  for (const [x, y, col] of pixels) {
+    ctx.fillStyle = col;
+    ctx.fillRect(x, y, 1, 1);
+  }
+}
+
 const kindOf = (a: Arrow): Kind => a.projectile ?? a.elementType;
 
 const BURST: Record<Kind, string[]> = {
@@ -171,27 +199,12 @@ export function createProjectileRenderer() {
           }),
         );
       } else if (kind === "madness") {
-        for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) {
-          const d = Math.hypot(i, j);
-          if (d > 3.2) continue;
-          const spin = Math.sin(Math.atan2(j, i) * 2 + now / 60) > 0.3;
-          pixels.push([Math.round(x) + i, Math.round(y) + j, d < 1.2 ? "#f4f4f8" : spin ? "#a355c9" : "#7c2ea3"]);
-        }
+        pixels.push(...madnessOrbPixels(Math.round(x), Math.round(y), 3.2, now));
       } else {
         grid(SKULL, { W: "#f4f4f8", g: "#c8ccd8", E: "#c00020" });
       }
 
-      const filled = new Set(pixels.map(([px, py]) => `${px},${py}`));
-      ctx.fillStyle = kind === "ice" ? "#22306a" : kind === "air" ? "#5a6878" : OUTLINE;
-      for (const [px, py] of pixels) {
-        for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          if (!filled.has(`${px + ex},${py + ey}`)) ctx.fillRect(px + ex, py + ey, 1, 1);
-        }
-      }
-      for (const [px, py, col] of pixels) {
-        ctx.fillStyle = col;
-        ctx.fillRect(px, py, 1, 1);
-      }
+      drawOutlined(ctx, pixels, kind === "ice" ? "#22306a" : kind === "air" ? "#5a6878" : OUTLINE);
     }
 
     // Arrows that vanished since last frame have hit: burst where they were.

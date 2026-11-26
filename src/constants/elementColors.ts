@@ -7,17 +7,14 @@ export const ELEMENT_COLORS: Record<ElementType, string> = {
   air: "#cccccc", // Gray
 };
 
-export const ELEMENT_SPARKLE_COLORS: Record<ElementType, string> = {
-  fire: "#ffd700", // Gold for fire sparkles
-  ice: "#87ceeb", // Light blue for ice sparkles
-  earth: "#daa520", // Goldenrod for earth sparkles
-  air: "#f0f8ff", // Alice blue for air sparkles
+// Bright enough to read as text on the grass behind a dark outline.
+export const ELEMENT_BRIGHT_COLORS: Record<ElementType, string> = {
+  fire: "#ff8a1a",
+  ice: "#bfe0ff",
+  earth: "#b8d878",
+  air: "#f4f4f8",
 };
 
 export const getElementColor = (elementType: ElementType): string => {
   return ELEMENT_COLORS[elementType] || "#ffd700"; // Default gold
-};
-
-export const getElementSparkleColor = (elementType: ElementType): string => {
-  return ELEMENT_SPARKLE_COLORS[elementType] || "#ffd700"; // Default gold
 };

@@ -1,12 +1,8 @@
-.splash-arrow {
+.pixel-skill-visual {
   position: absolute;
-  font-size: 12px; /* Slightly smaller than regular arrows */
-  color: #8b4513; /* Brown color for earth */
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
-  z-index: 15;
+  image-rendering: pixelated;
   pointer-events: none;
-  transform-origin: center;
-  animation: splashArrowGlow 0.3s ease-out;
+  z-index: 15;
 }
 
 .vine-whip {
@@ -65,38 +61,3 @@
   90% { transform: translate(-2px, 2px); }
 }
 
-.splash-mortar-ring {
-  position: absolute;
-  border: 2px solid rgba(180, 120, 50, 0.8);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 15;
-}
-
-.splash-mortar-impact {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(200, 140, 50, 0.7) 0%,
-    rgba(139, 90, 43, 0.4) 60%,
-    transparent 100%
-  );
-  pointer-events: none;
-  z-index: 15;
-}
-
-@keyframes splashArrowGlow {
-  0% {
-    opacity: 0;
-    transform: scale(0.3) rotate(var(--arrow-rotation, 0deg));
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.1) rotate(var(--arrow-rotation, 0deg));
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(var(--arrow-rotation, 0deg));
-  }
-}

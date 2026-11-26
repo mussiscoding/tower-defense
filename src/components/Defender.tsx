@@ -3,6 +3,7 @@ import type { ElementType } from "../data/elements";
 import type { MageProgress } from "../types/GameState";
 import { mageAttackSprites, elementMageSprites } from "../assets/mages/mage-sprites";
 import MageSprite from "./MageSprite";
+import { MadnessCharge, VineCharge } from "./MageCharges";
 import { getRankColor } from "../utils/starSystem";
 
 interface DefenderProps {
@@ -84,35 +85,8 @@ const Defender: React.FC<DefenderProps> = ({
         </svg>
       )}
       {starIndicator}
-      {fissureProgress && fissureProgress.current > 0 && (
-        <div className="fissure-rock-stack">
-          {Array.from({ length: fissureProgress.current }, (_, i) => (
-            <div
-              key={i}
-              className="fissure-rock"
-              style={{ bottom: `${i * 7}px` }}
-            >
-              🪨
-            </div>
-          ))}
-        </div>
-      )}
-      {madnessProgress && madnessProgress.current > 0 && (
-        <div className="madness-stack">
-          {Array.from({ length: madnessProgress.current }, (_, i) => (
-            <div
-              key={i}
-              className="madness-orb"
-              style={{
-                left: `${(i % 2) * 8}px`,
-                bottom: `${Math.floor(i / 2) * 7}px`,
-              }}
-            >
-              💜
-            </div>
-          ))}
-        </div>
-      )}
+      {fissureProgress && fissureProgress.current > 0 && <VineCharge charge={fissureProgress} />}
+      {madnessProgress && madnessProgress.current > 0 && <MadnessCharge charge={madnessProgress} />}
     </div>
   );
 };

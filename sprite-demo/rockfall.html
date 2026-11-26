@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Rockfall</title>
+  <style>
+    body { background: #1e1e1e; color: #ddd; font-family: monospace; padding: 20px; margin: 0; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    p { color: #999; font-size: 12px; margin: 0 0 12px; }
+    .controls { margin-bottom: 12px; font-size: 12px; display: flex; gap: 16px; }
+    .field { position: relative; width: 1000px; height: 600px; background: linear-gradient(135deg, #3a5f3a 0%, #2d4a2d 100%); border-radius: 6px; overflow: hidden; }
+    canvas { position: absolute; image-rendering: pixelated; }
+    .mage { position: absolute; width: 40px; height: 40px; image-rendering: pixelated; }
+    .enemy { position: absolute; width: 20px; height: 30px; background: #6a4020; border-radius: 4px; opacity: 0.7; }
+  </style>
+</head>
+<body>
+  <h1>Rockfall + Rubble</h1>
+  <p>Uses rockfallRenderer.ts and rubbleRenderer.ts directly — edit them and this page hot-reloads. Boulders are lobbed from the earth mage, 0.4s apart; damage lands at the halfway point. Rubble splashes on the lower enemies. ?at=600 freezes the first boulder 600ms in.</p>
+  <div class="controls">
+    <label>Boulders <input type="range" id="count" min="1" max="5" value="3"> <span id="count-val">3</span></label>
+    <label><input type="checkbox" id="slow"> Slow motion (4×)</label>
+  </div>
+  <div class="field" id="field"></div>
+
+  <script type="module">
+    import { createRockfallRenderer, ROCK_W, ROCK_H, ROCK_PX } from "/src/components/skillVisuals/rockfallRenderer.ts";
+    import { createRubbleRenderer, rubbleCanvasSize, RUBBLE_PX, RUBBLE_DURATION } from "/src/components/skillVisuals/rubbleRenderer.ts";
+
+    const field = document.getElementById("field");
+    // Earth mage where the game puts it: x 30, y MAGE_Y.earth (387), frame drawn from y-7.
+    field.insertAdjacentHTML("beforeend", `<img class="mage" src="/src/assets/mages/earth/Idle.png" style="left:30px;top:380px">`);
+    const ENEMIES = [[560, 200], [620, 230], [680, 260], [740, 290], [600, 470], [760, 500]];
+    for (const [x, y] of ENEMIES) field.insertAdjacentHTML("beforeend", `<div class="enemy" style="left:${x - 10}px;top:${y - 15}px"></div>`);
+
+    const count = document.getElementById("count");
+    count.oninput = () => { document.getElementById("count-val").textContent = count.value; };
+
+    const big = document.createElement("canvas");
+    big.width = ROCK_W; big.height = ROCK_H;
+    Object.assign(big.style, { left: "0px", top: "0px", width: "1000px", height: "600px" });
+    field.append(big);
+    const bigCtx = big.getContext("2d");
+    const layer = document.createElement("canvas");
+    layer.width = ROCK_W; layer.height = ROCK_H;
+    const layerCtx = layer.getContext("2d");
+
+    const freezeAt = new URLSearchParams(location.search).get("at");
+    let clock = 0, lastReal = performance.now(), nextBarrage = 0, nextRubble = 300;
+    let mortars = [], rubbles = [];
+
+    const loop = (real) => {
+      const slow = document.getElementById("slow").checked ? 4 : 1;
+      clock = freezeAt !== null ? Number(freezeAt) : clock + (real - lastReal) / slow;
+      lastReal = real;
+      if (clock >= nextBarrage && (freezeAt === null || mortars.length === 0)) {
+        const n = Number(count.value);
+        const start = freezeAt !== null ? 0 : nextBarrage;
+        mortars = Array.from({ length: n }, (_, i) => {
+          const [x, y] = ENEMIES[i % 4];
+          return createRockfallRenderer({ id: `m${i}`, centerX: x, centerY: y, radius: 50, startTime: start + i * 400, duration: 1000, style: "mortar" });
+        });
+        nextBarrage = start + (n - 1) * 400 + 2200;
+      }
+      if (freezeAt === null && clock >= nextRubble) {
+        const [x, y] = ENEMIES[4 + (rubbles.length % 2)];
+        const v = { id: "r", centerX: x, centerY: y, radius: 50, startTime: clock, duration: RUBBLE_DURATION };
+        const c = document.createElement("canvas");
+        const size = rubbleCanvasSize(v);
+        c.width = c.height = size;
+        Object.assign(c.style, { left: `${x - (size * RUBBLE_PX) / 2}px`, top: `${y - (size * RUBBLE_PX) / 2}px`, width: `${size * RUBBLE_PX}px`, height: `${size * RUBBLE_PX}px` });
+        field.append(c);
+        rubbles.push({ c, ctx: c.getContext("2d"), draw: createRubbleRenderer(v), end: clock + RUBBLE_DURATION });
+        nextRubble = clock + 700;
+      }
+      bigCtx.clearRect(0, 0, ROCK_W, ROCK_H);
+      for (const draw of mortars) {
+        draw(layerCtx, clock);
+        bigCtx.drawImage(layer, 0, 0);
+      }
+      rubbles = rubbles.filter((r) => {
+        if (clock > r.end) { r.c.remove(); return false; }
+        r.draw(r.ctx, clock);
+        return true;
+      });
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

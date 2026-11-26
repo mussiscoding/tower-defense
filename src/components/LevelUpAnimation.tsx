@@ -1,84 +1,48 @@
-import React, { useEffect, useState } from "react";
-import "./LevelUpAnimation.css";
+import React, { useEffect, useRef } from "react";
 import type { LevelUpAnimation as LevelUpAnimationType } from "../types/GameState";
-import { getElementSparkleColor } from "../constants/elementColors";
+import { createLevelUpRenderer, LEVEL_H, LEVEL_PX, LEVEL_W } from "./levelUpRenderer";
+import "./LevelUpAnimation.css";
 
 interface LevelUpAnimationProps {
   animation: LevelUpAnimationType;
   onComplete: (id: string) => void;
 }
 
-const LevelUpAnimation: React.FC<LevelUpAnimationProps> = ({
-  animation,
-  onComplete,
-}) => {
-  const [sparkles, setSparkles] = useState<
-    Array<{
-      id: number;
-      x: number;
-      y: number;
-      angle: number;
-      delay: number;
-    }>
-  >([]);
+// Level-up on a mage: a pixel light column and orbiting stars. x/y is the mage's feet.
+const LevelUpAnimation: React.FC<LevelUpAnimationProps> = ({ animation, onComplete }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    // Generate sparkles in a circle around the mage
-    const sparkleCount = 12;
-    const radius = 25; // Smaller radius for tighter circle
-    const newSparkles = [];
-
-    for (let i = 0; i < sparkleCount; i++) {
-      const angle = (i / sparkleCount) * 2 * Math.PI;
-      const x = Math.cos(angle) * radius;
-      const y = Math.sin(angle) * radius;
-      const delay = (i / sparkleCount) * 500; // Stagger the sparkles
-
-      newSparkles.push({
-        id: i,
-        x,
-        y,
-        angle,
-        delay,
-      });
-    }
-
-    setSparkles(newSparkles);
-
-    // Clean up animation after duration
-    const timer = setTimeout(() => {
-      onComplete(animation.id);
-    }, animation.duration);
-
+    const timer = setTimeout(() => onComplete(animation.id), animation.duration);
     return () => clearTimeout(timer);
   }, [animation.id, animation.duration, onComplete]);
 
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    const draw = createLevelUpRenderer(animation);
+    let raf = 0;
+    const tick = () => {
+      draw(ctx, Date.now());
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [animation]);
+
   return (
-    <div
+    <canvas
+      ref={canvasRef}
       className="level-up-animation"
+      width={LEVEL_W}
+      height={LEVEL_H}
       style={{
-        left: animation.x,
-        top: animation.y,
-        position: "absolute",
-        pointerEvents: "none",
+        left: animation.x - (LEVEL_W * LEVEL_PX) / 2,
+        top: animation.y - (LEVEL_H - 14) * LEVEL_PX,
+        width: LEVEL_W * LEVEL_PX,
+        height: LEVEL_H * LEVEL_PX,
       }}
-    >
-      {sparkles.map((sparkle) => (
-        <div
-          key={sparkle.id}
-          className="sparkle"
-          data-element={animation.elementType}
-          style={{
-            left: sparkle.x,
-            top: sparkle.y,
-            animationDelay: `${sparkle.delay}ms`,
-            color: getElementSparkleColor(animation.elementType),
-          }}
-        >
-          ✨
-        </div>
-      ))}
-    </div>
+    />
   );
 };
 

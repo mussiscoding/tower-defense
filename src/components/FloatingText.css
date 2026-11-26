@@ -2,7 +2,11 @@
   font-family: "Arial", sans-serif;
   font-size: 16px;
   font-weight: bold;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+  /* Hard one-pixel outline instead of a blurred shadow, to sit with the pixel art. */
+  text-shadow:
+    1px 0 #1a1010, -1px 0 #1a1010, 0 1px #1a1010, 0 -1px #1a1010,
+    1px 1px #1a1010, -1px -1px #1a1010, 1px -1px #1a1010, -1px 1px #1a1010,
+    0 2px #1a1010;
   white-space: nowrap;
   user-select: none;
   transition: opacity 0.1s ease-out, transform 0.1s ease-out;

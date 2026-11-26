@@ -93,6 +93,27 @@ All arrows are drawn by `ProjectileLayer.tsx` on one canvas over the field, via 
 
 `ConeEffect.tsx` draws each cone effect with `flameBurstRenderer.ts` (2 screen px per art pixel, canvas centred on the cone origin): a fire jet whose front races out to `range`, streaky tongues from noise stretched along the burst, then cooling and guttering out with embers and smoke. The cone's `duration` is `FLAME_DURATION`. Tune on `sprite-demo/flameburst.html`.
 
+## Rockfall & Rubble
+
+- **Rockfall** (`skillVisuals/Mortar.tsx` → `rockfallRenderer.ts`): a field-sized canvas per boulder. It's lobbed from the earth mage in an arc with a growing shadow, while a dotted ring tightens on the target; it lands at `duration / 2`, exactly when the mortar's damage zone fires, with a flash, crater, cracks, a dust shockwave, billowing dust and bouncing debris. Tune on `sprite-demo/rockfall.html`.
+- **Rubble** (`skillVisuals/EarthRocks.tsx` → `rubbleRenderer.ts`): rock chunks and grit burst from each earth splash and hop to the ground (`RUBBLE_DURATION`).
+
+## Mage charge counters
+
+`MageCharges.tsx` draws the Vine Whip charge (a vine climbing beside the earth mage, in Vine Whip's colours) and the Madness charge (one Madness orb that swells with stacks) next to their mages. Both reuse the projectile renderer's `drawOutlined` / `madnessOrbPixels`. `sprite-demo/charges.html` mounts the real `Defender` at 3×.
+
+## Level-up & Fatal Bonds
+
+- **Level-up** (`LevelUpAnimation.tsx` → `levelUpRenderer.ts`): a light column and orbiting four-point stars at the mage's feet (`x/y` = defender.x + 14, defender.y + 33), plus the "Level up!" `FloatingText`, which uses `ELEMENT_BRIGHT_COLORS` and a hard pixel outline.
+- **Fatal Bonds** (`FatalBondsEffect.tsx` → `fatalBondsRenderer.ts`): one field canvas drawing each bond group as sagging pixel chains along a minimum spanning tree (n−1 chains, not every pair). Links flare gold with a running glint while `bondFlashUntil` is set.
+- Both tune on `sprite-demo/levelup-bonds.html`.
+
+## Ice Block & Vortex
+
+- **Ice block** (`IceBlockEffect.tsx` → `iceBlockRenderer.ts`): shown on any enemy with `freezeUntil` in the future (Permafrost, Absolute Zero, Snow Bank's permafrost). A translucent pixel cube painted once and shared; it's on at full size the instant the enemy freezes (the speed of the freeze is part of the charm), glints on a 300ms/800ms rhythm, and melts away top-down over the last 120ms before `freezeUntil`.
+- **Vortex** (`VortexEffect.tsx` → `vortexRenderer.ts`): three counter-clockwise spiral arms, gust arcs between them, and debris sucked in towards the eye. Opens over 300ms and fades over the last 300ms.
+- Both tune on `sprite-demo/ice-vortex.html`, which mounts the real `Enemy` and `VortexEffect`.
+
 ## Snow Bank
 
 `SnowBankEffect.tsx` is a canvas drawn by `snowBankRenderer.ts` at 2 screen px per art pixel:

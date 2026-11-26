@@ -339,8 +339,9 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
             newLevelUpAnimations.push(
               createLevelUpAnimation(
                 elementType,
-                defender.x + 11,
-                defender.y + 8,
+                // The mage's feet: its body is ~14px into the 40px box.
+                defender.x + 14,
+                defender.y + 33,
                 now
               )
             );
@@ -866,7 +867,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         ))}
 
         {entities.enemies.some((e) => e.bondGroupId) && (
-          <FatalBondsEffect enemies={entities.enemies} currentTime={Date.now()} />
+          <FatalBondsEffect enemies={entities.enemies} />
         )}
 
         {entities.spawnedPowerUp && (
@@ -930,11 +931,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
         ))}
 
         {entities.vortexes?.map((vortex) => (
-          <VortexEffect
-            key={vortex.id}
-            vortex={vortex}
-            currentTime={Date.now()}
-          />
+          <VortexEffect key={vortex.id} vortex={vortex} />
         ))}
 
         {entities.tornados?.map((tornado) => (

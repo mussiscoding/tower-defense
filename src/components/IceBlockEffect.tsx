@@ -1,51 +1,45 @@
-import React, { useState, useEffect, useRef } from "react";
-import iceBlock1 from "../assets/effects/iceBlock1.svg";
-import iceBlock2 from "../assets/effects/iceBlock2.svg";
+import React, { useEffect, useRef } from "react";
+import { drawIceBlock, ICE_H, ICE_PX, ICE_W } from "./iceBlockRenderer";
 import "./IceBlockEffect.css";
 
 interface IceBlockEffectProps {
-  isFrozen: boolean;
+  freezeUntil?: number;
+  pixelSize?: number; // screen px per art pixel: bigger for tall sprites like cavalry
 }
 
-// Animation: frame1 (300ms) → frame2 (600ms) → repeat
-const SEQUENCE = [
-  { frame: 1 as const, duration: 300 },
-  { frame: 2 as const, duration: 800 },
-];
-
-const IceBlockEffect: React.FC<IceBlockEffectProps> = ({ isFrozen }) => {
-  const [iceBlockType, setIceBlockType] = useState<1 | 2>(1);
-  const stepRef = useRef(0);
+// Pixel ice block over a frozen enemy. Animates only while the enemy is frozen.
+const IceBlockEffect: React.FC<IceBlockEffectProps> = ({ freezeUntil, pixelSize = ICE_PX }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const until = useRef(freezeUntil ?? 0);
+  const frozen = !!freezeUntil && Date.now() < freezeUntil;
 
   useEffect(() => {
-    if (!isFrozen) {
-      setIceBlockType(1);
-      stepRef.current = 0;
-      return;
-    }
+    until.current = freezeUntil ?? 0;
+  }, [freezeUntil]);
 
-    let timeout: ReturnType<typeof setTimeout>;
+  useEffect(() => {
+    if (!frozen) return;
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    const frozenAt = Date.now();
+    let raf = 0;
     const tick = () => {
-      const step = SEQUENCE[stepRef.current];
-      setIceBlockType(step.frame);
-      stepRef.current = (stepRef.current + 1) % SEQUENCE.length;
-      timeout = setTimeout(tick, step.duration);
+      drawIceBlock(ctx, Date.now(), frozenAt, until.current);
+      raf = requestAnimationFrame(tick);
     };
-    tick();
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [frozen]);
 
-    return () => clearTimeout(timeout);
-  }, [isFrozen]);
-
-  if (!isFrozen) return null;
-
+  if (!frozen) return null;
   return (
-    <div className="ice-block-effect">
-      <img
-        src={iceBlockType === 1 ? iceBlock1 : iceBlock2}
-        alt={`Ice Block ${iceBlockType}`}
-        className="ice-block-image"
-      />
-    </div>
+    <canvas
+      ref={canvasRef}
+      className="ice-block-effect"
+      width={ICE_W}
+      height={ICE_H}
+      style={{ width: ICE_W * pixelSize, height: ICE_H * pixelSize }}
+    />
   );
 };
 

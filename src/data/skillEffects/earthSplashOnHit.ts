@@ -2,6 +2,7 @@ import type { Enemy, SkillContext } from "../../types/GameState";
 import { createSkillVisual } from "../../utils/gameLogic/arrow";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { calculateSkillValue } from "../../utils/skills";
+import { RUBBLE_DURATION } from "../../components/skillVisuals/rubbleRenderer";
 
 // Earth Splash onHit handler - applies splash damage to nearby enemies
 export const earthSplashOnHit = (
@@ -46,7 +47,8 @@ export const earthSplashOnHit = (
     enemy.x + 10, // Center of enemy (enemies are 20x30, so +10 for center)
     enemy.y + 15, // Center of enemy
     splashRadius,
-    currentTime
+    currentTime,
+    { duration: RUBBLE_DURATION }
   );
   context.skillVisuals.push(skillVisual);
 };

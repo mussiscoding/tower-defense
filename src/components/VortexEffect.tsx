@@ -1,69 +1,35 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import type { VortexData } from "../types/GameState";
-import vortex1Svg from "../assets/effects/vortex1.svg";
+import { createVortexRenderer, vortexCanvasSize, VORTEX_PX } from "./vortexRenderer";
 import "./VortexEffect.css";
 
-interface VortexEffectProps {
-  vortex: VortexData;
-  currentTime: number;
-}
+// Vortex: a pixel whirlwind on a canvas centred on the vortex.
+const VortexEffect: React.FC<{ vortex: VortexData }> = ({ vortex }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const size = vortexCanvasSize(vortex);
 
-const VortexEffect: React.FC<VortexEffectProps> = ({ vortex, currentTime }) => {
-  const [rotation, setRotation] = useState(0);
-
-  // Calculate remaining duration and rotation
-  const elapsed = currentTime - vortex.startTime;
-  const remaining = Math.max(0, vortex.duration - elapsed);
-
-  // Update rotation every frame for smooth animation
   useEffect(() => {
-    const interval = setInterval(() => {
-      setRotation((prev) => (prev - 2 + 360) % 360); // Rotate -2 degrees per frame (counter-clockwise)
-    }, 16); // ~60 FPS
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    const draw = createVortexRenderer(vortex);
+    let raf = 0;
+    const tick = () => {
+      draw(ctx, Date.now());
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [vortex]);
 
-    return () => clearInterval(interval);
-  }, []);
-
-  // Don't render if vortex has expired
-  if (remaining <= 0) {
-    return null;
-  }
-
+  const px = size * VORTEX_PX;
   return (
-    <div
+    <canvas
+      ref={canvasRef}
       className="vortex-effect"
-      style={{
-        left: vortex.centerX - vortex.radius, // Center based on actual radius
-        top: vortex.centerY - vortex.radius, // Center based on actual radius
-        width: vortex.radius * 2,
-        height: vortex.radius * 2,
-      }}
-    >
-      {/* Rotating vortex SVG */}
-      <img
-        src={vortex1Svg}
-        alt="Vortex"
-        className="vortex-svg"
-        style={{
-          transform: `rotate(${rotation}deg)`,
-          width: `${vortex.radius * 2}px`,
-          height: `${vortex.radius * 2}px`,
-        }}
-      />
-
-      {/* Pull direction indicators - subtle wind trails */}
-      <div className="vortex-pull-indicators">
-        {Array.from(vortex.affectedEnemyIds).map((enemyId, index) => (
-          <div
-            key={`pull-${enemyId}-${index}`}
-            className="pull-indicator"
-            style={{
-              animationDelay: `${index * 0.1}s`,
-            }}
-          />
-        ))}
-      </div>
-    </div>
+      width={size}
+      height={size}
+      style={{ left: vortex.centerX - px / 2, top: vortex.centerY - px / 2, width: px, height: px }}
+    />
   );
 };
 

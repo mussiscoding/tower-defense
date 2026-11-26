@@ -1,42 +1,35 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import type { SkillVisualRendererProps } from "./types";
+import { createRubbleRenderer, rubbleCanvasSize, RUBBLE_PX } from "./rubbleRenderer";
 import "../SkillVisual.css";
 
-const EarthRocks: React.FC<SkillVisualRendererProps> = ({ visual, progress }) => {
-  const r = visual.radius;
-  const corners = [
-    { x: visual.centerX - r, y: visual.centerY - r },
-    { x: visual.centerX + r, y: visual.centerY - r },
-    { x: visual.centerX + r, y: visual.centerY + r },
-    { x: visual.centerX - r, y: visual.centerY + r },
-  ];
+// Rubble splash: pixel rock chunks bursting out of the hit.
+const EarthRocks: React.FC<SkillVisualRendererProps> = ({ visual }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const size = rubbleCanvasSize(visual);
 
-  const rocks = corners.map((corner) => {
-    const currentX = visual.centerX + (corner.x - visual.centerX) * progress;
-    const currentY = visual.centerY + (corner.y - visual.centerY) * progress;
-    const angle = Math.atan2(corner.y - visual.centerY, corner.x - visual.centerX) * (180 / Math.PI);
-    return { currentX, currentY, angle };
-  });
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    const draw = createRubbleRenderer(visual);
+    let raf = 0;
+    const tick = () => {
+      draw(ctx, Date.now());
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [visual]);
 
+  const px = size * RUBBLE_PX;
   return (
-    <>
-      {rocks.map((rock, i) => (
-        <div
-          key={`${visual.id}-rock-${i}`}
-          className="splash-arrow"
-          style={
-            {
-              left: `${rock.currentX}px`,
-              top: `${rock.currentY}px`,
-              "--arrow-rotation": `${rock.angle}deg`,
-              opacity: 1 - progress * 0.5,
-            } as React.CSSProperties
-          }
-        >
-          🪨
-        </div>
-      ))}
-    </>
+    <canvas
+      ref={canvasRef}
+      className="pixel-skill-visual"
+      width={size}
+      height={size}
+      style={{ left: visual.centerX - px / 2, top: visual.centerY - px / 2, width: px, height: px }}
+    />
   );
 };
 
