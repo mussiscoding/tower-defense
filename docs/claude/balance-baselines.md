@@ -36,3 +36,6 @@ Wave 30 budget = `floor(50 × 1.365^29)` = **414,779 HP** per wave, one wave eve
 - The observed 4–5 hits matches a mix of 6★ and 7★ mages (3–4 hits at 7★, 8–12 at 6★); the extra hits from skills pull it down.
 - Basic arrows cover only **16–48%** of incoming HP/s. Skills (Ring of Fire, Rubble splash, Flame Chain, crits, Flurry, Attack Speed Buff, Spore Traps) make up the rest. So at this stage **skills are about half the damage or more**, and nerfing or removing an L≤20 skill can easily flip wave 30 from survivable to losing.
 - One star is 3× damage; one wave level is 1.365× HP. So **one star ≈ 3.5 wave levels**. Getting from all-6★ to all-7★ should take you about 3–4 waves further.
+
+**Changes since this checkpoint:**
+- Earth base attack speed 0.325 → 0.4 (+23%): earth DPS 3.3K @ 6★ / 9.9K @ 7★; team 17.2K / 51.7K (arrows now cover 17–50% of wave 30's incoming HP/s). Not re-playtested.
