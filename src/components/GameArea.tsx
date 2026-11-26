@@ -27,6 +27,7 @@ import LightningBoltEffect, { LIGHTNING_CHARGE_FRACTION } from "./LightningBoltE
 import ConeEffectComponent from "./ConeEffect";
 import MergeAnimationComponent from "./MergeAnimation";
 import FatalBondsEffect from "./FatalBondsEffect";
+import EnemyStatusLayer from "./EnemyStatusLayer";
 import { createLevelUpAnimation, createFloatingText, createDamageNumber, grantElementXP } from "../utils/gameLogic";
 import {
   createEnemy,
@@ -865,6 +866,8 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender }) => {
             isPaused={core.isPaused}
           />
         ))}
+
+        <EnemyStatusLayer enemies={entities.enemies} />
 
         {entities.enemies.some((e) => e.bondGroupId) && (
           <FatalBondsEffect enemies={entities.enemies} />

@@ -76,14 +76,7 @@ const Defender: React.FC<DefenderProps> = ({
         top: `${y}px`,
       }}
     >
-      <MageSprite type={type} src={spriteSrc} animationFrame={currentAnimationFrame} />
-      {isSpeedBuffed && (
-        <svg className="wind-gust-effect" viewBox="0 0 50 40" xmlns="http://www.w3.org/2000/svg">
-          <path d="M2 12 Q10 10 20 12 Q30 14 38 11" stroke="rgba(180,220,255,0.7)" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-          <path d="M5 20 Q15 18 25 20 Q35 22 45 19" stroke="rgba(180,220,255,0.6)" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-          <path d="M0 28 Q12 26 22 28 Q32 30 42 27" stroke="rgba(180,220,255,0.5)" strokeWidth="1" fill="none" strokeLinecap="round" />
-        </svg>
-      )}
+      <MageSprite type={type} src={spriteSrc} animationFrame={currentAnimationFrame} windBuff={isSpeedBuffed} />
       {starIndicator}
       {fissureProgress && fissureProgress.current > 0 && <VineCharge charge={fissureProgress} />}
       {madnessProgress && madnessProgress.current > 0 && <MadnessCharge charge={madnessProgress} />}

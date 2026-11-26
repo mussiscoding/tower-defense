@@ -118,6 +118,12 @@ All arrows are drawn by `ProjectileLayer.tsx` on one canvas over the field, via 
 - **Vortex** (`VortexEffect.tsx` → `vortexRenderer.ts`): three counter-clockwise spiral arms, gust arcs between them, and debris sucked in towards the eye. Opens over 300ms and fades over the last 300ms.
 - Both tune on `sprite-demo/ice-vortex.html`, which mounts the real `Enemy` and `VortexEffect`.
 
+## Madness & Attack Speed Buff
+
+- **Madness on enemies** (`EnemyStatusLayer.tsx` → `enemyStatusRenderer.ts`): one field canvas over all enemies; maddened ones get three Madness orbs circling above the health bar. Placement uses `enemySpriteSize()` (sprite size and Enemy's scale). Slowed enemies keep the blue CSS glow (`.enemy-slow` in `Enemy.css`).
+- **Attack Speed Buff** (`MageSprite.tsx`, `windBuff`): wind ribbons circling each mage, the back half drawn behind the sprite and the front half over it.
+- Tune on `sprite-demo/status.html`.
+
 ## Snow Bank
 
 `SnowBankEffect.tsx` is a canvas drawn by `snowBankRenderer.ts` at 2 screen px per art pixel:

@@ -2,8 +2,7 @@ import React from "react";
 import type { Enemy as EnemyType } from "../types/GameState";
 import IceBlockEffect from "./IceBlockEffect";
 import EnemySprite from "./EnemySprite";
-import { ENEMY_SPRITES } from "../data/enemySprites";
-import { spriteKeyFor } from "../utils/enemySpriteKey";
+import { enemySpriteSize } from "../utils/enemySpriteKey";
 import "./Enemy.css";
 
 interface EnemyProps {
@@ -22,13 +21,9 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
     Date.now() < enemy.slowEndTime
   );
 
-  const isMaddened = !!enemy.madness;
+  const { h: spriteHeight, scale } = enemySpriteSize(enemy.enemyType, enemy.guardianMilestone);
   // Tall sprites (cavalry, necromancer) get a bigger ice block so it covers them.
-  const spriteHeight = ENEMY_SPRITES[spriteKeyFor(enemy.enemyType, enemy.guardianMilestone)].displayHeight;
   const iceScale = spriteHeight >= 45 ? 3 : 2;
-
-  const scaleMap: Record<string, number> = { slime_child: 0.7, guardian: 4 };
-  const scale = scaleMap[enemy.enemyType ?? "skeleton"] ?? 1;
 
   // Spawn animation: visual-only arc from parent center to final position
   let spawnOffsetY = 0;
@@ -40,7 +35,7 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
 
   return (
     <div
-      className={`enemy ${isSlowed ? "enemy-slow" : ""} ${enemy.enemyType === "guardian" ? "enemy-guardian" : ""} ${isMaddened ? "enemy-madness" : ""}`}
+      className={`enemy ${isSlowed ? "enemy-slow" : ""} ${enemy.enemyType === "guardian" ? "enemy-guardian" : ""}`}
       style={{
         left: `${enemy.x}px`,
         top: `${enemy.y}px`,

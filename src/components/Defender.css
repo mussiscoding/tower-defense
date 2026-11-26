@@ -49,28 +49,3 @@
   transform: translateX(-50%);
 }
 
-.wind-gust-effect {
-  position: absolute;
-  left: -7px;
-  top: 0px;
-  width: 25px;
-  height: 40px;
-  animation: wind-sweep 0.8s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes wind-sweep {
-  0% {
-    opacity: 0.3;
-    transform: translateX(-4px);
-  }
-  50% {
-    opacity: 1;
-    transform: translateX(4px);
-  }
-  100% {
-    opacity: 0.3;
-    transform: translateX(-4px);
-  }
-}
-

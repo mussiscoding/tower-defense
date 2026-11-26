@@ -24,15 +24,44 @@ interface MageSpriteProps {
   type: ElementType;
   src: string;
   animationFrame: number;
+  windBuff?: boolean; // Attack Speed Buff: wind whipping round the mage
 }
 
-const MageSprite: React.FC<MageSpriteProps> = ({ type, src, animationFrame }) => {
+// Attack Speed Buff wind: ribbons circling the mage's body in sprite pixels.
+// The back of each ring is drawn behind the mage and the front over it.
+const BODY_X = PAD + 28;
+const RIBBONS = [
+  { y: PAD + 32, rx: 30, speed: 9, phase: 0 },
+  { y: PAD + 50, rx: 34, speed: 7.5, phase: 2.1 },
+  { y: PAD + 68, rx: 28, speed: 10, phase: 4.2 },
+];
+const ARC = 2.2; // radians of ribbon behind each head
+function drawWind(ctx: CanvasRenderingContext2D, t: number, front: boolean) {
+  for (const r of RIBBONS) {
+    const head = r.phase + t * r.speed;
+    for (let s = 0; s < ARC; s += 0.07) {
+      const a = head - s;
+      const depth = Math.sin(a);
+      if (front !== depth > 0) continue;
+      const x = Math.round((BODY_X + Math.cos(a) * r.rx) / 2) * 2;
+      const y = Math.round((r.y + depth * 7) / 2) * 2;
+      // Thick at the head of the ribbon, thinning towards the tail (2px = 1 screen px).
+      const thick = s < 0.8 ? 4 : 2;
+      ctx.globalAlpha = (1 - s / ARC) * (front ? 1 : 0.65);
+      ctx.fillStyle = s < 0.4 ? "#ffffff" : s < 1.2 ? "#f4f4f8" : "#bfe0ff";
+      ctx.fillRect(x, y, 6, thick);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+const MageSprite: React.FC<MageSpriteProps> = ({ type, src, animationFrame, windBuff = false }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const latest = useRef({ src, animationFrame });
+  const latest = useRef({ src, animationFrame, windBuff });
 
   useEffect(() => {
-    latest.current = { src, animationFrame };
-  }, [src, animationFrame]);
+    latest.current = { src, animationFrame, windBuff };
+  }, [src, animationFrame, windBuff]);
 
   useEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");
@@ -43,12 +72,14 @@ const MageSprite: React.FC<MageSpriteProps> = ({ type, src, animationFrame }) =>
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const { src, animationFrame } = latest.current;
+      const { src, animationFrame, windBuff } = latest.current;
       system.step(dt, MAGE_FRAMES[animationFrame] ?? "Idle");
       ctx.clearRect(0, 0, SIZE, SIZE);
+      if (windBuff) drawWind(ctx, now / 1000, false);
       const img = loadImage(src);
       // Frames vary from 80 to 82px; anchoring the bottom keeps the feet on the same row.
       if (img.complete) ctx.drawImage(img, PAD, PAD + 80 - img.height);
+      if (windBuff) drawWind(ctx, now / 1000, true);
       ctx.save();
       ctx.translate(PAD, PAD);
       system.draw(ctx, PARTICLE_SCALE);

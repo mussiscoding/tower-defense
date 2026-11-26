@@ -71,13 +71,6 @@
   display: none;
 }
 
-/* Madness effect - purple tint */
-.enemy-madness .enemy-sprite-area .enemy-sprite {
-  filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5))
-    drop-shadow(0 0 6px #a855f7)
-    hue-rotate(270deg) saturate(2);
-}
-
 /* Ice effect with sprite-shaped glow */
 .enemy-slow .enemy-sprite-area .enemy-sprite {
   filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5))

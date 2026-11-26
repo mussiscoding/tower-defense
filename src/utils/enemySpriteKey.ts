@@ -20,3 +20,12 @@ export function spriteKeyFor(
   if (enemyType in ENEMY_SPRITES) return enemyType as EnemySpriteKey;
   return "skeleton";
 }
+
+const SCALE: Partial<Record<EnemyType, number>> = { slime_child: 0.7, guardian: 4 };
+
+/** On-screen size of an enemy's sprite in px, including Enemy.tsx's scaleMap. */
+export function enemySpriteSize(enemyType: EnemyType | undefined, guardianMilestone: number | undefined) {
+  const { srcRect, displayHeight } = ENEMY_SPRITES[spriteKeyFor(enemyType, guardianMilestone)];
+  const scale = SCALE[enemyType ?? "skeleton"] ?? 1;
+  return { w: (srcRect[2] / srcRect[3]) * displayHeight, h: displayHeight, scale };
+}
