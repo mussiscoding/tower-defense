@@ -39,8 +39,8 @@ export const moveEnemies = (enemies: Enemy[], currentTime: number): Enemy[] => {
     let vortexPullX = 0;
     let vortexPullY = 0;
 
-    // Freeze takes priority over slow
-    if (enemy.freezeUntil && currentTime < enemy.freezeUntil) {
+    // Freeze and stun take priority over slow
+    if ((enemy.freezeUntil && currentTime < enemy.freezeUntil) || (enemy.stunUntil && currentTime < enemy.stunUntil)) {
       effectiveSpeed = 0;
     } else if (
       enemy.slowEffect &&
@@ -60,7 +60,11 @@ export const moveEnemies = (enemies: Enemy[], currentTime: number): Enemy[] => {
     }
 
     // Calculate final position
-    const newX = enemy.x - effectiveSpeed + vortexPullX;
+    let newX = enemy.x - effectiveSpeed + vortexPullX;
+    // Knocked back: shoved towards spawn instead of walking, but kept on the field
+    if (enemy.knockback && currentTime < enemy.knockback.until) {
+      newX = Math.max(enemy.x, Math.min(GAME_DIMENSIONS.WIDTH - 20, enemy.x + enemy.knockback.speed + vortexPullX));
+    }
     const newY = enemy.y + vortexPullY;
 
     return {

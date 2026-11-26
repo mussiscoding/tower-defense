@@ -17,3 +17,6 @@ export * from "./iceBlizzardGlobalCast";
 export * from "./fireFirestormGlobalCast";
 export * from "./iceAbsoluteZeroGlobalCast";
 export * from "./earthLandMinesOnIdle";
+export * from "./airGustGlobalCast";
+export * from "./earthBoulderGlobalCast";
+export * from "./iceSnowballGlobalCast";

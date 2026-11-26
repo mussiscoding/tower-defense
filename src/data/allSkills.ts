@@ -17,6 +17,9 @@ import {
   airBurstOnAttack,
   airCriticalHitOnHit,
   fireRingOfFireGlobalCast,
+  airGustGlobalCast,
+  earthBoulderGlobalCast,
+  iceSnowballGlobalCast,
   fireLightningBoltGlobalCast,
   vortexGlobalCast,
 } from "./skillEffects";
@@ -107,6 +110,23 @@ export const SKILL_BASE_VALUES = {
   FIRE_FATAL_BONDS_FLASH_DURATION: 300,
   ICE_SNOW_BANK_PERMAFROST_DURATION: 500, // 0.5s freeze on first contact
   AIR_MADNESS_STACKS: 12,
+  AIR_GUST_COOLDOWN: 20000,
+  AIR_GUST_SWEEP_MS: 1100, // time for the wind front to cross the field
+  AIR_GUST_DAMAGE_MULT: 1, // x air damage, once per enemy
+  AIR_GUST_PUSH: 60, // px shoved back
+  EARTH_BOULDER_COOLDOWN: 15000,
+  EARTH_BOULDER_ROLL_MS: 1600, // time to roll across the field
+  EARTH_BOULDER_RADIUS: 24, // half the lane height it flattens
+  EARTH_BOULDER_DAMAGE_MULT: 3, // x earth damage, once per enemy
+  EARTH_BOULDER_STUN: 1500, // ms
+  ICE_SNOWBALL_COOLDOWN: 18000,
+  ICE_SNOWBALL_ROLL_MS: 1600, // time to roll across the field
+  ICE_SNOWBALL_START_RADIUS: 8, // px, leaving the mage
+  ICE_SNOWBALL_END_RADIUS: 80, // px at the forest edge (~a quarter of the field)
+  ICE_SNOWBALL_DAMAGE_MULT: 2, // x ice damage, once per enemy
+  ICE_SNOWBALL_SLOW: 50, // %
+  ICE_SNOWBALL_SLOW_MS: 3000,
+  AIR_WIND_BLADE_THRESHOLD: 50, // % of max HP a crit must leave the enemy at or below
   FIRE_FLAME_COLUMN_COUNT: 7,
   FIRE_FLAME_COLUMN_RADIUS: 25,
   FIRE_FLAME_COLUMN_COOLDOWN: 15000,
@@ -384,13 +404,21 @@ export const allSkills: Skill[] = [
     onGlobalCast: iceAbsoluteZeroGlobalCast,
   }),
   createSkill({
-    id: "ice_placeholder_55",
-    name: "Ice Skill",
-    description: "[TBD - Ice L55 Skill]",
-    cost: 2000000,
+    id: "ice_snowball",
+    name: "Snowball",
+    description: "The ice mage throws a snowball that grows as it rolls across the field, slowing and hurting everything in its way",
+    cost: 100000000000,
     unlockRequirements: { ice: 55 },
     icon: "7",
-    category: "attack_modifier",
+    category: "spell",
+    global: true,
+    cooldown: SKILL_BASE_VALUES.ICE_SNOWBALL_COOLDOWN,
+    priority: 5,
+    statName: "Final Radius",
+    baseValue: SKILL_BASE_VALUES.ICE_SNOWBALL_END_RADIUS,
+    upgradeId: "ice_snowball_size_upgrade",
+    unit: "px",
+    onGlobalCast: iceSnowballGlobalCast,
   }),
   createSkill({
     id: "ice_placeholder_65",
@@ -493,6 +521,23 @@ export const allSkills: Skill[] = [
     onGlobalCast: earthEarthquakeGlobalCast,
   }),
   createSkill({
+    id: "earth_rolling_boulder",
+    name: "Rolling Boulder",
+    description: "A boulder rolls out from the castle along the busiest lane, flattening and stunning every enemy in its path",
+    cost: 100000000000,
+    unlockRequirements: { earth: 55 },
+    icon: "7",
+    category: "spell",
+    global: true,
+    cooldown: SKILL_BASE_VALUES.EARTH_BOULDER_COOLDOWN,
+    priority: 5,
+    statName: "Stun",
+    baseValue: SKILL_BASE_VALUES.EARTH_BOULDER_STUN,
+    upgradeId: "earth_boulder_stun_upgrade",
+    unit: "s",
+    onGlobalCast: earthBoulderGlobalCast,
+  }),
+  createSkill({
     id: "earth_placeholder_65",
     name: "Earth Skill",
     description: "[TBD - Earth L65 Skill]",
@@ -590,13 +635,21 @@ export const allSkills: Skill[] = [
     onGlobalCast: airTornadoGlobalCast,
   }),
   createSkill({
-    id: "air_placeholder_45",
-    name: "Air Skill",
-    description: "[TBD - Air L45 Skill]",
+    id: "air_gust",
+    name: "Gust",
+    description: "A wall of wind sweeps the field, buffeting every enemy and shoving it back towards the forest",
     cost: 10000000000,
     unlockRequirements: { air: 45 },
     icon: "6",
-    category: "attack_modifier",
+    category: "spell",
+    global: true,
+    cooldown: SKILL_BASE_VALUES.AIR_GUST_COOLDOWN,
+    priority: 5,
+    statName: "Pushback",
+    baseValue: SKILL_BASE_VALUES.AIR_GUST_PUSH,
+    upgradeId: "air_gust_force_upgrade",
+    unit: "px",
+    onGlobalCast: airGustGlobalCast,
   }),
   createSkill({
     id: "air_placeholder_55",
@@ -630,13 +683,18 @@ export const allSkills: Skill[] = [
     category: "attack_modifier",
   }),
   createSkill({
-    id: "air_placeholder_85",
-    name: "Air Skill",
-    description: "[TBD - Air L85 Skill]",
-    cost: 20000000,
+    id: "air_wind_blade",
+    name: "Wind Blade",
+    description: "When an air crit leaves an enemy at half health or less, the wind cuts it down outright",
+    cost: 10000000000000000, // 10Q
     unlockRequirements: { air: 85 },
+    prerequisiteSkill: "air_critical_hit",
     icon: "10",
     category: "attack_modifier",
+    statName: "Execute Below",
+    baseValue: SKILL_BASE_VALUES.AIR_WIND_BLADE_THRESHOLD,
+    upgradeId: "air_wind_blade_threshold_upgrade",
+    unit: "%",
   }),
 
 ];

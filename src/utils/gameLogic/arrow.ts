@@ -87,7 +87,7 @@ export const createSkillVisual = (
   centerY: number,
   radius: number,
   currentTime: number,
-  options?: { style?: SkillVisual["style"]; duration?: number; width?: number; angle?: number }
+  options?: { style?: SkillVisual["style"]; duration?: number; width?: number; angle?: number; lane?: SkillVisual["lane"] }
 ): SkillVisual => {
   return {
     id: generateSkillVisualId(),
@@ -99,6 +99,7 @@ export const createSkillVisual = (
     style: options?.style,
     width: options?.width,
     angle: options?.angle,
+    lane: options?.lane,
   };
 };
 

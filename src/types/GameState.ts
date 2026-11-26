@@ -60,6 +60,8 @@ export interface Enemy {
   slowEffect?: number;
   slowEndTime?: number;
   freezeUntil?: number;
+  knockback?: { until: number; speed: number }; // pushed back towards spawn, `speed` px per tick
+  stunUntil?: number; // stopped in place, stars circling (not a freeze: frozen-only effects ignore it)
   permafrostCount?: number;
   spawnAnimation?: {
     originY: number;    // parent's Y (center)
@@ -225,9 +227,10 @@ export interface SkillVisual {
   radius: number;
   startTime: number;
   duration: number; // milliseconds
-  style?: "earth" | "ice" | "fissure" | "earthquake" | "mortar" | "flame_column" | "blizzard" | "firestorm" | "ring_of_fire"; // Visual style (defaults to earth)
+  style?: "earth" | "ice" | "fissure" | "earthquake" | "mortar" | "flame_column" | "blizzard" | "firestorm" | "ring_of_fire" | "gust" | "boulder" | "snowball" | "wind_blade"; // Visual style (defaults to earth)
   width?: number; // For fissure-style effects (line length)
   angle?: number; // Rotation in radians (0 = pointing right)
+  lane?: SweepData["lane"]; // For sweep visuals whose band drifts and grows (Snowball)
 }
 
 export interface VortexData {
@@ -265,6 +268,20 @@ export interface TornadoData {
   directionY: number;
   accumulatedDamage: Map<string, number>; // enemy_id -> accumulated damage for batching
   ticksSinceFlush: number;
+}
+
+export interface SweepData {
+  id: string;
+  element: ElementType; // whose damage numbers and XP
+  startTime: number;
+  duration: number; // time for the front to cross from the castle to the far edge
+  damage: number; // dealt once to each enemy the front reaches
+  // Only enemies in this band; none = the whole field. With endY/endRadius the
+  // band drifts and grows as the front crosses (Snowball).
+  lane?: { y: number; radius: number; endY?: number; endRadius?: number };
+  pushDistance?: number; // px shoved back (Gust)
+  stunMs?: number; // stun (Rolling Boulder)
+  slow?: { effect: number; ms: number }; // % slow and how long (Snowball)
 }
 
 export interface SnowBankData {
@@ -374,6 +391,7 @@ export interface SkillContext {
   vortexes: VortexData[]; // For skills that create vortex effects
   tornados: TornadoData[]; // For skills that create tornado effects
   snowBanks: SnowBankData[]; // For skills that create snow bank zones
+  sweeps?: SweepData[]; // Fronts crossing the field: Gust, Rolling Boulder, Snowball (only global casts write these)
   aoeZones: AoeZoneData[]; // For skills that create AOE zone effects (blizzard, firestorm, etc.)
   landMines: LandMineData[]; // For skills that create land mines
   flowers: FlowerData[]; // For Corpse Bloom — flowers spawned on enemy death

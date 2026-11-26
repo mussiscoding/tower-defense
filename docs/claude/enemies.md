@@ -102,10 +102,11 @@ Enemies go into `pendingEnemies` with random `spawnTime` delays (0-3s). Moved to
 
 **`moveEnemies(enemies, currentTime)`** — speed modifiers in priority order:
 
-1. **Freeze** (highest priority): `effectiveSpeed = 0` if `currentTime < freezeUntil`
+1. **Freeze / stun** (highest priority): `effectiveSpeed = 0` if `currentTime < freezeUntil` or `< stunUntil`. Stun (Rolling Boulder) stops an enemy like a freeze but isn't one: frozen-only effects (Shatter) ignore it, and it shows stars instead of an ice block.
 2. **Slow**: `effectiveSpeed = speed * (1 - slowEffect/100)`
 3. **Vortex pull**: adds directional vector (normalized * pullStrength)
 4. **Final position**: `x -= effectiveSpeed`, `y += vortexPullY`
+5. **Knockback** (overrides all of the above, even freeze): while `currentTime < knockback.until`, `x += knockback.speed` per tick instead of walking, capped at `WIDTH - 20` so enemies stay on the field (and never pulled forwards by the cap). Set by Gust.
 
 Enemies move left toward the castle (decreasing x).
 
@@ -152,6 +153,8 @@ interface Enemy {
   slowEffect?: number;           // 0-100 percentage
   slowEndTime?: number;
   freezeUntil?: number;
+  knockback?: { until, speed };  // shoved back towards spawn (Gust)
+  stunUntil?: number;            // stopped in place, stars circling (Rolling Boulder)
   permafrostCount?: number;
 
   // Special mechanics

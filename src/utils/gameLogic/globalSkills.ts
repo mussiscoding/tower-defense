@@ -1,4 +1,4 @@
-import type { Enemy, SkillContext, SkillVisual, DamageNumber, VortexData, TornadoData, SnowBankData, AoeZoneData, AttackSpeedBuff, MageProgress, LightningBoltData } from "../../types/GameState";
+import type { Enemy, SkillContext, SkillVisual, DamageNumber, VortexData, TornadoData, SnowBankData, SweepData, AoeZoneData, AttackSpeedBuff, MageProgress, LightningBoltData } from "../../types/GameState";
 import type { ElementType } from "../../data/elements";
 import type { ElementData } from "../../types/GameState";
 import { allSkills } from "../../data/allSkills";
@@ -12,6 +12,7 @@ export interface GlobalSkillResults {
   vortexes: VortexData[];
   tornados: TornadoData[];
   snowBanks: SnowBankData[];
+  sweeps: SweepData[];
   aoeZones: AoeZoneData[];
   lightningBolts: LightningBoltData[];
   attackSpeedBuff?: AttackSpeedBuff;
@@ -74,6 +75,7 @@ export const processGlobalSkills = (
     vortexes: [],
     tornados: [],
     snowBanks: [],
+    sweeps: [],
     aoeZones: [],
     lightningBolts: [],
   };
@@ -97,6 +99,7 @@ export const processGlobalSkills = (
       vortexes: [],
       tornados: [],
       snowBanks: [],
+      sweeps: [],
       aoeZones: [],
       landMines: [],
       flowers: [],
@@ -113,6 +116,7 @@ export const processGlobalSkills = (
     results.vortexes.push(...skillContext.vortexes);
     results.tornados.push(...skillContext.tornados);
     results.snowBanks.push(...skillContext.snowBanks);
+    results.sweeps.push(...(skillContext.sweeps ?? []));
     results.aoeZones.push(...skillContext.aoeZones);
     results.lightningBolts.push(...skillContext.lightningBolts);
     if (skillContext.attackSpeedBuff) {

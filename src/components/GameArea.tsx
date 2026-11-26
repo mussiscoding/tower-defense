@@ -42,6 +42,8 @@ import {
   processTornados,
   processSnowBanks,
   resetSnowBankTracking,
+  processSweeps,
+  resetSweepTracking,
   processAoeZones,
   resetAoeZoneTracking,
   processLandMines,
@@ -226,6 +228,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       state.entities.vortexes.push(...globalResults.vortexes);
       state.entities.tornados.push(...globalResults.tornados);
       state.entities.snowBanks.push(...globalResults.snowBanks);
+      state.entities.sweeps.push(...globalResults.sweeps);
       state.entities.aoeZones.push(...globalResults.aoeZones);
       state.visuals.lightningBolts.push(...globalResults.lightningBolts);
       if (globalResults.attackSpeedBuff) {
@@ -253,6 +256,17 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       );
       state.entities.snowBanks = snowBankResults.activeSnowBanks;
       state.visuals.damageNumbers.push(...snowBankResults.damageNumbers);
+
+      // 6d2. PROCESS SWEEPS (Gust, Rolling Boulder: a front crossing the field)
+      const sweepResults = processSweeps(
+        state.entities.sweeps,
+        enemiesAfterDefenderAttacks,
+        state.core.elements,
+        now,
+        state.core.mageProgress
+      );
+      state.entities.sweeps = sweepResults.activeSweeps;
+      state.visuals.damageNumbers.push(...sweepResults.damageNumbers);
 
       // 6e. PROCESS AOE ZONES (blizzard, firestorm — slow + damage enemies in radius)
       const aoeZoneResults = processAoeZones(
@@ -487,9 +501,11 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         state.entities.vortexes = [];
         state.entities.tornados = [];
         state.entities.snowBanks = [];
+        state.entities.sweeps = [];
         state.entities.aoeZones = [];
         state.entities.landMines = [];
         resetSnowBankTracking();
+        resetSweepTracking();
         resetAoeZoneTracking();
         state.entities.spawnedPowerUp = null;
         state.core.activePowerUps = [];

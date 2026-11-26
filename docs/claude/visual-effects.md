@@ -122,6 +122,22 @@ All arrows are drawn by `ProjectileLayer.tsx` on one canvas over the field, via 
 - **Attack Speed Buff** (`MageSprite.tsx`, `windBuff`): wind ribbons circling each mage, the back half drawn behind the sprite and the front half over it.
 - Tune on `sprite-demo/status.html`.
 
+## Wind Blade
+
+When a crit executes an enemy (`windBladeExecute` in `airCriticalHitOnHit.ts`), a `wind_blade` skill visual is drawn by `WindBlade.tsx` with `windBladeRenderer.ts` (2 screen px per art pixel, canvas centred on the enemy): a sharp white crescent sweeps across it in 110ms from upper left to lower right, with a pale afterimage, then fades by 380ms flinging off flecks of wind. The cut HP shows as a crit damage number. Tune on `sprite-demo/windblade.html`.
+
+## Snowball
+
+`Snowball.tsx` draws the `snowball` skill visual with `snowballRenderer.ts` on a field-sized canvas (2 screen px per art pixel): thrown from the ice mage's row, the snowball grows as it rolls to the forest edge along its sweep lane (`SkillVisual.lane`, the same band the hits use, via `sweepLaneAt`), lit from a highlight up and to the left with clumps that turn as it rolls, flinging up powder. Behind it is only a short streak of packed snow (half the ball's width, fading in `SNOW_TRAIL_MS`), so it reads as a ball picking up snow rather than a cone, even though the area it hits is one. Tune on `sprite-demo/snowball.html`.
+
+## Rolling Boulder & stun stars
+
+`Boulder.tsx` draws the `boulder` skill visual with `boulderRenderer.ts` on a field-sized canvas (2 screen px per art pixel): a grey boulder, outlined and shaded from the upper left with pits that turn as it rolls, crosses the field along its lane in `EARTH_BOULDER_ROLL_MS`, kicking up clods and dust. Behind it is a churned brown path with cleated tread ruts either side, each stretch fading over 1.2s once the boulder has passed. It is a sweep (`sweep.ts`) and both use `sweepFrontX`, so each enemy in the lane is hit and stunned as it's reached. Stunned enemies get three stars wheeling above their heads, drawn in `enemyStatusRenderer.ts` alongside the Madness orbs. Tune on `sprite-demo/boulder.html`.
+
+## Gust
+
+`Gust.tsx` draws the `gust` skill visual with `gustRenderer.ts` on a field-sized canvas (2 screen px per art pixel): a wavering, curling wall of wind with a pale dithered wash behind it sweeps from the castle to the field's edge in `AIR_GUST_SWEEP_MS`, wind streaks trailing and leaves and dust tumbling along, then the streaks drift on and fade for 400ms. It is a sweep (`sweep.ts`) and both use `sweepFrontX`, so each enemy is hit and shoved back (`Enemy.knockback`) as the front passes it. Tune on `sprite-demo/gust.html`.
+
 ## Ring of Fire
 
 `RingOfFire.tsx` draws the `ring_of_fire` skill visual with `ringOfFireRenderer.ts` (2 screen px per art pixel, canvas centred on the cast): an ember mark winds up for `RING_OF_FIRE_WINDUP_MS`, then a disc and successive rings of flame bop outwards every `RING_OF_FIRE_BEAT_MS`, each flaring, licking up and burning down to a charred ring. The cast (`fireRingOfFireGlobalCast.ts`) imports those timings so each ring's damage (a `once` AoE zone with an `innerRadius`, hitting only its band) lands as it bops. Tune on `sprite-demo/ringoffire.html`.

@@ -45,7 +45,7 @@ interface Skill {
 |----------|----------|---------|----------|
 | `attack_modifier` | None (passive) | Every arrow hit | Fire chain, ice slow, earth splash, air crit |
 | `active` | Per-defender (`defender.skillCooldowns`) | On defender attack/idle | Air burst, earth fissure, earth land mines, fire fatal bonds |
-| `spell` | Global (`TrackingState.globalSkillCooldowns`) | Own cooldown timer | Earthquake, blizzard, firestorm, lightning bolt, ring of fire |
+| `spell` | Global (`TrackingState.globalSkillCooldowns`) | Own cooldown timer | Earthquake, blizzard, firestorm, lightning bolt, ring of fire, gust, rolling boulder, snowball |
 
 ## Event Handlers
 
@@ -114,6 +114,10 @@ interface SkillContext {
 ## AoE zones as damage pulses
 
 Ground effects deal damage through `AoeZoneData` (`aoeZone.ts`), which damages every enemy inside `radius` each 50ms tick for `duration`. Two optional fields turn a zone into a pulse: `innerRadius` hits only the band between it and `radius`, and `once` hits each enemy at most once (used by Ring of Fire's rings). Zone damage numbers and XP are batched every 250ms, and a zone's leftover batch is flushed when it expires, so short pulses still grant XP.
+
+## Sweeps: a front crossing the field
+
+Skills where something travels from the castle wall to the far edge and hits each enemy as it arrives (Gust, Rolling Boulder, Snowball) push a `SweepData` to `context.sweeps`; `sweep.ts` processes them all. A sweep has a damage, an optional `lane` (a horizontal band, which can drift and grow towards `endY`/`endRadius` as it crosses; none = the whole field) and optional effects (`pushDistance` knockback, `stunMs` stun, `slow`). Its renderer should place the front with `sweepFrontX` (`sweepFront.ts`), the same function the logic uses, so the visual and the hits stay in step. For a new sweeping skill, add an effect field here rather than a new entity type.
 
 ## Renamed skills
 

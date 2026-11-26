@@ -162,6 +162,17 @@ export const allUpgrades: UpgradeShopItem[] = [
     maxPurchases: 1,
   }),
   createUpgrade({
+    id: "ice_snowball_size_upgrade",
+    name: "Snowball Size",
+    upgradeAmount: 15,
+    cost: 500000000000000, // 500T
+    prerequisiteSkill: "ice_snowball",
+    costScalingFactor: 1024,
+    unit: "px",
+    descriptionSuffix: " final radius",
+    maxPurchases: 3,
+  }),
+  createUpgrade({
     id: "ice_snow_bank_duration_upgrade",
     name: "Snow Bank Duration",
     upgradeAmount: 2000, // +2s per purchase
@@ -238,6 +249,17 @@ export const allUpgrades: UpgradeShopItem[] = [
     maxPurchases: 3,
   }),
   createUpgrade({
+    id: "earth_boulder_stun_upgrade",
+    name: "Boulder Stun",
+    upgradeAmount: 500,
+    cost: 500000000000000, // 500T
+    prerequisiteSkill: "earth_rolling_boulder",
+    costScalingFactor: 1024,
+    unit: "s",
+    descriptionSuffix: " stun",
+    maxPurchases: 3,
+  }),
+  createUpgrade({
     id: "earth_corpse_bloom_attacks_upgrade",
     name: "Extra Thorns",
     upgradeAmount: 1, // +1 attack per purchase (2→3→4)
@@ -311,6 +333,28 @@ export const allUpgrades: UpgradeShopItem[] = [
     prerequisiteSkill: "air_vortex",
     costScalingFactor: 1,
     maxPurchases: 1,
+  }),
+  createUpgrade({
+    id: "air_gust_force_upgrade",
+    name: "Gust Force",
+    upgradeAmount: 20,
+    cost: 50000000000000, // 50T
+    prerequisiteSkill: "air_gust",
+    costScalingFactor: 1024,
+    unit: "px",
+    descriptionSuffix: " pushback",
+    maxPurchases: 3,
+  }),
+  createUpgrade({
+    id: "air_wind_blade_threshold_upgrade",
+    name: "Wind Blade Edge",
+    upgradeAmount: 5,
+    cost: 50000000000000000, // 50Q
+    prerequisiteSkill: "air_wind_blade",
+    costScalingFactor: 1024,
+    unit: "%",
+    descriptionSuffix: " execute threshold",
+    maxPurchases: 3,
   }),
   createUpgrade({
     id: "air_tornado_cooldown_upgrade",

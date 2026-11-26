@@ -153,6 +153,7 @@ export const loadGame = (): GameState | null => {
         vortexes: [], // Always start fresh - vortexes are transient
         tornados: [], // Always start fresh - tornados are transient
         snowBanks: [], // Always start fresh - snow banks are transient
+        sweeps: [],
         aoeZones: [], // Always start fresh - AOE zones are transient
         landMines: [], // Always start fresh - land mines are transient
         flowers: [],

@@ -2,6 +2,18 @@ import type { Enemy, SkillContext } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { calculateSkillValue } from "../../utils/skills";
 import { fireMadnessArrows } from "./airMadnessOnAttack";
+import { createSkillVisual } from "../../utils/gameLogic/arrow";
+
+/** Wind Blade: a crit that leaves the enemy at or below the threshold cuts it down outright. */
+const windBladeExecute = (enemy: Enemy, context: SkillContext) => {
+  if (!context.purchases["air_wind_blade"] || enemy.health <= 0) return;
+  const threshold = calculateSkillValue(SKILL_BASE_VALUES.AIR_WIND_BLADE_THRESHOLD, "air_wind_blade_threshold_upgrade", context.purchases);
+  if (enemy.health > (enemy.maxHealth * threshold) / 100) return;
+  const cut = enemy.health;
+  enemy.health = 0;
+  context.bonusDamage.push({ amount: cut, x: enemy.x + 20, y: enemy.y - 24, elementType: "air" });
+  context.skillVisuals.push(createSkillVisual(enemy.x + 20, enemy.y + 15, 26, Date.now(), { style: "wind_blade", duration: 380 }));
+};
 
 export const airCriticalHitOnHit = (
   enemy: Enemy,
@@ -36,6 +48,8 @@ export const airCriticalHitOnHit = (
       if (context.achievementEvents) {
         context.achievementEvents.criticalHitCount++;
       }
+
+      windBladeExecute(enemy, context);
 
       // Increment madness stacks if Madness is purchased
       if (context.purchases["air_madness"] && context.sourceDefenderId && context.defenders) {

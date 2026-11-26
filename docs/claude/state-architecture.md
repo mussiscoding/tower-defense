@@ -33,6 +33,7 @@ arrows: Arrow[],
 vortexes: VortexData[],
 tornados: TornadoData[],
 snowBanks: SnowBankData[],
+sweeps: SweepData[],           // Fronts crossing the field (Gust, Rolling Boulder, Snowball)
 aoeZones: AoeZoneData[],
 landMines: LandMineData[],
 attackSpeedBuff?: AttackSpeedBuff,

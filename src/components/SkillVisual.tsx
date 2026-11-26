@@ -10,6 +10,10 @@ import FlameColumn from "./skillVisuals/FlameColumn";
 import Blizzard from "./skillVisuals/Blizzard";
 import Firestorm from "./skillVisuals/Firestorm";
 import RingOfFire from "./skillVisuals/RingOfFire";
+import Gust from "./skillVisuals/Gust";
+import Boulder from "./skillVisuals/Boulder";
+import Snowball from "./skillVisuals/Snowball";
+import WindBlade from "./skillVisuals/WindBlade";
 
 const DEFAULT_STYLE: NonNullable<SkillVisual["style"]> = "earth";
 
@@ -23,6 +27,10 @@ const RENDERERS: Record<NonNullable<SkillVisual["style"]>, React.FC<SkillVisualR
   blizzard: Blizzard,
   firestorm: Firestorm,
   ring_of_fire: RingOfFire,
+  gust: Gust,
+  boulder: Boulder,
+  snowball: Snowball,
+  wind_blade: WindBlade,
 };
 
 interface Props {

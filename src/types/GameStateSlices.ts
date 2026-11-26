@@ -7,6 +7,7 @@ import type {
   VortexData,
   TornadoData,
   SnowBankData,
+  SweepData,
   AoeZoneData,
   LandMineData,
   FlowerData,
@@ -93,6 +94,7 @@ export interface EntityState {
   vortexes: VortexData[];
   tornados: TornadoData[];
   snowBanks: SnowBankData[];
+  sweeps: SweepData[];
   aoeZones: AoeZoneData[];
   landMines: LandMineData[];
   flowers: FlowerData[];
