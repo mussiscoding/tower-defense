@@ -99,6 +99,7 @@ export interface Defender {
   skillCooldowns?: Record<string, number>; // skill_id -> end_time mapping for active cooldowns
   attackCount?: number; // Total normal attacks fired, for skills that trigger every Nth attack
   madnessStacks?: number; // Air crit stacks toward Madness trigger
+  mirror?: { until: number; fromY: number }; // a Mirror Image copy: gone at `until`, split off a mage at `fromY`; never saved
 }
 
 export interface ElementBaseStats {
@@ -284,6 +285,32 @@ export interface SweepData {
   slow?: { effect: number; ms: number }; // % slow and how long (Snowball)
 }
 
+export interface IceWallData {
+  id: string;
+  x: number; // centre of the wall; enemies to its right are stopped at its face
+  startTime: number;
+  hp: number; // enemy-ms left: each enemy pressing against it takes 1ms per ms
+  maxHp: number;
+  pressing: number; // enemies against it this tick (for the chipping visual)
+  brokenAt?: number; // when it shattered; it lingers briefly for the visual
+  shatterDamage: number;
+}
+
+export interface GolemData {
+  id: string;
+  x: number; // centre of its feet
+  y: number;
+  startTime: number;
+  until: number; // crumbles at this time
+  facing: 1 | -1; // 1 = facing right, towards the forest
+  moving: boolean;
+  lastPunch: number;
+  punchTargetX?: number; // where the last punch landed, for the impact burst
+  punchTargetY?: number;
+  crumbleAt?: number;
+  damage: number;
+}
+
 export interface SnowBankData {
   id: string;
   x: number;           // X position of the vertical line center
@@ -391,6 +418,9 @@ export interface SkillContext {
   vortexes: VortexData[]; // For skills that create vortex effects
   tornados: TornadoData[]; // For skills that create tornado effects
   snowBanks: SnowBankData[]; // For skills that create snow bank zones
+  iceWalls?: IceWallData[]; // Ice Walls (only global casts write these)
+  golems?: GolemData[]; // Golems (only global casts write these)
+  mirrorImages?: Defender[]; // Mirror Image copies to add (only global casts write these)
   sweeps?: SweepData[]; // Fronts crossing the field: Gust, Rolling Boulder, Snowball (only global casts write these)
   aoeZones: AoeZoneData[]; // For skills that create AOE zone effects (blizzard, firestorm, etc.)
   landMines: LandMineData[]; // For skills that create land mines

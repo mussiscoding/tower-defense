@@ -1,4 +1,5 @@
-import type { Enemy, EnemyType, GoldPopup } from "../../types/GameState";
+import type { Enemy, EnemyType, GoldPopup, IceWallData } from "../../types/GameState";
+import { blockAtIceWalls } from "./iceWall";
 import type { GameState } from "../../types/GameStateSlices";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 import { tryUnlockAchievement } from "../achievementUtils";
@@ -30,7 +31,7 @@ export const createEnemy = (
   };
 };
 
-export const moveEnemies = (enemies: Enemy[], currentTime: number): Enemy[] => {
+export const moveEnemies = (enemies: Enemy[], currentTime: number, iceWalls?: IceWallData[]): Enemy[] => {
   return enemies.map((enemy) => {
     // Maddened enemies move via processMadness, skip normal movement
     if (enemy.madness) return enemy;
@@ -65,6 +66,7 @@ export const moveEnemies = (enemies: Enemy[], currentTime: number): Enemy[] => {
     if (enemy.knockback && currentTime < enemy.knockback.until) {
       newX = Math.max(enemy.x, Math.min(GAME_DIMENSIONS.WIDTH - 20, enemy.x + enemy.knockback.speed + vortexPullX));
     }
+    newX = blockAtIceWalls(enemy.x, newX, iceWalls, currentTime);
     const newY = enemy.y + vortexPullY;
 
     return {

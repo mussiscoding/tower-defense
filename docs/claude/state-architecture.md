@@ -28,12 +28,14 @@ sameLevelSince: number,    // timeSurvived value at last difficulty change (remi
 ```typescript
 enemies: Enemy[],
 pendingEnemies: Enemy[],       // Waiting to spawn (staggered)
-defenders: Defender[],          // The mages (up to 2 per element, 8 total)
+defenders: Defender[],          // The mages: one per element, plus any Mirror Image copies (`mirror`, never saved)
 arrows: Arrow[],
 vortexes: VortexData[],
 tornados: TornadoData[],
 snowBanks: SnowBankData[],
 sweeps: SweepData[],           // Fronts crossing the field (Gust, Rolling Boulder, Snowball)
+iceWalls: IceWallData[],       // Ice Walls blocking enemies until they shatter
+golems: GolemData[],           // Golems walking to enemies and punching them
 aoeZones: AoeZoneData[],
 landMines: LandMineData[],
 attackSpeedBuff?: AttackSpeedBuff,

@@ -45,7 +45,7 @@ interface Skill {
 |----------|----------|---------|----------|
 | `attack_modifier` | None (passive) | Every arrow hit | Fire chain, ice slow, earth splash, air crit |
 | `active` | Per-defender (`defender.skillCooldowns`) | On defender attack/idle | Air burst, earth fissure, earth land mines, fire fatal bonds |
-| `spell` | Global (`TrackingState.globalSkillCooldowns`) | Own cooldown timer | Earthquake, blizzard, firestorm, lightning bolt, ring of fire, gust, rolling boulder, snowball |
+| `spell` | Global (`TrackingState.globalSkillCooldowns`) | Own cooldown timer | Earthquake, blizzard, firestorm, lightning bolt, ring of fire, gust, rolling boulder, snowball, ice wall, mirror image, golem |
 
 ## Event Handlers
 
@@ -118,6 +118,10 @@ Ground effects deal damage through `AoeZoneData` (`aoeZone.ts`), which damages e
 ## Sweeps: a front crossing the field
 
 Skills where something travels from the castle wall to the far edge and hits each enemy as it arrives (Gust, Rolling Boulder, Snowball) push a `SweepData` to `context.sweeps`; `sweep.ts` processes them all. A sweep has a damage, an optional `lane` (a horizontal band, which can drift and grow towards `endY`/`endRadius` as it crosses; none = the whole field) and optional effects (`pushDistance` knockback, `stunMs` stun, `slow`). Its renderer should place the front with `sweepFrontX` (`sweepFront.ts`), the same function the logic uses, so the visual and the hits stay in step. For a new sweeping skill, add an effect field here rather than a new entity type.
+
+## Mirror Image copies
+
+Mirror Image adds temporary air mages to `entities.defenders`, marked with `Defender.mirror` (`until`, `fromY`). They're full mages: per-mage skills (Flurry, Madness charges, per-mage actives) work on them unchanged, while global spells still fire once. GameArea removes them at `until`; `saveGame` never saves them (the loader would treat them as duplicate mages and refund their hire cost). Code that looks up "the" mage of an element should find the original, which is always first in the list.
 
 ## Renamed skills
 

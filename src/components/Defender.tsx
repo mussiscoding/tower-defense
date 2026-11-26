@@ -23,6 +23,7 @@ interface DefenderProps {
   isSpeedBuffed?: boolean;
   fissureProgress?: { current: number; max: number };
   madnessProgress?: { current: number; max: number };
+  mirror?: { until: number; fromY: number };
 }
 
 const Defender: React.FC<DefenderProps> = ({
@@ -35,8 +36,9 @@ const Defender: React.FC<DefenderProps> = ({
   isSpeedBuffed,
   fissureProgress,
   madnessProgress,
+  mirror,
 }) => {
-  const starIndicator = mageProgress && mageProgress.stars > 0 && (
+  const starIndicator = !mirror && mageProgress && mageProgress.stars > 0 && (
     <div className="defender-stars-arc" style={{ left: MAGE_BODY.x - 20 }}>
       {Array.from({ length: mageProgress.stars }, (_, i) => {
         const n = mageProgress.stars;
@@ -73,10 +75,11 @@ const Defender: React.FC<DefenderProps> = ({
 
   return (
     <div
-      className={`defender defender-${type}`}
+      className={`defender defender-${type}${mirror ? " defender-mirror" : ""}${mirror && mirror.until - Date.now() < 1000 ? " leaving" : ""}`}
       style={{
         left: `${x}px`,
         top: `${y}px`,
+        ...(mirror && ({ "--mirror-dy": `${mirror.fromY - y}px` } as React.CSSProperties)),
         ...(onClick && { pointerEvents: "auto", cursor: "pointer" }),
       }}
       onClick={onClick}

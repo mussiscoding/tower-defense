@@ -29,7 +29,7 @@ status: brainstorm
 Every ~20s a wall of wind sweeps the field and shoves every enemy back (~60px), dealing a little damage. Small damage because it hits everything. The first knockback in the game; air owns pushback.
 - Visual: wind streaks sweeping left to right across the whole field, enemies sliding back.
 
-### Air — Mirror Image
+### Air — Mirror Image (built: air L75, full-damage copies)
 The air mage splits: a second air mage appears for ~30s on a ~180s cooldown. It's a full copy: it attacks, casts Flurry, charges Madness, everything the air mage has.
 - Upgrade: more copies, 1 → 2 → 3 — a temporary army of air mages.
 - If too strong, copies deal reduced damage (e.g. 30-50%).
@@ -46,12 +46,12 @@ The ice mage throws a snowball that starts small and grows as it rolls out acros
 - Hits only as it passes; no lingering trail.
 - Similar shape to Dragon Slave (below); keep the two looking different.
 
-### Ice — Ice Wall
+### Ice — Ice Wall (built: ice L65)
 A crystal wall rises across the field. Enemies stop at it and hack through its HP, so a crowd builds up behind it — great for splash, Ring of Fire, Rockfall.
 - No enemy attack animations exist; chipping can be shown on the wall (cracks spreading, shards flying) rather than the enemies.
 - Wall HP should scale with the current wave so it holds a predictable time (e.g. ~5s) at any level; one enemy alone shouldn't break it in time.
 
-### Earth — Golem (definite, capstone feel)
+### Earth — Golem (built: earth L85)
 A stone golem walks out from the wall and punches enemies. Doesn't need to block them, but definitely punches. The first allied unit on the field.
 
 ### Earth — Rolling Boulder (built: earth L55, stun only, no knockback)

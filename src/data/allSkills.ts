@@ -20,6 +20,9 @@ import {
   airGustGlobalCast,
   earthBoulderGlobalCast,
   iceSnowballGlobalCast,
+  iceWallGlobalCast,
+  airMirrorImageGlobalCast,
+  earthGolemGlobalCast,
   fireLightningBoltGlobalCast,
   vortexGlobalCast,
 } from "./skillEffects";
@@ -122,10 +125,24 @@ export const SKILL_BASE_VALUES = {
   ICE_SNOWBALL_COOLDOWN: 18000,
   ICE_SNOWBALL_ROLL_MS: 1600, // time to roll across the field
   ICE_SNOWBALL_START_RADIUS: 8, // px, leaving the mage
-  ICE_SNOWBALL_END_RADIUS: 80, // px at the forest edge (~a quarter of the field)
+  ICE_SNOWBALL_END_RADIUS: 64, // px at the forest edge (~a fifth of the field)
   ICE_SNOWBALL_DAMAGE_MULT: 2, // x ice damage, once per enemy
   ICE_SNOWBALL_SLOW: 50, // %
   ICE_SNOWBALL_SLOW_MS: 3000,
+  ICE_WALL_COOLDOWN: 30000,
+  ICE_WALL_HOLD: 20000, // enemy-ms: 1 enemy pressing breaks it in 20s, 20 enemies in 1s
+  ICE_WALL_MAX_LIFE: 30000, // = the cooldown, so there's only ever one wall up
+  ICE_WALL_SHATTER_MULT: 2, // x ice damage to the crowd behind it when it breaks
+  ICE_WALL_SHATTER_RANGE: 60, // px behind the wall the shards reach
+  EARTH_GOLEM_COOLDOWN: 90000,
+  EARTH_GOLEM_DURATION: 40000,
+  EARTH_GOLEM_PUNCH_MS: 900,
+  EARTH_GOLEM_PUNCH_MULT: 8, // x earth damage per punch
+  EARTH_GOLEM_SPLASH: 30, // px around the target that takes half
+  EARTH_GOLEM_KNOCKBACK: 30, // px
+  AIR_MIRROR_COOLDOWN: 180000,
+  AIR_MIRROR_DURATION: 30000,
+  AIR_MIRROR_COPIES: 1,
   AIR_WIND_BLADE_THRESHOLD: 50, // % of max HP a crit must leave the enemy at or below
   FIRE_FLAME_COLUMN_COUNT: 7,
   FIRE_FLAME_COLUMN_RADIUS: 25,
@@ -421,13 +438,21 @@ export const allSkills: Skill[] = [
     onGlobalCast: iceSnowballGlobalCast,
   }),
   createSkill({
-    id: "ice_placeholder_65",
-    name: "Ice Skill",
-    description: "[TBD - Ice L65 Skill]",
-    cost: 5000000,
+    id: "ice_wall",
+    name: "Ice Wall",
+    description: "A crystal wall rises in front of the enemies, holding back everything behind it until they hack through and it shatters over the crowd",
+    cost: 1000000000000,
     unlockRequirements: { ice: 65 },
     icon: "8",
-    category: "attack_modifier",
+    category: "spell",
+    global: true,
+    cooldown: SKILL_BASE_VALUES.ICE_WALL_COOLDOWN,
+    priority: 5,
+    statName: "Strength (enemy-seconds)",
+    baseValue: SKILL_BASE_VALUES.ICE_WALL_HOLD,
+    upgradeId: "ice_wall_hold_upgrade",
+    unit: "s",
+    onGlobalCast: iceWallGlobalCast,
   }),
   createSkill({
     id: "ice_placeholder_75",
@@ -562,13 +587,21 @@ export const allSkills: Skill[] = [
     onEnemyDeath: corpseBloomOnDeath,
   }),
   createSkill({
-    id: "earth_placeholder_85",
-    name: "Earth Skill",
-    description: "[TBD - Earth L85 Skill]",
-    cost: 20000000,
+    id: "earth_golem",
+    name: "Golem",
+    description: "A stone golem climbs out of the ground and stomps after the enemies, punching them back, until it crumbles",
+    cost: 10000000000000000, // 10Q
     unlockRequirements: { earth: 85 },
     icon: "10",
-    category: "attack_modifier",
+    category: "spell",
+    global: true,
+    cooldown: SKILL_BASE_VALUES.EARTH_GOLEM_COOLDOWN,
+    priority: 5,
+    statName: "Lifetime",
+    baseValue: SKILL_BASE_VALUES.EARTH_GOLEM_DURATION,
+    upgradeId: "earth_golem_duration_upgrade",
+    unit: "s",
+    onGlobalCast: earthGolemGlobalCast,
   }),
 
   createSkill({
@@ -674,13 +707,21 @@ export const allSkills: Skill[] = [
     unit: "",
   }),
   createSkill({
-    id: "air_placeholder_75",
-    name: "Air Skill",
-    description: "[TBD - Air L75 Skill]",
-    cost: 10000000,
+    id: "air_mirror_image",
+    name: "Mirror Image",
+    description: "The air mage splits: copies line the wall for 30s, attacking and using every skill the air mage has",
+    cost: 100000000000000,
     unlockRequirements: { air: 75 },
     icon: "9",
-    category: "attack_modifier",
+    category: "spell",
+    global: true,
+    cooldown: SKILL_BASE_VALUES.AIR_MIRROR_COOLDOWN,
+    priority: 5,
+    statName: "Copies",
+    baseValue: SKILL_BASE_VALUES.AIR_MIRROR_COPIES,
+    upgradeId: "air_mirror_image_copies_upgrade",
+    unit: "",
+    onGlobalCast: airMirrorImageGlobalCast,
   }),
   createSkill({
     id: "air_wind_blade",

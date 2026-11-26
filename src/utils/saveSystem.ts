@@ -36,7 +36,7 @@ export const saveGame = (state: GameState): void => {
       core: state.core,
       entities: {
         enemies: state.entities.enemies,
-        defenders: state.entities.defenders,
+        defenders: state.entities.defenders.filter((d) => !d.mirror), // Mirror Image copies are temporary
         // Don't save arrows - they're transient
         // Don't save vortexes - they're transient
       },
@@ -154,6 +154,8 @@ export const loadGame = (): GameState | null => {
         tornados: [], // Always start fresh - tornados are transient
         snowBanks: [], // Always start fresh - snow banks are transient
         sweeps: [],
+        iceWalls: [],
+        golems: [],
         aoeZones: [], // Always start fresh - AOE zones are transient
         landMines: [], // Always start fresh - land mines are transient
         flowers: [],

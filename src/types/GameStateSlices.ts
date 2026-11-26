@@ -8,6 +8,8 @@ import type {
   TornadoData,
   SnowBankData,
   SweepData,
+  IceWallData,
+  GolemData,
   AoeZoneData,
   LandMineData,
   FlowerData,
@@ -95,6 +97,8 @@ export interface EntityState {
   tornados: TornadoData[];
   snowBanks: SnowBankData[];
   sweeps: SweepData[];
+  iceWalls: IceWallData[];
+  golems: GolemData[];
   aoeZones: AoeZoneData[];
   landMines: LandMineData[];
   flowers: FlowerData[];

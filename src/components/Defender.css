@@ -45,3 +45,30 @@
   transform: translateX(-50%);
 }
 
+
+/* Mirror Image copies: slide out of the air mage, shimmer, blink out at the end. */
+.defender-mirror {
+  animation: mirror-split 0.45s ease-out;
+}
+
+.defender-mirror .mage-sprite {
+  opacity: 0.85;
+  filter: brightness(1.15) drop-shadow(0 0 3px rgba(191, 224, 255, 0.9));
+}
+
+.defender-mirror.leaving {
+  animation: mirror-blink 0.2s steps(2) infinite;
+}
+
+@keyframes mirror-split {
+  from {
+    transform: translateY(var(--mirror-dy));
+    opacity: 0.2;
+  }
+}
+
+@keyframes mirror-blink {
+  50% {
+    opacity: 0.25;
+  }
+}

@@ -20,3 +20,6 @@ export * from "./earthLandMinesOnIdle";
 export * from "./airGustGlobalCast";
 export * from "./earthBoulderGlobalCast";
 export * from "./iceSnowballGlobalCast";
+export * from "./iceWallGlobalCast";
+export * from "./airMirrorImageGlobalCast";
+export * from "./earthGolemGlobalCast";

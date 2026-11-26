@@ -173,6 +173,17 @@ export const allUpgrades: UpgradeShopItem[] = [
     maxPurchases: 3,
   }),
   createUpgrade({
+    id: "ice_wall_hold_upgrade",
+    name: "Ice Wall Strength",
+    upgradeAmount: 5000,
+    cost: 5000000000000000, // 5Q
+    prerequisiteSkill: "ice_wall",
+    costScalingFactor: 1024,
+    unit: "s",
+    descriptionSuffix: " of enemy hacking",
+    maxPurchases: 3,
+  }),
+  createUpgrade({
     id: "ice_snow_bank_duration_upgrade",
     name: "Snow Bank Duration",
     upgradeAmount: 2000, // +2s per purchase
@@ -260,6 +271,17 @@ export const allUpgrades: UpgradeShopItem[] = [
     maxPurchases: 3,
   }),
   createUpgrade({
+    id: "earth_golem_duration_upgrade",
+    name: "Golem Lifetime",
+    upgradeAmount: 5000,
+    cost: 50000000000000000, // 50Q
+    prerequisiteSkill: "earth_golem",
+    costScalingFactor: 1024,
+    unit: "s",
+    descriptionSuffix: " lifetime",
+    maxPurchases: 3,
+  }),
+  createUpgrade({
     id: "earth_corpse_bloom_attacks_upgrade",
     name: "Extra Thorns",
     upgradeAmount: 1, // +1 attack per purchase (2→3→4)
@@ -344,6 +366,17 @@ export const allUpgrades: UpgradeShopItem[] = [
     unit: "px",
     descriptionSuffix: " pushback",
     maxPurchases: 3,
+  }),
+  createUpgrade({
+    id: "air_mirror_image_copies_upgrade",
+    name: "Mirror Image Copies",
+    upgradeAmount: 1,
+    cost: 1000000000000000, // 1Q
+    prerequisiteSkill: "air_mirror_image",
+    costScalingFactor: 1024,
+    unit: "",
+    descriptionSuffix: " copy",
+    maxPurchases: 2,
   }),
   createUpgrade({
     id: "air_wind_blade_threshold_upgrade",

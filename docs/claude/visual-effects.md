@@ -122,6 +122,18 @@ All arrows are drawn by `ProjectileLayer.tsx` on one canvas over the field, via 
 - **Attack Speed Buff** (`MageSprite.tsx`, `windBuff`): wind ribbons circling each mage, the back half drawn behind the sprite and the front half over it.
 - Tune on `sprite-demo/status.html`.
 
+## Golem
+
+`GolemLayer.tsx` draws every Golem with `golemRenderer.ts` on a field-sized canvas at 1:1, so the sprite can be drawn at a crisp 3x (effects stay on 2px art pixels). The sprite is `src/assets/golem/Golem_Walk.png`: the tiny-rpg Werebear walk cycle recoloured to cool rock greys, mossy vines, a glowing crystal core and crystal tips where the ears were (palette in `.claude/skills/td-sprite/palette.md`, "Stone — Golem"). It climbs out of the ground in a dust cloud (`GOLEM_RISE_MS`), walks with the 8-frame cycle while moving and flips to face its target, lunges into each punch with a four-point flash, a dust ring and flying rock chips, and sinks into a burst of rubble as its core's glow goes out (`GOLEM_CRUMBLE_MS`). Logic in `golem.ts`. Tune on `sprite-demo/golem.html`.
+
+## Mirror Image
+
+Copies are ordinary `Defender` components with a `mirror` prop (`Defender.css`): they slide out of the air mage to their slot over 0.45s (`--mirror-dy`), shimmer pale blue and translucent with no stars, and blink in their last second before they're removed.
+
+## Ice Wall
+
+`IceWallLayer.tsx` draws every Ice Wall on one field canvas with `iceWallRenderer.ts` (2 screen px per art pixel), straight from `entities.iceWalls`: a full-height wall of laid ice blocks rises from the ground in 250ms, cracks spread across it as enemies hack through its `hp` (20 enemy-seconds: one enemy takes 20s, twenty take 1s; it shatters anyway after 30s, the cooldown, so only one is ever up) (few at first, many near the end), ice chips fly off its face while enemies press against it (`pressing`), and when it breaks (`brokenAt`) it flashes and bursts into shards over the crowd behind it for 600ms. Tune on `sprite-demo/icewall.html`.
+
 ## Wind Blade
 
 When a crit executes an enemy (`windBladeExecute` in `airCriticalHitOnHit.ts`), a `wind_blade` skill visual is drawn by `WindBlade.tsx` with `windBladeRenderer.ts` (2 screen px per art pixel, canvas centred on the enemy): a sharp white crescent sweeps across it in 110ms from upper left to lower right, with a pale afterimage, then fades by 380ms flinging off flecks of wind. The cut HP shows as a crit damage number. Tune on `sprite-demo/windblade.html`.

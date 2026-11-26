@@ -28,6 +28,8 @@ import { LIGHTNING_CHARGE_FRACTION } from "./lightningRenderer";
 import ConeEffectComponent from "./ConeEffect";
 import MergeAnimationComponent from "./MergeAnimation";
 import FatalBondsEffect from "./FatalBondsEffect";
+import IceWallLayer from "./IceWallLayer";
+import GolemLayer from "./GolemLayer";
 import EnemyStatusLayer from "./EnemyStatusLayer";
 import { createLevelUpAnimation, createFloatingText, createDamageNumber, grantElementXP } from "../utils/gameLogic";
 import {
@@ -44,6 +46,8 @@ import {
   resetSnowBankTracking,
   processSweeps,
   resetSweepTracking,
+  processIceWalls,
+  processGolems,
   processAoeZones,
   resetAoeZoneTracking,
   processLandMines,
@@ -182,7 +186,12 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       );
 
       // 5. MOVE ENEMIES (including vortex pull effects)
-      const movedEnemies = moveEnemies(enemiesWithUpdatedVortexes, now);
+      // Mirror Image copies leave when their time's up
+      if (state.entities.defenders.some((d) => d.mirror && now >= d.mirror.until)) {
+        state.entities.defenders = state.entities.defenders.filter((d) => !d.mirror || now < d.mirror.until);
+      }
+
+      const movedEnemies = moveEnemies(enemiesWithUpdatedVortexes, now, state.entities.iceWalls);
 
       // Snapshot bonded enemy health before any damage this tick (for Fatal Bonds)
       const bondHealthSnapshot = snapshotBondedHealth(movedEnemies);
@@ -229,6 +238,16 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       state.entities.tornados.push(...globalResults.tornados);
       state.entities.snowBanks.push(...globalResults.snowBanks);
       state.entities.sweeps.push(...globalResults.sweeps);
+      state.entities.iceWalls.push(...globalResults.iceWalls);
+      state.entities.golems.push(...globalResults.golems);
+      // Mirror Image copies split off the air mage (only if there is one, and no copies are up already)
+      if (
+        globalResults.mirrorImages.length > 0 &&
+        state.entities.defenders.some((d) => d.type === "air" && !d.mirror) &&
+        !state.entities.defenders.some((d) => d.mirror)
+      ) {
+        state.entities.defenders = [...state.entities.defenders, ...globalResults.mirrorImages];
+      }
       state.entities.aoeZones.push(...globalResults.aoeZones);
       state.visuals.lightningBolts.push(...globalResults.lightningBolts);
       if (globalResults.attackSpeedBuff) {
@@ -267,6 +286,28 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       );
       state.entities.sweeps = sweepResults.activeSweeps;
       state.visuals.damageNumbers.push(...sweepResults.damageNumbers);
+
+      // 6d3. PROCESS ICE WALLS (wear down, shatter on the crowd behind)
+      const iceWallResults = processIceWalls(
+        state.entities.iceWalls,
+        enemiesAfterDefenderAttacks,
+        state.core.elements,
+        now,
+        state.core.mageProgress
+      );
+      state.entities.iceWalls = iceWallResults.activeWalls;
+      state.visuals.damageNumbers.push(...iceWallResults.damageNumbers);
+
+      // 6d4. PROCESS GOLEMS (walk to the nearest enemy and punch it)
+      const golemResults = processGolems(
+        state.entities.golems,
+        enemiesAfterDefenderAttacks,
+        state.core.elements,
+        now,
+        state.core.mageProgress
+      );
+      state.entities.golems = golemResults.activeGolems;
+      state.visuals.damageNumbers.push(...golemResults.damageNumbers);
 
       // 6e. PROCESS AOE ZONES (blizzard, firestorm — slow + damage enemies in radius)
       const aoeZoneResults = processAoeZones(
@@ -502,6 +543,8 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         state.entities.tornados = [];
         state.entities.snowBanks = [];
         state.entities.sweeps = [];
+        state.entities.iceWalls = [];
+        state.entities.golems = [];
         state.entities.aoeZones = [];
         state.entities.landMines = [];
         resetSnowBankTracking();
@@ -950,6 +993,9 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         {entities.tornados?.map((tornado) => (
           <TornadoEffect key={tornado.id} tornado={tornado} />
         ))}
+
+        {entities.iceWalls.length > 0 && <IceWallLayer walls={entities.iceWalls} />}
+        {entities.golems.length > 0 && <GolemLayer golems={entities.golems} />}
 
         {entities.snowBanks?.map((snowBank) => (
           <SnowBankEffect key={snowBank.id} snowBank={snowBank} />

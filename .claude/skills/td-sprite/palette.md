@@ -110,3 +110,18 @@ When you add a new colour, note the sprite that drove the addition. This is how 
 - Initial palette — extracted from the flower v2 + goblin v1 sessions (2026-07-26).
 - Human skin tones — added for armoured_human_idle (2026-07-26). Palette hexes from pixel-chunky.md's skin/skin-dark suggestions.
 - Whites/greys, ice blues, fire red/orange — added for the skill icons (2026-11-23).
+
+## Stone — Golem (cool rock greys, contrast with the grass)
+
+| Name | Hex | Notes |
+|---|---|---|
+| Rock deepest | `#2a2c34` | Darkest crevices. |
+| Rock dark | `#3a3e48` | Back-of-body shadow. |
+| Rock shadow | `#4a4e58` | Also the boulder/rubble shadow. |
+| Rock low | `#5e6270` | |
+| Rock mid | `#747886` | Primary body fill. |
+| Rock high | `#8c909c` | |
+| Rock light | `#a0a4b0` | Also the boulder/rubble mid. |
+| Rock lightest | `#c8ccd8` | Leading-edge highlights, knuckles. Also boulder light. |
+| Crystal glow | `#b8ff60` | Golem eyes and core: earth magic. |
+

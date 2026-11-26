@@ -106,7 +106,8 @@ Enemies go into `pendingEnemies` with random `spawnTime` delays (0-3s). Moved to
 2. **Slow**: `effectiveSpeed = speed * (1 - slowEffect/100)`
 3. **Vortex pull**: adds directional vector (normalized * pullStrength)
 4. **Final position**: `x -= effectiveSpeed`, `y += vortexPullY`
-5. **Knockback** (overrides all of the above, even freeze): while `currentTime < knockback.until`, `x += knockback.speed` per tick instead of walking, capped at `WIDTH - 20` so enemies stay on the field (and never pulled forwards by the cap). Set by Gust.
+5. **Ice Walls** (`blockAtIceWalls`, `iceWall.ts`): an enemy moving into a standing wall from its right is stopped at the wall's face; enemies already past a wall aren't affected.
+6. **Knockback** (overrides all of the above, even freeze): while `currentTime < knockback.until`, `x += knockback.speed` per tick instead of walking, capped at `WIDTH - 20` so enemies stay on the field (and never pulled forwards by the cap). Set by Gust.
 
 Enemies move left toward the castle (decreasing x).
 
