@@ -94,8 +94,8 @@ budget = WAVE_BASE_HP (50) * 1.365^(level - 1)
 Enemies go into `pendingEnemies` with random `spawnTime` delays (0-3s). Moved to active `enemies` when `now >= spawnTime`.
 
 ### Difficulty progression
-- Waves spawn every 3 seconds (`WAVE_SPAWN_TICKS = 60`)
-- `difficultyLevel` increments as enemies are killed
+- Waves spawn every 4 seconds (`WAVE_SPAWN_TICKS = 4000 / TICK_MS`)
+- `difficultyLevel` is set by the player (+/- in the header)
 - Higher level = exponentially more HP in the budget
 
 ## Enemy Movement (`enemy.ts`)

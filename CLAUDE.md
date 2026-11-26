@@ -18,6 +18,7 @@ A browser-based tower defense idle game with four elemental mages defending a ca
 | UI, layout, HUD, palette, pixel-art scale | [ui-design.md](docs/claude/ui-design.md) |
 | Save/load, adding new state fields | [save-system.md](docs/claude/save-system.md) |
 | Design decisions, scaling, "feel" | [design-philosophy.md](docs/claude/design-philosophy.md) |
+| Changing damage, speed, wave HP or skills (balance) | [balance-baselines.md](docs/claude/balance-baselines.md) |
 
 Each doc lists the source files it covers. If you touched one of those files, check whether the doc needs updating.
 
