@@ -72,7 +72,7 @@ import {
 import { saveGame } from "../utils/saveSystem";
 import { tryUnlockAchievement, checkStateAchievements } from "../utils/achievementUtils";
 import { getAllActiveSkills } from "../utils/skillUtils";
-import { snapshotBondedHealth, processFatalBonds } from "../utils/gameLogic/fatalBonds";
+import { snapshotBondedHealth, processFatalBonds, resetFatalBondsTracking } from "../utils/gameLogic/fatalBonds";
 import { calculateSkillValue } from "../utils/skills";
 import { SKILL_BASE_VALUES } from "../data/allSkills";
 import AchievementPopup from "./AchievementPopup";
@@ -506,6 +506,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         state.entities.landMines = [];
         resetSnowBankTracking();
         resetSweepTracking();
+        resetFatalBondsTracking();
         resetAoeZoneTracking();
         state.entities.spawnedPowerUp = null;
         state.core.activePowerUps = [];

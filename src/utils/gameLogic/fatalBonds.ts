@@ -13,6 +13,20 @@ import type { ElementType } from "../../data/elements";
 import { createDamageNumber } from "./uiUtils";
 import { grantElementXP } from "./mutations";
 import { SKILL_BASE_VALUES } from "../../data/allSkills";
+import { FLUSH_INTERVAL } from "./damageFlush";
+import { GAME_TIMING } from "../../constants/gameTiming";
+
+// Shared damage is batched per enemy into one number every flush interval (like
+// zone damage), or else a bonded enemy in a Firestorm sprays a number every tick.
+const NUMBER_INTERVAL_MS = FLUSH_INTERVAL * GAME_TIMING.TICK_MS;
+const pendingShared = new Map<string, number>(); // enemy id -> shared damage not yet shown
+const lastShown = new Map<string, number>(); // enemy id -> when its last number appeared
+
+/** Call on game reset to prevent stale tracking entries. */
+export const resetFatalBondsTracking = () => {
+  pendingShared.clear();
+  lastShown.clear();
+};
 
 const groupBondedEnemies = (
   enemies: Enemy[]
@@ -83,21 +97,27 @@ export const processFatalBonds = (
       target.health = Math.max(0, target.health - sharedDamage);
       target.bondFlashUntil = currentTime + SKILL_BASE_VALUES.FIRE_FATAL_BONDS_FLASH_DURATION;
       totalBondDamage += sharedDamage;
-
-      damageNumbers.push(
-        createDamageNumber(
-          sharedDamage,
-          target.x + 10,
-          target.y - 10,
-          "fire",
-          currentTime,
-          false
-        )
-      );
+      pendingShared.set(target.id, (pendingShared.get(target.id) ?? 0) + sharedDamage);
     }
 
     if (source) source.bondFlashUntil = currentTime + SKILL_BASE_VALUES.FIRE_FATAL_BONDS_FLASH_DURATION;
   }
+
+  // Show each enemy's batched shared damage once the interval has passed, or
+  // straight away if it just died; forget enemies that are gone.
+  for (const [id, amount] of pendingShared) {
+    const enemy = liveById.get(id);
+    if (!enemy) {
+      pendingShared.delete(id);
+      lastShown.delete(id);
+      continue;
+    }
+    if (enemy.health > 0 && currentTime - (lastShown.get(id) ?? 0) < NUMBER_INTERVAL_MS) continue;
+    damageNumbers.push(createDamageNumber(amount, enemy.x + 10, enemy.y - 10, "fire", currentTime, false));
+    pendingShared.delete(id);
+    lastShown.set(id, currentTime);
+  }
+  for (const id of lastShown.keys()) if (!liveById.has(id)) lastShown.delete(id);
 
   // Grant fire XP for all bond damage dealt
   if (totalBondDamage > 0) {

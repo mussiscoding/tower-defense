@@ -124,6 +124,8 @@ For tornados, AOE zones, snow banks that hit every tick:
 - Creates single batched damage number (prevents visual spam)
 - Grants XP in batches
 
+Fatal Bonds shared damage (`fatalBonds.ts`) is batched the same way, per enemy rather than per zone: a bonded enemy shows at most one combined number per 250ms (or straight away when it dies), since the source can be in a zone that damages it every tick. Anything that deals damage every tick needs batching like this, or it sprays a number per tick.
+
 ## Damage Reference Table (Fire Mage, base 9)
 
 Star scaling is the dominant force. **Consult this table when doing any damage math for skills, upgrades, or balancing.**
