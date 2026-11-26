@@ -135,6 +135,7 @@ export const allUpgrades: UpgradeShopItem[] = [
     cost: 3000000,
     prerequisiteSkill: "ice_permafrost",
     costScalingFactor: 1024,
+    unit: "s",
     descriptionSuffix: " freeze duration",
     maxPurchases: 4,
   }),
@@ -167,6 +168,7 @@ export const allUpgrades: UpgradeShopItem[] = [
     cost: 1000000000, // 1B
     prerequisiteSkill: "ice_snow_bank",
     costScalingFactor: 500, // 1B, 500B
+    unit: "s",
     descriptionSuffix: " duration",
     maxPurchases: 2,
   }),
