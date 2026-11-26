@@ -30,17 +30,18 @@ const groupBondedEnemies = (
   return groups;
 };
 
+export type BondSnapshot = Map<string, { health: number; bondGroupId: string }>;
+
 /**
  * Snapshot the health of all bonded enemies at the start of the tick.
- * Returns a map of enemyId -> health.
  */
 export const snapshotBondedHealth = (
   enemies: Enemy[]
-): Map<string, number> => {
-  const snapshot = new Map<string, number>();
+): BondSnapshot => {
+  const snapshot: BondSnapshot = new Map();
   for (const enemy of enemies) {
     if (enemy.bondGroupId && enemy.health > 0) {
-      snapshot.set(enemy.id, enemy.health);
+      snapshot.set(enemy.id, { health: enemy.health, bondGroupId: enemy.bondGroupId });
     }
   }
   return snapshot;
@@ -52,7 +53,7 @@ export const snapshotBondedHealth = (
  */
 export const processFatalBonds = (
   enemies: Enemy[],
-  healthSnapshot: Map<string, number>,
+  healthSnapshot: BondSnapshot,
   currentTime: number,
   elements: Record<ElementType, ElementData>,
   mageProgress?: Record<ElementType, MageProgress>,
@@ -61,41 +62,41 @@ export const processFatalBonds = (
   const bondGroups = groupBondedEnemies(enemies);
   let totalBondDamage = 0;
 
-  for (const [, group] of bondGroups) {
-    if (group.length < 2) continue;
+  const liveById = new Map(enemies.map((e) => [e.id, e]));
 
-    for (const source of group) {
-      const previousHealth = healthSnapshot.get(source.id);
-      if (previousHealth === undefined) continue;
+  for (const [sourceId, { health: previousHealth, bondGroupId }] of healthSnapshot) {
+    const group = bondGroups.get(bondGroupId);
+    if (!group) continue;
 
-      const damageTaken = previousHealth - source.health;
-      if (damageTaken <= 0) continue;
+    // Arrow kills are removed from the list mid-tick, so a missing source died this tick
+    const source = liveById.get(sourceId);
+    const damageTaken = previousHealth - (source?.health ?? 0);
+    if (damageTaken <= 0) continue;
 
-      const sharedDamage = Math.floor(damageTaken * SKILL_BASE_VALUES.FIRE_FATAL_BONDS_SHARE_PERCENT);
-      if (sharedDamage <= 0) continue;
+    const sharedDamage = Math.floor(damageTaken * SKILL_BASE_VALUES.FIRE_FATAL_BONDS_SHARE_PERCENT);
+    if (sharedDamage <= 0) continue;
 
-      for (const target of group) {
-        if (target.id === source.id) continue;
-        if (target.health <= 0) continue;
+    for (const target of group) {
+      if (target.id === sourceId) continue;
+      if (target.health <= 0) continue;
 
-        target.health = Math.max(0, target.health - sharedDamage);
-        target.bondFlashUntil = currentTime + SKILL_BASE_VALUES.FIRE_FATAL_BONDS_FLASH_DURATION;
-        totalBondDamage += sharedDamage;
+      target.health = Math.max(0, target.health - sharedDamage);
+      target.bondFlashUntil = currentTime + SKILL_BASE_VALUES.FIRE_FATAL_BONDS_FLASH_DURATION;
+      totalBondDamage += sharedDamage;
 
-        damageNumbers.push(
-          createDamageNumber(
-            sharedDamage,
-            target.x + 10,
-            target.y - 10,
-            "fire",
-            currentTime,
-            false
-          )
-        );
-      }
-
-      source.bondFlashUntil = currentTime + SKILL_BASE_VALUES.FIRE_FATAL_BONDS_FLASH_DURATION;
+      damageNumbers.push(
+        createDamageNumber(
+          sharedDamage,
+          target.x + 10,
+          target.y - 10,
+          "fire",
+          currentTime,
+          false
+        )
+      );
     }
+
+    if (source) source.bondFlashUntil = currentTime + SKILL_BASE_VALUES.FIRE_FATAL_BONDS_FLASH_DURATION;
   }
 
   // Grant fire XP for all bond damage dealt
