@@ -4,7 +4,6 @@ import { calculateSkillValue } from "../../utils/skills";
 import { createSkillVisual } from "../../utils/gameLogic/arrow";
 import { GAME_DIMENSIONS, MAGE_Y } from "../../constants/gameDimensions";
 import { MAGE_BODY } from "../../constants/mageLayout";
-import { SNOW_TRAIL_MS } from "../../components/skillVisuals/snowballRenderer";
 
 // The ice mage throws a snowball towards the busiest part of the field. It
 // starts small and grows as it rolls, slowing and hurting everything it rolls
@@ -44,7 +43,7 @@ export const iceSnowballGlobalCast = (context: SkillContext) => {
   context.skillVisuals.push(
     createSkillVisual(GAME_DIMENSIONS.WIDTH / 2, startY, endRadius, now, {
       style: "snowball",
-      duration: duration + SNOW_TRAIL_MS, // the last of the trail fades after it's gone
+      duration: duration + SKILL_BASE_VALUES.ICE_SNOWBALL_TRAIL_MS, // the last of the trail fades after it's gone
       lane,
     }),
   );

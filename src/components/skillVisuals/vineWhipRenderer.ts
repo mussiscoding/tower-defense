@@ -6,7 +6,6 @@ import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 export const VINE_PX = 2;
 export const VINE_W = GAME_DIMENSIONS.WIDTH / VINE_PX;
 export const VINE_H = GAME_DIMENSIONS.HEIGHT / VINE_PX;
-export const VINE_DURATION = 750;
 
 const EXTEND_MS = 140;
 const RETRACT_START = 480;
@@ -58,12 +57,12 @@ export function createVineWhipRenderer(visual: SkillVisual) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     ctx.clearRect(0, 0, VINE_W, VINE_H);
-    if (t < 0 || t > VINE_DURATION) return;
+    if (t < 0 || t > visual.duration) return;
 
     let tip: number;
     if (t < EXTEND_MS) tip = length * (1 - (1 - t / EXTEND_MS) ** 3);
     else if (t < RETRACT_START) tip = length;
-    else tip = length * (1 - ((t - RETRACT_START) / (VINE_DURATION - RETRACT_START)) ** 2);
+    else tip = length * (1 - ((t - RETRACT_START) / (visual.duration - RETRACT_START)) ** 2);
 
     // Whip ripple travelling outward, dying away; the root stays anchored.
     const amp = 6 * Math.max(0, 1 - t / RETRACT_START);
@@ -76,7 +75,7 @@ export function createVineWhipRenderer(visual: SkillVisual) {
     };
 
     // Torn earth along the vine's path, fading as the vine retracts.
-    ctx.globalAlpha = Math.min(1, 1.6 - t / VINE_DURATION);
+    ctx.globalAlpha = Math.min(1, 1.6 - t / visual.duration);
     for (let s = 3; s < Math.min(tip, length); s += 1) {
       const j = crack[Math.floor(s)];
       const off = half(s) + 3 + j;

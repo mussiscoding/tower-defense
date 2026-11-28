@@ -88,6 +88,16 @@ export const allUpgrades: UpgradeShopItem[] = [
     maxPurchases: 5,
   }),
   createUpgrade({
+    id: "fire_phoenix_souls_upgrade",
+    name: "Phoenix Hunger",
+    upgradeAmount: -8,
+    cost: 50000000000000000, // 50Q
+    prerequisiteSkill: "fire_phoenix",
+    costScalingFactor: 1024,
+    description: "8 fewer souls to hatch the phoenix",
+    maxPurchases: 3,
+  }),
+  createUpgrade({
     id: "fire_chain_split_upgrade",
     name: "Chain Split",
     upgradeAmount: 1,

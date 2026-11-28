@@ -1,6 +1,7 @@
 import type { SkillVisual } from "../../types/GameState";
+import { SKILL_BASE_VALUES } from "../../data/allSkills";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
-import { sweepFrontX, sweepLaneAt } from "../../utils/gameLogic/sweepFront";
+import { sweepFront, sweepLaneAt } from "../../utils/gameLogic/sweepFront";
 
 // Pixel-art Snowball: thrown from the ice mage, it grows as it rolls to the
 // forest edge, leaving a short streak of packed snow just behind it and
@@ -10,7 +11,7 @@ export const SNOW_PX = 2;
 export const SNOW_W = GAME_DIMENSIONS.WIDTH / SNOW_PX;
 export const SNOW_H = GAME_DIMENSIONS.HEIGHT / SNOW_PX;
 
-export const SNOW_TRAIL_MS = 300; // how long a stretch of track lingers after the ball passes
+const TRAIL_MS = SKILL_BASE_VALUES.ICE_SNOWBALL_TRAIL_MS;
 const OUTLINE = "#22306a";
 const SNOW = { light: "#ffffff", mid: "#f4f4f8", shade: "#dceaf8", deep: "#bfe0ff", rim: "#6fa8e8" };
 
@@ -20,7 +21,7 @@ const rnd = (a: number, b: number) => {
 };
 
 export function createSnowballRenderer(visual: SkillVisual) {
-  const roll = visual.duration - SNOW_TRAIL_MS;
+  const roll = visual.duration - TRAIL_MS;
   const lane = visual.lane ?? { y: visual.centerY, radius: visual.radius };
   const start = GAME_DIMENSIONS.CASTLE_WIDTH / SNOW_PX;
   const span = (GAME_DIMENSIONS.WIDTH - GAME_DIMENSIONS.CASTLE_WIDTH) / SNOW_PX;
@@ -30,7 +31,7 @@ export function createSnowballRenderer(visual: SkillVisual) {
     ctx.clearRect(0, 0, SNOW_W, SNOW_H);
     if (t < 0 || t > visual.duration) return;
     const p = Math.min(1, t / roll);
-    const bx = sweepFrontX(visual.startTime, roll, now) / SNOW_PX;
+    const bx = sweepFront(visual.startTime, roll, now) / SNOW_PX;
     const ball = sweepLaneAt(lane, p);
     const by = ball.y / SNOW_PX;
     const r = Math.max(3, ball.radius / SNOW_PX);
@@ -39,7 +40,7 @@ export function createSnowballRenderer(visual: SkillVisual) {
     for (let x = Math.floor(start); x < Math.min(bx, SNOW_W); x++) {
       const px = (x - start) / span;
       const age = t - px * roll;
-      const a = Math.max(0, 1 - age / SNOW_TRAIL_MS);
+      const a = Math.max(0, 1 - age / TRAIL_MS);
       if (a <= 0) continue;
       const here = sweepLaneAt(lane, px);
       const cy = here.y / SNOW_PX;

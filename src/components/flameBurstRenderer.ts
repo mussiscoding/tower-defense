@@ -4,7 +4,6 @@ import type { ConeEffect } from "../types/GameState";
 // then cooling and guttering out. Drawn at 2 screen px per art pixel on a
 // square canvas centred on the cone's origin.
 export const FLAME_PX = 2;
-export const FLAME_DURATION = 550;
 const PAD = 8; // art px of room for tongues and embers past the cone's edge
 
 const FRONT_MS = 120; // flame front reaches full range
@@ -47,10 +46,10 @@ export function createFlameBurstRenderer(effect: ConeEffect) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     ctx.clearRect(0, 0, size, size);
-    if (t < 0 || t > FLAME_DURATION) return;
+    if (t < 0 || t > effect.duration) return;
 
     const front = range * (1 - (1 - Math.min(1, t / FRONT_MS)) ** 3);
-    const cool = Math.max(0, (t - COOL_START) / (FLAME_DURATION - COOL_START));
+    const cool = Math.max(0, (t - COOL_START) / (effect.duration - COOL_START));
     const tick = Math.floor(t / 45); // flicker rate
 
     for (let y = 0; y < size; y++) {

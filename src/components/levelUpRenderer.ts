@@ -7,7 +7,6 @@ import type { ElementType } from "../data/elements";
 export const LEVEL_PX = 2;
 export const LEVEL_W = 40;
 export const LEVEL_H = 64;
-export const LEVEL_DURATION = 1500;
 const CX = LEVEL_W / 2;
 const FEET = LEVEL_H - 14; // art row of the mage's feet
 

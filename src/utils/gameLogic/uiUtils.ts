@@ -1,3 +1,4 @@
+import { GAME_TIMING } from "../../constants/gameTiming";
 import type {
   FloatingText,
   LevelUpAnimation,
@@ -8,7 +9,6 @@ import type {
 } from "../../types/GameState";
 import type { ElementType } from "../../data/elements";
 import { GAME_MECHANICS } from "../../constants/gameDimensions";
-import { LEVEL_DURATION } from "../../components/levelUpRenderer";
 
 export const generateFloatingTextId = (): string => {
   return `floating_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -53,7 +53,7 @@ export const createLevelUpAnimation = (
     x,
     y,
     startTime: currentTime,
-    duration: LEVEL_DURATION,
+    duration: GAME_TIMING.LEVEL_UP_MS,
   };
 };
 

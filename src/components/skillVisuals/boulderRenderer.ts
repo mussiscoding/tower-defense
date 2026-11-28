@@ -1,6 +1,6 @@
 import type { SkillVisual } from "../../types/GameState";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
-import { sweepFrontX } from "../../utils/gameLogic/sweepFront";
+import { sweepFront } from "../../utils/gameLogic/sweepFront";
 
 // Pixel-art Rolling Boulder: a grey boulder rolls from the castle along its
 // lane, leaving a churned brown path with tread ruts either side that fades out
@@ -34,7 +34,7 @@ export function createBoulderRenderer(visual: SkillVisual) {
     const t = now - visual.startTime;
     ctx.clearRect(0, 0, BOULDER_W, BOULDER_H);
     if (t < 0 || t > visual.duration) return;
-    const bx = sweepFrontX(visual.startTime, roll, now) / BOULDER_PX;
+    const bx = sweepFront(visual.startTime, roll, now) / BOULDER_PX;
     const gone = t > roll;
 
     // The churned path and its ruts, each stretch fading once the boulder has passed it.

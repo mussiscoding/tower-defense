@@ -1,3 +1,4 @@
+import type { SweepDirection } from "../utils/gameLogic/sweepFront";
 import type { ElementType } from "../data/elements";
 
 // Sliding-window armor tiers, plus specials.
@@ -283,6 +284,7 @@ export interface SweepData {
   pushDistance?: number; // px shoved back (Gust)
   stunMs?: number; // stun (Rolling Boulder)
   slow?: { effect: number; ms: number }; // % slow and how long (Snowball)
+  direction?: SweepDirection; // default "right", from the castle; "down"/"up" cross the field vertically (Phoenix)
 }
 
 export interface IceWallData {
@@ -309,6 +311,16 @@ export interface GolemData {
   punchTargetY?: number;
   crumbleAt?: number;
   damage: number;
+}
+
+export interface PhoenixData {
+  side: "top" | "bottom"; // which edge of the field the egg sits on (middle of it)
+  souls: number; // souls the egg has taken in
+  soulsNeeded: number;
+  incoming: { fromX: number; fromY: number; startTime: number }[]; // souls flying to the egg
+  hatchAt?: number; // the egg cracking open
+  flightStart?: number; // the phoenix sweeping across the field
+  rebornAt?: number; // ash settling into a new egg on the other side
 }
 
 export interface SnowBankData {

@@ -57,7 +57,8 @@ export { processSnowBanks, getSnowBankYExtent, resetSnowBankTracking } from "./s
 export { processSweeps, resetSweepTracking } from "./sweep";
 export { processIceWalls } from "./iceWall";
 export { processGolems } from "./golem";
-export { sweepFrontX, sweepLaneAt } from "./sweepFront";
+export { processPhoenix } from "./phoenix";
+export { sweepFront, sweepLaneAt } from "./sweepFront";
 
 // AOE Zones (blizzard, firestorm, etc.)
 export { processAoeZones, resetAoeZoneTracking } from "./aoeZone";

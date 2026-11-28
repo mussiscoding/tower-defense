@@ -24,12 +24,12 @@ import SnowBankEffect from "./SnowBankEffect";
 import LandMineEffect from "./LandMineEffect";
 import FlowerEffect from "./FlowerEffect";
 import LightningBoltEffect from "./LightningBoltEffect";
-import { LIGHTNING_CHARGE_FRACTION } from "./lightningRenderer";
 import ConeEffectComponent from "./ConeEffect";
 import MergeAnimationComponent from "./MergeAnimation";
 import FatalBondsEffect from "./FatalBondsEffect";
 import IceWallLayer from "./IceWallLayer";
 import GolemLayer from "./GolemLayer";
+import PhoenixLayer from "./PhoenixLayer";
 import EnemyStatusLayer from "./EnemyStatusLayer";
 import { createLevelUpAnimation, createFloatingText, createDamageNumber, grantElementXP } from "../utils/gameLogic";
 import {
@@ -48,6 +48,7 @@ import {
   resetSweepTracking,
   processIceWalls,
   processGolems,
+  processPhoenix,
   processAoeZones,
   resetAoeZoneTracking,
   processLandMines,
@@ -276,7 +277,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       state.entities.snowBanks = snowBankResults.activeSnowBanks;
       state.visuals.damageNumbers.push(...snowBankResults.damageNumbers);
 
-      // 6d2. PROCESS SWEEPS (Gust, Rolling Boulder: a front crossing the field)
+      // 6d2. PROCESS SWEEPS (Gust, Rolling Boulder, Snowball, Phoenix: a front crossing the field)
       const sweepResults = processSweeps(
         state.entities.sweeps,
         enemiesAfterDefenderAttacks,
@@ -518,6 +519,19 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         });
       }
 
+      // Phoenix: every kill this tick (arrows, which leave the list as they die, and
+      // anything else that hit 0 HP) sends its soul to the egg; a hatch sweeps the field.
+      const killsThisTick = [...killedEnemies.map((k) => k.enemy), ...enemiesAfterArrowImpacts.filter((e) => e.health <= 0)];
+      const phoenixResult = processPhoenix(
+        state.entities.phoenix,
+        state.core.purchases,
+        state.core.elements,
+        killsThisTick.map((e) => ({ x: e.x + 10, y: e.y + 15 })),
+        now
+      );
+      state.entities.phoenix = phoenixResult.phoenix;
+      state.entities.sweeps.push(...phoenixResult.sweeps);
+
       // 9. REMOVE DEAD ENEMIES (after arrow impacts) + ADD SLIME CHILDREN
       const finalEnemies = [
         ...removeDeadEnemies(enemiesAfterArrowImpacts),
@@ -545,6 +559,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         state.entities.sweeps = [];
         state.entities.iceWalls = [];
         state.entities.golems = [];
+        state.entities.phoenix = null;
         state.entities.aoeZones = [];
         state.entities.landMines = [];
         resetSnowBankTracking();
@@ -627,7 +642,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         for (const bolt of visuals.lightningBolts) {
           if (bolt.pendingDamage && !bolt.damageDealt) {
             const elapsed = now - bolt.startTime;
-            if (elapsed >= bolt.duration * LIGHTNING_CHARGE_FRACTION) {
+            if (elapsed >= bolt.duration * SKILL_BASE_VALUES.FIRE_LIGHTNING_CHARGE_FRACTION) {
               bolt.damageDealt = true;
               const target = state.entities.enemies.find(
                 (e) => e.id === bolt.pendingDamage!.targetId && e.health > 0
@@ -996,6 +1011,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
 
         {entities.iceWalls.length > 0 && <IceWallLayer walls={entities.iceWalls} />}
         {entities.golems.length > 0 && <GolemLayer golems={entities.golems} />}
+        {entities.phoenix && <PhoenixLayer phoenix={entities.phoenix} />}
 
         {entities.snowBanks?.map((snowBank) => (
           <SnowBankEffect key={snowBank.id} snowBank={snowBank} />

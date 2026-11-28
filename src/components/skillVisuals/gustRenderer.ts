@@ -1,6 +1,6 @@
 import type { SkillVisual } from "../../types/GameState";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
-import { sweepFrontX } from "../../utils/gameLogic/sweepFront";
+import { sweepFront } from "../../utils/gameLogic/sweepFront";
 
 // Pixel-art Gust: a ragged, curling wall of wind sweeps from the castle to the
 // forest edge, wind streaks trailing behind it and leaves and dust tumbling
@@ -34,7 +34,7 @@ export function createGustRenderer(visual: SkillVisual) {
     const t = now - visual.startTime;
     ctx.clearRect(0, 0, GUST_W, GUST_H);
     if (t < 0 || t > visual.duration) return;
-    const front = sweepFrontX(visual.startTime, sweep, now) / GUST_PX;
+    const front = sweepFront(visual.startTime, sweep, now) / GUST_PX;
     const after = Math.max(0, t - sweep); // time since the front reached the edge
     const fade = after > 0 ? 1 - after / TRAIL_MS : 1;
 

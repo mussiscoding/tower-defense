@@ -1,15 +1,12 @@
 import type { SkillVisual } from "../../types/GameState";
+import { SKILL_BASE_VALUES } from "../../data/allSkills";
 
 // Pixel-art Ring of Fire: an ember mark glows on the ground, then rings of
 // flame bop outwards one after another, each flaring, licking up and dying to
 // embers. 2 screen px per art pixel, canvas centred on the cast. Stateless:
 // everything comes from the time and the visual's id.
 export const RING_PX = 2;
-
-// Timing, shared with the cast so each ring's damage lands as it bops.
-export const RING_OF_FIRE_WINDUP_MS = 350;
-export const RING_OF_FIRE_BEAT_MS = 180;
-export const RING_OF_FIRE_RING_MS = 320; // how long each ring's flames linger
+const { FIRE_RING_OF_FIRE_WINDUP_MS: WINDUP_MS, FIRE_RING_OF_FIRE_BEAT_MS: BEAT_MS, FIRE_RING_OF_FIRE_RING_MS: RING_MS } = SKILL_BASE_VALUES;
 const PAD = 10; // room for flame tongues above the outer ring
 
 const RAMP = ["#5a120c", "#d83a1a", "#ff8a1a", "#ffcc00", "#ffe680"];
@@ -40,8 +37,8 @@ export function createRingOfFireRenderer(visual: SkillVisual) {
     if (t < 0) return;
 
     // Wind-up: an ember mark swelling and pulsing on the ground.
-    if (t < RING_OF_FIRE_WINDUP_MS + 80) {
-      const p = Math.min(1, t / RING_OF_FIRE_WINDUP_MS);
+    if (t < WINDUP_MS + 80) {
+      const p = Math.min(1, t / WINDUP_MS);
       const r = 1 + p * 3;
       const pulse = Math.floor(t / 70) % 2;
       for (let dy = -5; dy <= 5; dy++) {
@@ -62,9 +59,9 @@ export function createRingOfFireRenderer(visual: SkillVisual) {
     }
 
     for (let i = 0; i < rings; i++) {
-      const age = t - RING_OF_FIRE_WINDUP_MS - i * RING_OF_FIRE_BEAT_MS;
-      if (age < 0 || age > RING_OF_FIRE_RING_MS) continue;
-      const f = age / RING_OF_FIRE_RING_MS;
+      const age = t - WINDUP_MS - i * BEAT_MS;
+      if (age < 0 || age > RING_MS) continue;
+      const f = age / RING_MS;
       const inner = i * band;
       const outer = (i + 1) * band;
       const mid = (inner + outer) / 2;

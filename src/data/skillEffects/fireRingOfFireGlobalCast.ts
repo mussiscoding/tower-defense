@@ -3,11 +3,6 @@ import { SKILL_BASE_VALUES } from "../allSkills";
 import { createSkillVisual } from "../../utils/gameLogic/arrow";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 import { calculateSkillValue } from "../../utils/skills";
-import {
-  RING_OF_FIRE_BEAT_MS,
-  RING_OF_FIRE_RING_MS,
-  RING_OF_FIRE_WINDUP_MS,
-} from "../../components/skillVisuals/ringOfFireRenderer";
 
 // A wind-up (an ember mark glowing on the ground), then rings of flame bop
 // outwards one after another, each hitting the enemies in its band once.
@@ -49,7 +44,7 @@ export const fireRingOfFireGlobalCast = (context: SkillContext) => {
       // Bands overlap a little so an enemy walking inwards between beats isn't missed.
       innerRadius: Math.max(0, i * width - 6),
       radius: (i + 1) * width,
-      startTime: now + RING_OF_FIRE_WINDUP_MS + i * RING_OF_FIRE_BEAT_MS,
+      startTime: now + SKILL_BASE_VALUES.FIRE_RING_OF_FIRE_WINDUP_MS + i * SKILL_BASE_VALUES.FIRE_RING_OF_FIRE_BEAT_MS,
       duration: 100,
       slowEffect: 0,
       damagePerTick: damage,
@@ -62,7 +57,7 @@ export const fireRingOfFireGlobalCast = (context: SkillContext) => {
   context.skillVisuals.push(
     createSkillVisual(x, y, reach, now, {
       style: "ring_of_fire",
-      duration: RING_OF_FIRE_WINDUP_MS + (rings - 1) * RING_OF_FIRE_BEAT_MS + RING_OF_FIRE_RING_MS,
+      duration: SKILL_BASE_VALUES.FIRE_RING_OF_FIRE_WINDUP_MS + (rings - 1) * SKILL_BASE_VALUES.FIRE_RING_OF_FIRE_BEAT_MS + SKILL_BASE_VALUES.FIRE_RING_OF_FIRE_RING_MS,
       width,
     }),
   );

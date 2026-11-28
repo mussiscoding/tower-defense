@@ -63,7 +63,7 @@ A huge boulder rolls from the wall across the field, damaging and **stunning** w
 A dragon flies out on a wandering, non-linear path from left to right, breathing fire down on individual enemies as it goes. Another ally like the Golem.
 - Considered instead: a Dragon Slave style wave (Lina, Dota 2) — a line of dragon fire scorching everything in its path. Dropped: too close in shape to Snowball.
 
-### Fire — Phoenix (egg cycle)
+### Fire — Phoenix (built: fire L85)
 A phoenix egg sits at the side of the field. As fire gets kills, little flames (souls) fly from the dead enemies to the egg. It grows, cracks and hatches; the phoenix swoops over the entire map damaging everything, then turns to ash and becomes an egg on the **opposite** side of the field, and the cycle repeats.
 - Charged by kills rather than a timer: a visible build-up the player can watch.
 - Strong capstone candidate.

@@ -2,6 +2,7 @@ const TICK_MS = 50; // Base game tick
 
 export const GAME_TIMING = {
   TICK_MS,
+  LEVEL_UP_MS: 1500, // the level-up column and stars at a mage's feet
   TICKS_PER_SECOND: 1000 / TICK_MS,
 
   // Frequencies (in ticks)

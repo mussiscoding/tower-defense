@@ -21,14 +21,6 @@
   image-rendering: pixelated;
 }
 
-.splash-flame-column {
-  position: absolute;
-  pointer-events: none;
-  z-index: 15;
-  image-rendering: pixelated;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 0 6px rgba(255, 140, 40, 0.7));
-}
 
 .splash-earthquake-overlay {
   position: absolute;

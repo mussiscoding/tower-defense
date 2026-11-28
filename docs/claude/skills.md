@@ -117,11 +117,15 @@ Ground effects deal damage through `AoeZoneData` (`aoeZone.ts`), which damages e
 
 ## Sweeps: a front crossing the field
 
-Skills where something travels from the castle wall to the far edge and hits each enemy as it arrives (Gust, Rolling Boulder, Snowball) push a `SweepData` to `context.sweeps`; `sweep.ts` processes them all. A sweep has a damage, an optional `lane` (a horizontal band, which can drift and grow towards `endY`/`endRadius` as it crosses; none = the whole field) and optional effects (`pushDistance` knockback, `stunMs` stun, `slow`). Its renderer should place the front with `sweepFrontX` (`sweepFront.ts`), the same function the logic uses, so the visual and the hits stay in step. For a new sweeping skill, add an effect field here rather than a new entity type.
+Skills where something travels across the field and hits each enemy as it arrives (Gust, Rolling Boulder, Snowball, Phoenix) push a `SweepData` to `context.sweeps`; `sweep.ts` processes them all. A sweep has a damage, an optional `lane` (a horizontal band, which can drift and grow towards `endY`/`endRadius` as it crosses; none = the whole field) and optional effects (`pushDistance` knockback, `stunMs` stun, `slow`). A `lane` only works on horizontal sweeps (it's a horizontal band). `direction` sets which way it travels: `"right"` (the default, from the castle wall, like every mage skill), `"left"`, or `"down"`/`"up"` across the whole field vertically (Phoenix), where it hits enemies as a horizontal line passes them. Its renderer should place the front with `sweepFront` (`sweepFront.ts`), the same function the logic uses, so the visual and the hits stay in step. For a new sweeping skill, add an effect field here rather than a new entity type.
 
 ## Mirror Image copies
 
 Mirror Image adds temporary air mages to `entities.defenders`, marked with `Defender.mirror` (`until`, `fromY`). They're full mages: per-mage skills (Flurry, Madness charges, per-mage actives) work on them unchanged, while global spells still fire once. GameArea removes them at `until`; `saveGame` never saves them (the loader would treat them as duplicate mages and refund their hire cost). Code that looks up "the" mage of an element should find the original, which is always first in the list.
+
+## Phoenix
+
+A passive with no cooldown: `processPhoenix` (`phoenix.ts`, called after arrow kills in GameArea) keeps `entities.phoenix` (one egg, not saved: it restarts empty on load). Every kill sends a soul to the egg, whatever made it (GameArea gathers each tick's arrow kills plus anything else that reached 0 HP, just before dead enemies are removed), but only while there's an egg: kills from the hatch until the new egg has formed (including the phoenix's own swoop) are lost, on purpose, so it never feeds itself. Castle death clears it like the other skill entities. Kills don't record which element made them, so "fire kills only" would need enemies tagging with their last hit. At `soulsNeeded` it hatches and pushes a full-field sweep starting after the hatch; when the flight ends the egg is reborn on the opposite side. The egg sits at the top or bottom middle of the field and the phoenix dives down or up it: deliberately unlike the mage skills, which all sweep left to right. Its timings (`FIRE_PHOENIX_*_MS`) are skill data, read by both the logic and the renderer.
 
 ## Renamed skills
 
@@ -181,7 +185,7 @@ calculateSkillValue(baseValue, upgradeId, purchases, maxValue?)
    - Set `priority` if it's an active skill competing with others
 4. **Add upgrade** (if needed) in `upgrades.ts` with matching `prerequisiteSkill`
 5. **Audit every damage path for XP** — if the skill deals damage in a new way (zone, direct mutation, delayed), every code path where that damage is applied must also grant XP via `grantElementXP()` or the damage flush system. Check: arrow hits, splash kills, zone ticks, detonations, on-death effects. This is the most commonly missed step.
-6. **Test the visual feedback** — can the player see and feel the skill firing?
+6. **Test the visual feedback** — can the player see and feel the skill firing? Put every timing the logic needs (wind-up to damage, gaps, travel, visual length) in `SKILL_BASE_VALUES` and have the renderer read it; never import from a renderer (see "Timings" in visual-effects.md).
 7. **Draw an icon** — add an 11x11 pixel map for the skill id to `.claude/skills/td-sprite/scripts/skill_icons.py` and run it. `SkillsRow.tsx` picks up `src/assets/skill-icons/<skill id>.svg` automatically; without one, the tile shows `icon` (the slot number).
 
 ## Don't Do This

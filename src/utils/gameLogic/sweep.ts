@@ -4,7 +4,7 @@ import type { ElementData, MageProgress } from "../../types/GameState";
 import { GAME_TIMING } from "../../constants/gameTiming";
 import { createDamageNumber } from "./uiUtils";
 import { grantElementXP } from "./mutations";
-import { sweepFrontX, sweepLaneAt } from "./sweepFront";
+import { isVerticalSweep, sweepFront, sweepLaneAt } from "./sweepFront";
 
 // How long a shove lasts; the push distance is spread over it.
 export const SWEEP_PUSH_MS = 250;
@@ -18,7 +18,7 @@ export const resetSweepTracking = () => {
 };
 
 /**
- * Move each sweep's front across the field (Gust, Rolling Boulder, Snowball): every enemy
+ * Move each sweep's front across the field (Gust, Rolling Boulder, Snowball, Phoenix): every enemy
  * it reaches — within its lane, if it has one — takes its damage once and gets
  * its effects. Mutates enemies.
  */
@@ -44,10 +44,14 @@ export const processSweeps = (
     if (!hit) sweepHits.set(sweep.id, (hit = new Set()));
     const lane = sweep.lane && sweepLaneAt(sweep.lane, (currentTime - sweep.startTime) / sweep.duration);
     // A lane's leading edge is its radius ahead of the centre.
-    const front = sweepFrontX(sweep.startTime, sweep.duration, currentTime) + (lane?.radius ?? 0);
+    const direction = sweep.direction ?? "right";
+    const vertical = isVerticalSweep(direction);
+    const dir = direction === "left" || direction === "up" ? -1 : 1;
+    const front = sweepFront(sweep.startTime, sweep.duration, currentTime, direction) + dir * (lane?.radius ?? 0);
 
     for (const enemy of enemies) {
-      if (enemy.health <= 0 || hit.has(enemy.id) || enemy.x + 10 > front) continue;
+      const pos = vertical ? enemy.y + 15 : enemy.x + 10;
+      if (enemy.health <= 0 || hit.has(enemy.id) || (pos - front) * dir > 0) continue;
       if (lane && Math.abs(enemy.y + 15 - lane.y) > lane.radius) continue;
       hit.add(enemy.id);
       enemy.health = Math.max(0, enemy.health - sweep.damage);

@@ -50,12 +50,18 @@ export const SKILL_BASE_VALUES = {
   FIRE_RING_OF_FIRE_RINGS: 3,
   FIRE_RING_OF_FIRE_WIDTH: 28, // px per ring
   FIRE_RING_OF_FIRE_DAMAGE_MULT: 1, // x fire damage, per ring hit
+  FIRE_RING_OF_FIRE_WINDUP_MS: 350, // cast to the first ring's damage
+  FIRE_RING_OF_FIRE_BEAT_MS: 180, // between rings
+  FIRE_RING_OF_FIRE_RING_MS: 320, // how long each ring's flames linger
   FIRE_FLAME_BURST_RANGE: 80,
+  FIRE_FLAME_BURST_MS: 550, // the burst of flame
   FIRE_FLAME_BURST_CHANCE: 0.25,
   FIRE_LIGHTNING_BOLT_COOLDOWN: 10000,
+  FIRE_LIGHTNING_CHARGE_FRACTION: 0.75, // of the bolt's duration spent charging; damage lands when it ends
   ICE_SLOW_EFFECT: 5,
   EARTH_SPLASH_DAMAGE: 20,
   EARTH_SPLASH_RADIUS: 20,
+  EARTH_SPLASH_VISUAL_MS: 450, // the rubble burst
   AIR_BURST_SHOTS: 2,
   AIR_BURST_COOLDOWN: 8000,
   AIR_CRITICAL_HIT_MULTIPLIER: 1.5,
@@ -67,6 +73,7 @@ export const SKILL_BASE_VALUES = {
   VORTEX_DURATION: 1000,
   VORTEX_COOLDOWN: 20000,
   EARTH_FISSURE_HITS: 10,
+  EARTH_VINE_WHIP_MS: 750, // the lash out and back
   EARTH_FISSURE_BAND: 30, // +/- pixels from defender Y
   EARTH_EARTHQUAKE_COOLDOWN: 90000,
   AIR_DOUBLE_SPEED_MULTIPLIER: 2,
@@ -129,11 +136,18 @@ export const SKILL_BASE_VALUES = {
   ICE_SNOWBALL_DAMAGE_MULT: 2, // x ice damage, once per enemy
   ICE_SNOWBALL_SLOW: 50, // %
   ICE_SNOWBALL_SLOW_MS: 3000,
+  ICE_SNOWBALL_TRAIL_MS: 300, // the trail fades after the ball has passed
   ICE_WALL_COOLDOWN: 30000,
   ICE_WALL_HOLD: 20000, // enemy-ms: 1 enemy pressing breaks it in 20s, 20 enemies in 1s
   ICE_WALL_MAX_LIFE: 30000, // = the cooldown, so there's only ever one wall up
   ICE_WALL_SHATTER_MULT: 2, // x ice damage to the crowd behind it when it breaks
   ICE_WALL_SHATTER_RANGE: 60, // px behind the wall the shards reach
+  FIRE_PHOENIX_SOULS: 40, // kills (any) to hatch the egg
+  FIRE_PHOENIX_DAMAGE_MULT: 25, // x fire damage to every enemy as it sweeps the field
+  FIRE_PHOENIX_SOUL_MS: 700, // a soul's flight to the egg
+  FIRE_PHOENIX_HATCH_MS: 700, // the egg bursting open, before it flies
+  FIRE_PHOENIX_FLIGHT_MS: 1800, // the dive along the field
+  FIRE_PHOENIX_REBIRTH_MS: 1000, // ash settling into the new egg
   EARTH_GOLEM_COOLDOWN: 90000,
   EARTH_GOLEM_DURATION: 40000,
   EARTH_GOLEM_PUNCH_MS: 900,
@@ -147,6 +161,8 @@ export const SKILL_BASE_VALUES = {
   FIRE_FLAME_COLUMN_COUNT: 7,
   FIRE_FLAME_COLUMN_RADIUS: 25,
   FIRE_FLAME_COLUMN_COOLDOWN: 15000,
+  FIRE_FLAME_COLUMN_ERUPT_MS: 300, // each column's wind-up; damage lands as it erupts
+  FIRE_FLAME_COLUMN_MS: 850, // each column's whole visual
 } as const;
 
 export const allSkills: Skill[] = [
@@ -330,13 +346,17 @@ export const allSkills: Skill[] = [
     category: "attack_modifier",
   }),
   createSkill({
-    id: "fire_placeholder_85",
-    name: "Fire Skill",
-    description: "[TBD - Fire L85 Skill]",
-    cost: 20000000,
+    id: "fire_phoenix",
+    name: "Phoenix",
+    description: "Every kill feeds a phoenix egg. When it hatches, the phoenix burns the whole field",
+    cost: 10000000000000000, // 10Q
     unlockRequirements: { fire: 85 },
     icon: "10",
     category: "attack_modifier",
+    statName: "Souls to hatch",
+    baseValue: SKILL_BASE_VALUES.FIRE_PHOENIX_SOULS,
+    upgradeId: "fire_phoenix_souls_upgrade",
+    unit: "",
   }),
 
   createSkill({

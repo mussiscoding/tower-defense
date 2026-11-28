@@ -1,24 +1,37 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import type { SkillVisualRendererProps } from "./types";
-import flameColumnSprite from "../../assets/effects/flameColumn.png";
+import { columnCanvasSize, COLUMN_PX, createFlameColumnRenderer } from "./flameColumnRenderer";
 import "../SkillVisual.css";
 
-const FRAMES = 5;
+// Flame Column: a scorch circle winds up, then a pillar of fire erupts from it.
+const FlameColumn: React.FC<SkillVisualRendererProps> = ({ visual }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { w, above, below } = columnCanvasSize(visual);
 
-const FlameColumn: React.FC<SkillVisualRendererProps> = ({ visual, progress }) => {
-  const frameIndex = Math.min(Math.floor(progress * FRAMES), FRAMES - 1);
-  const size = visual.radius * 3;
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    const draw = createFlameColumnRenderer(visual);
+    let raf = 0;
+    const tick = () => {
+      draw(ctx, Date.now());
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [visual]);
+
   return (
-    <div
-      className="splash-flame-column"
+    <canvas
+      ref={canvasRef}
+      className="pixel-skill-visual"
+      width={w}
+      height={above + below}
       style={{
-        left: `${visual.centerX - size / 2}px`,
-        top: `${visual.centerY - size * 0.75}px`,
-        width: `${size}px`,
-        height: `${size}px`,
-        backgroundImage: `url(${flameColumnSprite})`,
-        backgroundSize: `${FRAMES * size}px ${size}px`,
-        backgroundPosition: `-${frameIndex * size}px 0`,
+        left: visual.centerX - (w * COLUMN_PX) / 2,
+        top: visual.centerY - above * COLUMN_PX,
+        width: w * COLUMN_PX,
+        height: (above + below) * COLUMN_PX,
       }}
     />
   );

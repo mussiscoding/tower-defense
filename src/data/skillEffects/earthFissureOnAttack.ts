@@ -3,7 +3,6 @@ import { SKILL_BASE_VALUES } from "../allSkills";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 import { createSkillVisual } from "../../utils/gameLogic/arrow";
 import { calculateSkillValue } from "../../utils/skills";
-import { VINE_DURATION } from "../../components/skillVisuals/vineWhipRenderer";
 
 export const earthFissureCanCast = (
   defender: Defender,
@@ -72,7 +71,7 @@ export const earthFissureOnAttack = (
   context.skillVisuals.push(
     createSkillVisual(defenderX, defenderY, bandHalfHeight, now, {
       style: "fissure",
-      duration: VINE_DURATION,
+      duration: SKILL_BASE_VALUES.EARTH_VINE_WHIP_MS,
       width: GAME_DIMENSIONS.WIDTH,
       angle: bestAngle,
     })

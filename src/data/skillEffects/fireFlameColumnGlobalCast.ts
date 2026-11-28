@@ -4,11 +4,7 @@ import { createSkillVisual } from "../../utils/gameLogic/arrow";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 import { planBarrageLine } from "../../utils/gameLogic/targeting";
 
-const FLAME_COLUMN_FRAMES = 5;
-const FLAME_COLUMN_FRAME_MS = 150;
-const FLAME_COLUMN_ANIMATION_MS = FLAME_COLUMN_FRAME_MS * FLAME_COLUMN_FRAMES;
 const FLAME_COLUMN_STAGGER = 300;
-const FLAME_COLUMN_DAMAGE_OFFSET = 2 * FLAME_COLUMN_FRAME_MS; // damage lands on frame 3
 const FLAME_COLUMN_DAMAGE_DURATION = 100;
 const FLAME_COLUMN_OVERLAP = 0.85;
 const MIN_COLUMN_X = GAME_DIMENSIONS.CASTLE_WIDTH + 20;
@@ -34,17 +30,17 @@ export const fireFlameColumnGlobalCast = (context: SkillContext) => {
     context.skillVisuals.push(
       createSkillVisual(cx, cy, columnRadius, now + delay, {
         style: "flame_column",
-        duration: FLAME_COLUMN_ANIMATION_MS,
+        duration: SKILL_BASE_VALUES.FIRE_FLAME_COLUMN_MS,
       }),
     );
 
-    // AoeZone here is a one-tick damage pulse timed to the sprite's frame 3, not a lingering hazard
+    // AoeZone here is a short damage pulse timed to the eruption, not a lingering hazard
     const zone: AoeZoneData = {
       id: `flame_column_${now}_${i}_${Math.random().toString(36).slice(2, 11)}`,
       x: cx,
       y: cy,
       radius: columnRadius,
-      startTime: now + delay + FLAME_COLUMN_DAMAGE_OFFSET,
+      startTime: now + delay + SKILL_BASE_VALUES.FIRE_FLAME_COLUMN_ERUPT_MS,
       duration: FLAME_COLUMN_DAMAGE_DURATION,
       slowEffect: 0,
       damagePerTick: baseDamage,

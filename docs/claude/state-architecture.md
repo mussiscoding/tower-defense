@@ -33,9 +33,10 @@ arrows: Arrow[],
 vortexes: VortexData[],
 tornados: TornadoData[],
 snowBanks: SnowBankData[],
-sweeps: SweepData[],           // Fronts crossing the field (Gust, Rolling Boulder, Snowball)
+sweeps: SweepData[],           // Fronts crossing the field (Gust, Rolling Boulder, Snowball, Phoenix)
 iceWalls: IceWallData[],       // Ice Walls blocking enemies until they shatter
 golems: GolemData[],           // Golems walking to enemies and punching them
+phoenix: PhoenixData | null,   // the Phoenix egg cycle while Phoenix is owned (not saved)
 aoeZones: AoeZoneData[],
 landMines: LandMineData[],
 attackSpeedBuff?: AttackSpeedBuff,

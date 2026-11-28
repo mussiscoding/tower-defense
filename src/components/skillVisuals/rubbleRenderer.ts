@@ -4,7 +4,6 @@ import type { SkillVisual } from "../../types/GameState";
 // hop and land, with a puff of dust. 2 screen px per art pixel, canvas centred
 // on the hit.
 export const RUBBLE_PX = 2;
-export const RUBBLE_DURATION = 450;
 const PAD = 6;
 
 const ROCK = ["#c8ccd8", "#a0a4b0", "#4a4e58"];
@@ -52,7 +51,7 @@ export function createRubbleRenderer(visual: SkillVisual) {
   }));
 
   return function draw(ctx: CanvasRenderingContext2D, now: number) {
-    const t = (now - visual.startTime) / RUBBLE_DURATION;
+    const t = (now - visual.startTime) / visual.duration;
     ctx.clearRect(0, 0, size, size);
     if (t < 0 || t > 1) return;
 

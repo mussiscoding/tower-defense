@@ -1,7 +1,6 @@
 import type { Enemy, SkillContext } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { calculateSkillValue } from "../../utils/skills";
-import { FLAME_DURATION } from "../../components/flameBurstRenderer";
 
 // Any fire hit, including chain bounces, can burst into a cone of flame.
 export const fireFlameBurstOnHit = (enemy: Enemy, damage: number, context: SkillContext) => {
@@ -46,6 +45,6 @@ export const fireFlameBurstOnHit = (enemy: Enemy, damage: number, context: Skill
     range,
     spreadAngle: Math.PI / 3,
     startTime: now,
-    duration: FLAME_DURATION,
+    duration: SKILL_BASE_VALUES.FIRE_FLAME_BURST_MS,
   });
 };

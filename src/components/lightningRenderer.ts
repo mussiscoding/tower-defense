@@ -1,5 +1,6 @@
 import type { LightningBoltData } from "../types/GameState";
 import { GAME_DIMENSIONS } from "../constants/gameDimensions";
+import { SKILL_BASE_VALUES } from "../data/allSkills";
 
 // Pixel-art Lightning Bolt: a crackling ball gathers at the fire mage's staff,
 // then a jagged forked bolt strikes the target with a double flicker. Drawn over
@@ -8,8 +9,6 @@ export const BOLT_PX = 2;
 export const BOLT_W = GAME_DIMENSIONS.WIDTH / BOLT_PX;
 export const BOLT_H = GAME_DIMENSIONS.HEIGHT / BOLT_PX;
 
-// Fraction of the duration spent charging; damage lands when it ends (see GameArea).
-export const LIGHTNING_CHARGE_FRACTION = 0.75;
 
 const CORE = "#ffffff";
 const INNER = "#a6f2ff";
@@ -65,7 +64,7 @@ export function createLightningRenderer(bolt: LightningBoltData) {
   const sy = bolt.sourceY / BOLT_PX;
   const tx = bolt.targetX / BOLT_PX;
   const ty = bolt.targetY / BOLT_PX;
-  const chargeMs = bolt.duration * LIGHTNING_CHARGE_FRACTION;
+  const chargeMs = bolt.duration * SKILL_BASE_VALUES.FIRE_LIGHTNING_CHARGE_FRACTION;
   const strikeMs = bolt.duration - chargeMs;
 
   return function draw(ctx: CanvasRenderingContext2D, now: number) {

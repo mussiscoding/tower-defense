@@ -71,7 +71,7 @@ damageNumbers = damageNumbers.filter(e => currentTime - e.startTime < 1500);
 - **fissure** — diagonal line with rotation
 - **earthquake** — full-screen overlay at 40% opacity
 - **mortar** — targeting ring (contracts) + impact flash
-- **flame_column** — 5-frame priest attack sprite (pillar rises + falls, damage on frame 3)
+- **flame_column** — pixel-art pillar of fire (`flameColumnRenderer.ts`), see "Flame Column" below
 - **blizzard** — 30 ice-shard sprites falling within radius, then landing frame
 - **firestorm** — 25 fireball sprites falling within radius, then impact frame
 
@@ -81,7 +81,13 @@ For skills that need damage-over-time or slow inside a circle (blizzard, firesto
 
 ## Lightning Bolt
 
-`LightningBoltEffect.tsx` draws each bolt with `lightningRenderer.ts` on a field-sized canvas (2 screen px per art pixel). For the first `LIGHTNING_CHARGE_FRACTION` (75%) of the duration a crackling ball gathers at the fire mage's staff head (`sourceX/Y` in `fireLightningBoltGlobalCast.ts`); then a jagged, forked bolt (midpoint displacement, re-formed every 45ms) strikes the target with a double flicker and an impact flash. Damage is delayed to that same moment: the bolt carries `pendingDamage: { targetId, amount, elementType }`, which GameArea's loop applies once the charge fraction has passed. Tune on `sprite-demo/lightning.html`.
+`LightningBoltEffect.tsx` draws each bolt with `lightningRenderer.ts` on a field-sized canvas (2 screen px per art pixel). For the first `FIRE_LIGHTNING_CHARGE_FRACTION` (75%) of the duration a crackling ball gathers at the fire mage's staff head (`sourceX/Y` in `fireLightningBoltGlobalCast.ts`); then a jagged, forked bolt (midpoint displacement, re-formed every 45ms) strikes the target with a double flicker and an impact flash. Damage is delayed to that same moment: the bolt carries `pendingDamage: { targetId, amount, elementType }`, which GameArea's loop applies once the charge fraction has passed. Tune on `sprite-demo/lightning.html`.
+
+## Timings: the skill owns them, the renderer fits inside
+
+Any timing the game logic reads lives with the skill (`SKILL_BASE_VALUES`, or `GAME_TIMING` for non-skill effects like the level-up): the delay from cast to damage (wind-ups), the gap between hits, travel time, and how long the visual lasts (the cast sets the visual's `duration`, and cleanup uses it). Renderers read those (from the skill data, or the `duration` they're given) and fit their animation inside them as fractions of each window, so changing a timing in the skill needs no VFX change. Only purely cosmetic beats inside a window (how fast a pillar shoots up, when embers start) are numbers of the renderer's own. Progress-driven motion (glow building, a ball growing) stretches with the window; texture (flicker, sparks) runs on real time so a long wind-up doesn't look slow-motion.
+
+**Nothing imports from a renderer.** Imports run skill data → logic → renderer, never back. Casts in `skillEffects/` importing renderers is what once caused a circular import that broke a demo page.
 
 ## Demo pages
 
@@ -93,12 +99,12 @@ All arrows are drawn by `ProjectileLayer.tsx` on one canvas over the field, via 
 
 ## Flame Burst
 
-`ConeEffect.tsx` draws each cone effect with `flameBurstRenderer.ts` (2 screen px per art pixel, canvas centred on the cone origin): a fire jet whose front races out to `range`, streaky tongues from noise stretched along the burst, then cooling and guttering out with embers and smoke. The cone's `duration` is `FLAME_DURATION`. Tune on `sprite-demo/flameburst.html`.
+`ConeEffect.tsx` draws each cone effect with `flameBurstRenderer.ts` (2 screen px per art pixel, canvas centred on the cone origin): a fire jet whose front races out to `range`, streaky tongues from noise stretched along the burst, then cooling and guttering out with embers and smoke. The cone's `duration` is `FIRE_FLAME_BURST_MS`. Tune on `sprite-demo/flameburst.html`.
 
 ## Rockfall & Rubble
 
 - **Rockfall** (`skillVisuals/Mortar.tsx` → `rockfallRenderer.ts`): a field-sized canvas per boulder. It's lobbed from the earth mage in an arc with a growing shadow, while a dotted ring tightens on the target; it lands at `duration / 2`, exactly when the mortar's damage zone fires, with a flash, crater, cracks, a dust shockwave, billowing dust and bouncing debris. Tune on `sprite-demo/rockfall.html`.
-- **Rubble** (`skillVisuals/EarthRocks.tsx` → `rubbleRenderer.ts`): rock chunks and grit burst from each earth splash and hop to the ground (`RUBBLE_DURATION`).
+- **Rubble** (`skillVisuals/EarthRocks.tsx` → `rubbleRenderer.ts`): rock chunks and grit burst from each earth splash and hop to the ground (`EARTH_SPLASH_VISUAL_MS`).
 
 ## Mage charge counters
 
@@ -122,6 +128,10 @@ All arrows are drawn by `ProjectileLayer.tsx` on one canvas over the field, via 
 - **Attack Speed Buff** (`MageSprite.tsx`, `windBuff`): wind ribbons circling each mage, the back half drawn behind the sprite and the front half over it.
 - Tune on `sprite-demo/status.html`.
 
+## Phoenix
+
+`PhoenixLayer.tsx` draws the whole Phoenix cycle with `phoenixRenderer.ts` on one field canvas (2 screen px per art pixel), from `entities.phoenix`: an egg on an ember nest at the top or bottom middle of the field (the top one below the HUD pills), growing and glowing as souls arrive, cracking past ~60% and shaking near full; flame souls arcing in from every kill; the shell bursting in a flash; the phoenix, seen from above (wings spread in fans of feathers, tapering body, crest and flaming tail), diving down or up the field in a long S ahead of a dense wall of fire across the full width, which fades behind it; then ash falling and gathering into a new egg at the other end. The flight uses `sweepFront` like the sweep that deals its damage. Tune on `sprite-demo/phoenix.html`.
+
 ## Golem
 
 `GolemLayer.tsx` draws every Golem with `golemRenderer.ts` on a field-sized canvas at 1:1, so the sprite can be drawn at a crisp 3x (effects stay on 2px art pixels). The sprite is `src/assets/golem/Golem_Walk.png`: the tiny-rpg Werebear walk cycle recoloured to cool rock greys, mossy vines, a glowing crystal core and crystal tips where the ears were (palette in `.claude/skills/td-sprite/palette.md`, "Stone — Golem"). It climbs out of the ground in a dust cloud (`GOLEM_RISE_MS`), walks with the 8-frame cycle while moving and flips to face its target, lunges into each punch with a four-point flash, a dust ring and flying rock chips, and sinks into a burst of rubble as its core's glow goes out (`GOLEM_CRUMBLE_MS`). Logic in `golem.ts`. Tune on `sprite-demo/golem.html`.
@@ -140,19 +150,23 @@ When a crit executes an enemy (`windBladeExecute` in `airCriticalHitOnHit.ts`), 
 
 ## Snowball
 
-`Snowball.tsx` draws the `snowball` skill visual with `snowballRenderer.ts` on a field-sized canvas (2 screen px per art pixel): thrown from the ice mage's row, the snowball grows as it rolls to the forest edge along its sweep lane (`SkillVisual.lane`, the same band the hits use, via `sweepLaneAt`), lit from a highlight up and to the left with clumps that turn as it rolls, flinging up powder. Behind it is only a short streak of packed snow (half the ball's width, fading in `SNOW_TRAIL_MS`), so it reads as a ball picking up snow rather than a cone, even though the area it hits is one. Tune on `sprite-demo/snowball.html`.
+`Snowball.tsx` draws the `snowball` skill visual with `snowballRenderer.ts` on a field-sized canvas (2 screen px per art pixel): thrown from the ice mage's row, the snowball grows as it rolls to the forest edge along its sweep lane (`SkillVisual.lane`, the same band the hits use, via `sweepLaneAt`), lit from a highlight up and to the left with clumps that turn as it rolls, flinging up powder. Behind it is only a short streak of packed snow (half the ball's width, fading in `ICE_SNOWBALL_TRAIL_MS`), so it reads as a ball picking up snow rather than a cone, even though the area it hits is one. Tune on `sprite-demo/snowball.html`.
 
 ## Rolling Boulder & stun stars
 
-`Boulder.tsx` draws the `boulder` skill visual with `boulderRenderer.ts` on a field-sized canvas (2 screen px per art pixel): a grey boulder, outlined and shaded from the upper left with pits that turn as it rolls, crosses the field along its lane in `EARTH_BOULDER_ROLL_MS`, kicking up clods and dust. Behind it is a churned brown path with cleated tread ruts either side, each stretch fading over 1.2s once the boulder has passed. It is a sweep (`sweep.ts`) and both use `sweepFrontX`, so each enemy in the lane is hit and stunned as it's reached. Stunned enemies get three stars wheeling above their heads, drawn in `enemyStatusRenderer.ts` alongside the Madness orbs. Tune on `sprite-demo/boulder.html`.
+`Boulder.tsx` draws the `boulder` skill visual with `boulderRenderer.ts` on a field-sized canvas (2 screen px per art pixel): a grey boulder, outlined and shaded from the upper left with pits that turn as it rolls, crosses the field along its lane in `EARTH_BOULDER_ROLL_MS`, kicking up clods and dust. Behind it is a churned brown path with cleated tread ruts either side, each stretch fading over 1.2s once the boulder has passed. It is a sweep (`sweep.ts`) and both use `sweepFront`, so each enemy in the lane is hit and stunned as it's reached. Stunned enemies get three stars wheeling above their heads, drawn in `enemyStatusRenderer.ts` alongside the Madness orbs. Tune on `sprite-demo/boulder.html`.
 
 ## Gust
 
-`Gust.tsx` draws the `gust` skill visual with `gustRenderer.ts` on a field-sized canvas (2 screen px per art pixel): a wavering, curling wall of wind with a pale dithered wash behind it sweeps from the castle to the field's edge in `AIR_GUST_SWEEP_MS`, wind streaks trailing and leaves and dust tumbling along, then the streaks drift on and fade for 400ms. It is a sweep (`sweep.ts`) and both use `sweepFrontX`, so each enemy is hit and shoved back (`Enemy.knockback`) as the front passes it. Tune on `sprite-demo/gust.html`.
+`Gust.tsx` draws the `gust` skill visual with `gustRenderer.ts` on a field-sized canvas (2 screen px per art pixel): a wavering, curling wall of wind with a pale dithered wash behind it sweeps from the castle to the field's edge in `AIR_GUST_SWEEP_MS`, wind streaks trailing and leaves and dust tumbling along, then the streaks drift on and fade for 400ms. It is a sweep (`sweep.ts`) and both use `sweepFront`, so each enemy is hit and shoved back (`Enemy.knockback`) as the front passes it. Tune on `sprite-demo/gust.html`.
+
+## Flame Column
+
+`FlameColumn.tsx` draws each column of the barrage with `flameColumnRenderer.ts` (2 screen px per art pixel, canvas standing on the column's ground point): a scorch circle glows hotter and spits sparks for `FIRE_FLAME_COLUMN_ERUPT_MS`, then a pillar of fire erupts in ~70ms (white-hot at the base, ragged red tongues at the top) with a shockwave ring and embers at its foot, and burns out over the rest of `FIRE_FLAME_COLUMN_MS`, thinning, its base lifting off and its top breaking into rising embers, leaving a fading scorch mark. The cast and the renderer both read `FIRE_FLAME_COLUMN_ERUPT_MS` from the skill data, so each column's damage lands as it erupts. Tune on `sprite-demo/flamecolumn.html`.
 
 ## Ring of Fire
 
-`RingOfFire.tsx` draws the `ring_of_fire` skill visual with `ringOfFireRenderer.ts` (2 screen px per art pixel, canvas centred on the cast): an ember mark winds up for `RING_OF_FIRE_WINDUP_MS`, then a disc and successive rings of flame bop outwards every `RING_OF_FIRE_BEAT_MS`, each flaring, licking up and burning down to a charred ring. The cast (`fireRingOfFireGlobalCast.ts`) imports those timings so each ring's damage (a `once` AoE zone with an `innerRadius`, hitting only its band) lands as it bops. Tune on `sprite-demo/ringoffire.html`.
+`RingOfFire.tsx` draws the `ring_of_fire` skill visual with `ringOfFireRenderer.ts` (2 screen px per art pixel, canvas centred on the cast): an ember mark winds up for `FIRE_RING_OF_FIRE_WINDUP_MS`, then a disc and successive rings of flame bop outwards every `FIRE_RING_OF_FIRE_BEAT_MS`, each flaring, licking up and burning down to a charred ring. The cast (`fireRingOfFireGlobalCast.ts`) reads the same timings from the skill data, so each ring's damage (a `once` AoE zone with an `innerRadius`, hitting only its band) lands as it bops. Tune on `sprite-demo/ringoffire.html`.
 
 ## Spore Traps
 

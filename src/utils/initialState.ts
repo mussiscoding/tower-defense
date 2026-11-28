@@ -74,6 +74,7 @@ export const createInitialEntityState = (): EntityState => ({
   sweeps: [],
   iceWalls: [],
   golems: [],
+  phoenix: null,
   aoeZones: [],
   landMines: [],
   flowers: [],
