@@ -10,6 +10,8 @@ import type {
   SweepData,
   IceWallData,
   GolemData,
+  DragonData,
+  EchoState,
   PhoenixData,
   AoeZoneData,
   LandMineData,
@@ -100,6 +102,8 @@ export interface EntityState {
   sweeps: SweepData[];
   iceWalls: IceWallData[];
   golems: GolemData[];
+  dragons: DragonData[];
+  echo: EchoState;
   phoenix: PhoenixData | null; // the Phoenix egg cycle, while Phoenix is owned
   aoeZones: AoeZoneData[];
   landMines: LandMineData[];

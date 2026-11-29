@@ -89,4 +89,5 @@ export const shopItems = [...allUpgrades, empowerClickUpgrade];
 - **Don't forget `prerequisiteSkill`** — upgrades for a skill should require the skill to be purchased first
 - **Don't use scaling factor 1 for repeatable upgrades** — cost never increases, player buys infinitely
 - **Don't add upgrades without connecting them** — the upgrade ID must be referenced in the skill's `calculateSkillValue()` call or it does nothing
+- **Don't let a cooldown upgrade reach 0** — give it `maxPurchases` so base − max × amount stays sensible. `calculateActualCooldown` floors every cooldown at 1s as a backstop (at 0 a skill fires every tick).
 - **Don't underprice an upgrade** — with no star locks, a cheap upgrade (or slow scaling, like x100) is bought tiers earlier than intended

@@ -23,6 +23,8 @@ import {
   iceWallGlobalCast,
   airMirrorImageGlobalCast,
   earthGolemGlobalCast,
+  fireDragonGlobalCast,
+  earthEchoGlobalCast,
   fireLightningBoltGlobalCast,
   vortexGlobalCast,
 } from "./skillEffects";
@@ -142,6 +144,15 @@ export const SKILL_BASE_VALUES = {
   ICE_WALL_MAX_LIFE: 30000, // = the cooldown, so there's only ever one wall up
   ICE_WALL_SHATTER_MULT: 2, // x ice damage to the crowd behind it when it breaks
   ICE_WALL_SHATTER_RANGE: 60, // px behind the wall the shards reach
+  EARTH_ECHO_COOLDOWN: 67000, // shares no multiples with the round cooldowns, so the window drifts against them
+  EARTH_ECHO_WINDOW: 10000,
+  EARTH_ECHO_DELAY_MS: 800, // between a cast and its echo
+  FIRE_DRAGON_COOLDOWN: 60000,
+  FIRE_DRAGON_FLIGHT_MS: 12000, // its one pass across the field
+  FIRE_DRAGON_BREATH_MS: 600, // between breaths
+  FIRE_DRAGON_BREATH_RANGE: 160, // px from the dragon to an enemy it can breathe on
+  FIRE_DRAGON_BREATH_SPLASH: 30, // px around the target that takes half
+  FIRE_DRAGON_DAMAGE_MULT: 6, // x fire damage per breath
   FIRE_PHOENIX_SOULS: 40, // kills (any) to hatch the egg
   FIRE_PHOENIX_DAMAGE_MULT: 25, // x fire damage to every enemy as it sweeps the field
   FIRE_PHOENIX_SOUL_MS: 700, // a soul's flight to the egg
@@ -337,13 +348,21 @@ export const allSkills: Skill[] = [
     onGlobalCast: fireFlameColumnGlobalCast,
   }),
   createSkill({
-    id: "fire_placeholder_75",
-    name: "Fire Skill",
-    description: "[TBD - Fire L75 Skill]",
-    cost: 10000000,
+    id: "fire_dragon",
+    name: "Dragon",
+    description: "A dragon flies once across the field, breathing fire on the enemies below",
+    cost: 100000000000000, // 100T
     unlockRequirements: { fire: 75 },
     icon: "9",
-    category: "attack_modifier",
+    category: "spell",
+    global: true,
+    cooldown: SKILL_BASE_VALUES.FIRE_DRAGON_COOLDOWN,
+    priority: 5,
+    statName: "Flight",
+    baseValue: SKILL_BASE_VALUES.FIRE_DRAGON_FLIGHT_MS,
+    upgradeId: "fire_dragon_flight_upgrade",
+    unit: "s",
+    onGlobalCast: fireDragonGlobalCast,
   }),
   createSkill({
     id: "fire_phoenix",
@@ -583,13 +602,21 @@ export const allSkills: Skill[] = [
     onGlobalCast: earthBoulderGlobalCast,
   }),
   createSkill({
-    id: "earth_placeholder_65",
-    name: "Earth Skill",
-    description: "[TBD - Earth L65 Skill]",
-    cost: 5000000,
+    id: "earth_echo",
+    name: "Echo",
+    description: "Every 67s, for 10s, every skill any mage casts happens twice",
+    cost: 1000000000000, // 1T
     unlockRequirements: { earth: 65 },
     icon: "8",
-    category: "attack_modifier",
+    category: "spell",
+    global: true,
+    cooldown: SKILL_BASE_VALUES.EARTH_ECHO_COOLDOWN,
+    priority: 9,
+    statName: "Window",
+    baseValue: SKILL_BASE_VALUES.EARTH_ECHO_WINDOW,
+    upgradeId: "earth_echo_window_upgrade",
+    unit: "s",
+    onGlobalCast: earthEchoGlobalCast,
   }),
   createSkill({
     id: "earth_corpse_bloom",

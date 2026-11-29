@@ -88,6 +88,17 @@ export const allUpgrades: UpgradeShopItem[] = [
     maxPurchases: 5,
   }),
   createUpgrade({
+    id: "fire_dragon_flight_upgrade",
+    name: "Dragon Flight",
+    upgradeAmount: 3000,
+    cost: 1000000000000000, // 1Q
+    prerequisiteSkill: "fire_dragon",
+    costScalingFactor: 1024,
+    unit: "s",
+    descriptionSuffix: " flight (a slower pass, more breaths)",
+    maxPurchases: 3,
+  }),
+  createUpgrade({
     id: "fire_phoenix_souls_upgrade",
     name: "Phoenix Hunger",
     upgradeAmount: -8,
@@ -110,12 +121,13 @@ export const allUpgrades: UpgradeShopItem[] = [
   createUpgrade({
     id: "fire_lightning_bolt_cooldown_upgrade",
     name: "Lightning Bolt Cooldown",
-    upgradeAmount: 5000, // 5 second reduction
+    upgradeAmount: 2000, // 10s -> 4s at most
     cost: 5000000000000000,
     prerequisiteSkill: "fire_lightning_bolt",
     costScalingFactor: 1024,
     unit: "s",
     descriptionSuffix: " cooldown reduction",
+    maxPurchases: 3,
   }),
   createUpgrade({
     id: "fire_firestorm_duration_upgrade",
@@ -267,6 +279,17 @@ export const allUpgrades: UpgradeShopItem[] = [
     costScalingFactor: 1024, // 500T, 500Q
     unit: "s",
     descriptionSuffix: " cooldown reduction",
+    maxPurchases: 3,
+  }),
+  createUpgrade({
+    id: "earth_echo_window_upgrade",
+    name: "Echo Window",
+    upgradeAmount: 2000,
+    cost: 5000000000000000, // 5Q
+    prerequisiteSkill: "earth_echo",
+    costScalingFactor: 1024,
+    unit: "s",
+    descriptionSuffix: " of echoing",
     maxPurchases: 3,
   }),
   createUpgrade({

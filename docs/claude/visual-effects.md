@@ -128,6 +128,14 @@ All arrows are drawn by `ProjectileLayer.tsx` on one canvas over the field, via 
 - **Attack Speed Buff** (`MageSprite.tsx`, `windBuff`): wind ribbons circling each mage, the back half drawn behind the sprite and the front half over it.
 - Tune on `sprite-demo/status.html`.
 
+## Echo
+
+While Echo's window is open, `EchoLayer.tsx` draws `echoRenderer.ts` on a field canvas (2 screen px per art pixel): earthen rune glyphs wheeling round every mage (dimmer as they pass behind), a green glow pulsing along the castle wall's face, and a ripple running down the wall as the window opens. Echoed casts' skill visuals carry `echo: true`, and `SkillVisual.tsx` wraps them in `.skill-echo` (a grayscale/sepia filter at 80% opacity, covering the field so positions are unchanged), so a repeat is the same effect, ghostly and stone-tinted. Effects drawn on shared layers (Ice Wall, Golem, Dragon) aren't tinted when echoed. Tune on `sprite-demo/echo.html`.
+
+## Dragon
+
+`DragonLayer.tsx` draws every Dragon with `dragonRenderer.ts` on a field canvas (2 screen px per art pixel), drawn in code rather than from a sprite: side-on and flying right, a red body with a golden banded belly, a long neck to a horned head, membrane wings flapping, a swaying spade-tipped tail, built as a pixel map from body parts (back to front) and outlined as one silhouette. Its position comes from `dragonPosition` in `dragon.ts` (one pass from the castle side into the trees on a looping, seed-shaped path), the same function the logic uses. It breathes on the nearest enemy in reach anywhere except the 90° straight behind it. On each breath the jaw drops and a stream of fire widens from it to the target, white-hot at the mouth to red at the edges, with flames bursting where it lands (`DRAGON_BREATH_SHOW_MS`). Tune on `sprite-demo/dragon.html`.
+
 ## Phoenix
 
 `PhoenixLayer.tsx` draws the whole Phoenix cycle with `phoenixRenderer.ts` on one field canvas (2 screen px per art pixel), from `entities.phoenix`: an egg on an ember nest at the top or bottom middle of the field (the top one below the HUD pills), growing and glowing as souls arrive, cracking past ~60% and shaking near full; flame souls arcing in from every kill; the shell bursting in a flash; the phoenix, seen from above (wings spread in fans of feathers, tapering body, crest and flaming tail), diving down or up the field in a long S ahead of a dense wall of fire across the full width, which fades behind it; then ash falling and gathering into a new egg at the other end. The flight uses `sweepFront` like the sweep that deals its damage. Tune on `sprite-demo/phoenix.html`.

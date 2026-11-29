@@ -156,6 +156,8 @@ export const loadGame = (): GameState | null => {
         sweeps: [],
         iceWalls: [],
         golems: [],
+        dragons: [],
+        echo: { from: 0, until: 0, queue: [] },
         phoenix: null,
         aoeZones: [], // Always start fresh - AOE zones are transient
         landMines: [], // Always start fresh - land mines are transient

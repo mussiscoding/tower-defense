@@ -301,6 +301,8 @@ export const isSkillOffCooldown = (
 /**
  * Calculate the actual cooldown for a skill based on upgrades
  */
+const MIN_COOLDOWN_MS = 1000;
+
 export const calculateActualCooldown = (
   skillId: string,
   purchases: Record<string, number>
@@ -308,12 +310,14 @@ export const calculateActualCooldown = (
   const skill = getSkillById(skillId);
   if (!skill?.cooldown) return 0;
 
-  // If skill has a cooldown upgrade, calculate the reduced cooldown
+  // If skill has a cooldown upgrade, calculate the reduced cooldown. Never
+  // below MIN_COOLDOWN_MS: at 0 a skill would fire every tick.
   if (skill.cooldownUpgradeId) {
     return calculateCooldownValue(
       skill.cooldown,
       skill.cooldownUpgradeId,
-      purchases
+      purchases,
+      MIN_COOLDOWN_MS
     );
   }
 

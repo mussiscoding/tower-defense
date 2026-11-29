@@ -59,7 +59,7 @@ A huge boulder rolls from the wall across the field, damaging and **stunning** w
 - Stun is mechanically like a freeze (enemy stops) but reads completely differently.
 - Some overlap in shape with Snowball (something rolling outwards); different element feel and effect.
 
-### Fire — Dragon (ally)
+### Fire — Dragon (built: fire L75, side-on, one pass)
 A dragon flies out on a wandering, non-linear path from left to right, breathing fire down on individual enemies as it goes. Another ally like the Golem.
 - Considered instead: a Dragon Slave style wave (Lina, Dota 2) — a line of dragon fire scorching everything in its path. Dropped: too close in shape to Snowball.
 
@@ -67,6 +67,31 @@ A dragon flies out on a wandering, non-linear path from left to right, breathing
 A phoenix egg sits at the side of the field. As fire gets kills, little flames (souls) fly from the dead enemies to the egg. It grows, cracks and hatches; the phoenix swoops over the entire map damaging everything, then turns to ash and becomes an egg on the **opposite** side of the field, and the cycle repeats.
 - Charged by kills rather than a timer: a visible build-up the player can watch.
 - Strong capstone candidate.
+
+## Round 2 (2026-11-28): the last four slots
+
+Built since round 1: everything above except the Dragon. Open: air 55, ice 75, ice 85, earth 65.
+
+### Air 55 — Updraft (picked)
+A whirl lifts a cluster of enemies into the air (shadows left on the ground, legs kicking), holds them there helpless, then drops them to slam down for damage. Picked for the look: nothing else in the game lifts enemies, and it reads nothing like a freeze.
+
+### Considered, not picked (and why)
+- **Brittle** (frozen enemies take double damage from every mage): enemies aren't frozen for long, and only by the ice mage's own hits, so it may not do much. Better idea: merge with **Cold Snap** so every frozen enemy is brittle, which pairs well with Absolute Zero; could simply be an Absolute Zero upgrade rather than its own skill.
+- **Glacial Prison** (encase the toughest enemy, store the damage it takes, release it as a shatter): there's rarely a scary toughest enemy (guardians are rare; otherwise it's ~10% stronger than its neighbour), and if it's at the back nothing hits it, so nothing is stored.
+- **Aftershock** (Earthquake/Rockfall leave damaging cracked ground): reasonable, still in the running for earth 65.
+- **Quicksand** (enemies sink and take damage in a pit): cool, but risks being "another circle where enemies take damage".
+- **Jet Stream** (projectiles through a band of wind hit harder): interesting, but air already empowers the team (Attack Speed Buff).
+- Falcon, Rewind, Petrify (just freeze), Piercing Gale (just fire's chain), Avalanche (too close to what's built): out.
+
+### Idea to explore: every element empowers the team
+Air already does (Attack Speed Buff), and the bar it sets is that you *see* it: every mage visibly firing about twice as many projectiles. A team boost should change what the other mages visibly do, not a hidden number. Rejected: "enemies take more damage" debuffs (fire alight / ice brittle / earth cracked are the same thing three times, and invisible), and "give every mage this element's effect for a while" (earth splash, ice slow: lame).
+
+Starting points that pass the bar:
+- **Fire — Overdrive:** every mage's skill cooldowns reset at once, so all their skills go off together. Bigger the more skills you own.
+- **Earth — Echo** (built: earth L65, 10s window every 67s): for a while, every skill any mage casts happens twice, the repeat a beat later and ghostly stone-tinted.
+- **Ice — Ice Lens:** a crystal lens in front of the wall splits every arrow that flies through it into three shards. Visible, but "more arrows" again, close to air in spirit.
+
+John likes all three; **Echo** most. Ice Lens: arrows themselves are only ~4% of damage late game (balance-baselines checkpoint 2), but if each shard is a real hit it triples the on-hit skill procs (chain, Flame Burst, Rubble, crits → Madness and Wind Blade, Permafrost), which is where the damage is.
 
 ## Not taken forward (this round)
 
@@ -77,7 +102,7 @@ Crit Bounce (it's just fire's Flame Chain again), Falcon (hawk from the treeline
 | Slot | Idea |
 |---|---|
 | Air 45 | Gust |
-| Air 55 | open |
+| Air 55 | Updraft |
 | Air 75 | Mirror Image |
 | Air 85 | Wind Blade (capstone) |
 | Ice 55 | Snowball |

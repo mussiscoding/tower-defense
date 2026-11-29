@@ -233,6 +233,7 @@ export interface SkillVisual {
   width?: number; // For fissure-style effects (line length)
   angle?: number; // Rotation in radians (0 = pointing right)
   lane?: SweepData["lane"]; // For sweep visuals whose band drifts and grows (Snowball)
+  echo?: boolean; // an Echo repeat: drawn ghostly and stone-tinted
 }
 
 export interface VortexData {
@@ -311,6 +312,30 @@ export interface GolemData {
   punchTargetY?: number;
   crumbleAt?: number;
   damage: number;
+}
+
+export interface DragonData {
+  id: string;
+  startTime: number;
+  duration: number; // its one pass from the castle side to the forest
+  seed: number; // shapes its wandering path
+  damage: number; // per breath, to the target (half to enemies beside it)
+  lastBreath: number;
+  breathX?: number; // where the last breath landed
+  breathY?: number;
+}
+
+/** A skill cast to repeat when Echo is up: a global spell, or a mage's active skill. */
+export interface EchoCast {
+  skillId: string;
+  at: number;
+  defenderId?: string; // set for per-mage active skills
+}
+
+export interface EchoState {
+  from: number; // when the current window opened
+  until: number; // the Echo window: skills cast before this happen twice
+  queue: EchoCast[];
 }
 
 export interface PhoenixData {
@@ -432,6 +457,8 @@ export interface SkillContext {
   snowBanks: SnowBankData[]; // For skills that create snow bank zones
   iceWalls?: IceWallData[]; // Ice Walls (only global casts write these)
   golems?: GolemData[]; // Golems (only global casts write these)
+  dragons?: DragonData[]; // Dragons (only global casts write these)
+  echoUntil?: number; // set by Echo's cast: its window's end
   mirrorImages?: Defender[]; // Mirror Image copies to add (only global casts write these)
   sweeps?: SweepData[]; // Fronts crossing the field: Gust, Rolling Boulder, Snowball (only global casts write these)
   aoeZones: AoeZoneData[]; // For skills that create AOE zone effects (blizzard, firestorm, etc.)

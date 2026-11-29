@@ -23,3 +23,5 @@ export * from "./iceSnowballGlobalCast";
 export * from "./iceWallGlobalCast";
 export * from "./airMirrorImageGlobalCast";
 export * from "./earthGolemGlobalCast";
+export * from "./fireDragonGlobalCast";
+export * from "./earthEchoGlobalCast";

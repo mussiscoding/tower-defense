@@ -44,7 +44,9 @@ const SkillVisualComponent: React.FC<Props> = ({ visual, currentTime }) => {
   const progress = Math.min(elapsed / visual.duration, 1);
 
   const Renderer = RENDERERS[visual.style ?? DEFAULT_STYLE];
-  return <Renderer visual={visual} elapsed={elapsed} progress={progress} />;
+  const drawn = <Renderer visual={visual} elapsed={elapsed} progress={progress} />;
+  // An Echo repeat: the same effect, ghostly and stone-tinted.
+  return visual.echo ? <div className="skill-echo">{drawn}</div> : drawn;
 };
 
 export default SkillVisualComponent;

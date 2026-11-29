@@ -1,4 +1,5 @@
 import type {
+  EchoState,
   Defender,
   Enemy,
   Arrow,
@@ -22,7 +23,8 @@ import {
 } from "../skillUtils";
 import { calculatePredictedEnemyPosition, createDamageNumber } from "./uiUtils";
 import { findNearestEnemy, findBestSplashEnemy } from "./targeting";
-import { SKILL_BASE_VALUES } from "../../data/allSkills";
+import { allSkills, SKILL_BASE_VALUES } from "../../data/allSkills";
+import { isEchoable } from "./globalSkills";
 import { calculateSkillValue } from "../skills";
 
 export const createDefender = (
@@ -66,7 +68,8 @@ export const updateDefenders = (
   purchases: Record<string, number> = {},
   elements: Record<string, ElementData> = {},
   attackSpeedMultiplier: number = 1,
-  existingLandMines: LandMineData[] = []
+  existingLandMines: LandMineData[] = [],
+  echo?: EchoState
 ): {
   defenders: Defender[];
   enemies: Enemy[];
@@ -85,6 +88,48 @@ export const updateDefenders = (
   const newDamageNumbers: DamageNumber[] = [];
   // Copy existing mines so onIdle handlers can see + evict the full set
   const allLandMines: LandMineData[] = [...existingLandMines];
+
+  const makeContext = (): SkillContext => ({
+    purchases,
+    elements,
+    enemies: currentEnemies,
+    arrows: newArrows,
+    skillVisuals: [],
+    bonusDamage: [],
+    vortexes: [],
+    tornados: [],
+    snowBanks: [],
+    aoeZones: [],
+    landMines: allLandMines,
+    flowers: [],
+    predictedArrowDamage: updatedPredictedArrowDamage,
+    damageNumbers: [],
+    coneEffects: [],
+    lightningBolts: [],
+  });
+  const collect = (context: SkillContext, isEcho: boolean) => {
+    newVortexes.push(...context.vortexes);
+    newSkillVisuals.push(...context.skillVisuals.map((v) => (isEcho ? { ...v, echo: true } : v)));
+    for (const bonus of context.bonusDamage) {
+      newDamageNumbers.push(createDamageNumber(bonus.amount, bonus.x, bonus.y, bonus.elementType, currentTime));
+    }
+  };
+
+  // Echoes of mages' active skills cast a moment ago, aimed at their nearest enemy now.
+  if (echo) {
+    const due = echo.queue.filter((e) => e.defenderId && currentTime >= e.at);
+    echo.queue = echo.queue.filter((e) => !e.defenderId || currentTime < e.at);
+    for (const e of due) {
+      const defender = defenders.find((d) => d.id === e.defenderId);
+      const skill = allSkills.find((s) => s.id === e.skillId);
+      if (!defender || !skill?.onAttack) continue;
+      const target = findNearestEnemy(defender, currentEnemies, updatedPredictedArrowDamage) ?? currentEnemies.find((en) => en.health > 0);
+      if (!target) continue;
+      const context = makeContext();
+      skill.onAttack(defender, target, context);
+      collect(context, true);
+    }
+  }
 
   const updatedDefenders = defenders.map((defender) => {
     // Calculate animation frame for all defenders
@@ -199,25 +244,7 @@ export const updateDefenders = (
     const element = elements[defender.type];
     const currentDamage = element?.baseStats.damage || defender.damage;
 
-    // Create a minimal context for skills to access
-    const skillContext: SkillContext = {
-      purchases,
-      elements,
-      enemies: currentEnemies,
-      arrows: newArrows,
-      skillVisuals: [],
-      bonusDamage: [],
-      vortexes: [],
-      tornados: [],
-      snowBanks: [],
-      aoeZones: [],
-      landMines: allLandMines,
-      flowers: [],
-      predictedArrowDamage: updatedPredictedArrowDamage,
-      damageNumbers: [],
-      coneEffects: [],
-      lightningBolts: [],
-    };
+    const skillContext = makeContext();
 
     // Check for available active skills first (highest priority)
     const activeSkill = getBestActiveSkill(
@@ -237,22 +264,14 @@ export const updateDefenders = (
       if (activeSkill.onAttack) {
         activeSkill.onAttack(defender, target, skillContext);
 
-        // Collect effects created by the skill
-        if (skillContext.vortexes && skillContext.vortexes.length > 0) {
-          newVortexes.push(...skillContext.vortexes);
-        }
-        newSkillVisuals.push(...skillContext.skillVisuals);
-        skillContext.skillVisuals = [];
-        for (const bonus of skillContext.bonusDamage) {
-          newDamageNumbers.push(
-            createDamageNumber(bonus.amount, bonus.x, bonus.y, bonus.elementType, currentTime)
-          );
-        }
-        skillContext.bonusDamage = [];
+        collect(skillContext, false);
 
         // Set cooldown for this skill
         if (activeSkill.cooldown) {
           setSkillCooldown(defender, activeSkill.id, purchases, currentTime);
+        }
+        if (echo && currentTime < echo.until && isEchoable(activeSkill.id)) {
+          echo.queue.push({ skillId: activeSkill.id, defenderId: defender.id, at: currentTime + SKILL_BASE_VALUES.EARTH_ECHO_DELAY_MS });
         }
       }
     } else {

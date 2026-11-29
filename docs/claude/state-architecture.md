@@ -36,6 +36,8 @@ snowBanks: SnowBankData[],
 sweeps: SweepData[],           // Fronts crossing the field (Gust, Rolling Boulder, Snowball, Phoenix)
 iceWalls: IceWallData[],       // Ice Walls blocking enemies until they shatter
 golems: GolemData[],           // Golems walking to enemies and punching them
+dragons: DragonData[],         // Dragons making one pass across the field, breathing fire
+echo: EchoState,               // Echo's window and the casts queued to repeat (not saved)
 phoenix: PhoenixData | null,   // the Phoenix egg cycle while Phoenix is owned (not saved)
 aoeZones: AoeZoneData[],
 landMines: LandMineData[],

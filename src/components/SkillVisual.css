@@ -53,3 +53,14 @@
   90% { transform: translate(-2px, 2px); }
 }
 
+
+/* Echo repeats. Covers the field so the effect's own position is unchanged
+   (a filter makes this the containing block for its absolute children). */
+.skill-echo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  filter: grayscale(0.55) sepia(0.45) brightness(1.15);
+  opacity: 0.8;
+}

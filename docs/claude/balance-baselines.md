@@ -39,3 +39,47 @@ Wave 30 budget = `floor(50 × 1.365^29)` = **414,779 HP** per wave, one wave eve
 
 **Changes since this checkpoint:**
 - Earth base attack speed 0.325 → 0.4 (+23%): earth DPS 3.3K @ 6★ / 9.9K @ 7★; team 17.2K / 51.7K (arrows now cover 17–50% of wave 30's incoming HP/s). Not re-playtested.
+
+## Checkpoint 2: Level ~90, Sorcerer 1, wave 115
+
+**Commit:** `ac89c6d` (Phoenix, a pixel-art Flame Column, and skill-owned effect timings), 2026-11-28
+
+**Setup:** read from a live save. All four mages Sorcerer 1 (26 total stars each): fire level 94, ice 88, earth 91, air 89. Castle HP upgraded 23 times (max 5.96 × 10¹⁸).
+
+| Fire | Ice | Earth | Air |
+|---|---|---|---|
+| Flame Chain (5) | Ice Shots (5) | Rubble (5) | Flurry (5) |
+| Ring of Fire (10) | Permafrost (10) | Spore Traps (10) | Critical Hit Chance (10) |
+| Flame Burst (15) | Blizzard (15) | Smart Targeting (15) | Attack Speed Buff (15) |
+| Chain Reaction (25) | Shatter (25) | Vine Whip (25) | Vortex (25) |
+| Fatal Bonds (35) | Snow Bank (35) | Rockfall (35) | Tornado (35) |
+| Lightning Bolt (45) | Absolute Zero (45) | Earthquake (45) | Gust (45) |
+| Firestorm (55) | Snowball (55) | Rolling Boulder (55) | — (55, empty slot) |
+| Flame Column (65) | Ice Wall (65) | — (65, empty slot) | Madness (65) |
+| — (75, empty slot) | — (75, empty slot) | Corpse Bloom (75) | Mirror Image (75) |
+| Phoenix (85) | — (85, empty slot) | Golem (85) | Wind Blade (85) unlocked, **not bought** |
+
+Upgrades: most older ones maxed (Chain Bounces 4, Flurry shots 4, Flame Burst range 4, Permafrost 4, Crit damage 4, Ring of Fire rings 4, Chain Split 3, Rockfall count 3, Spore capacity 3, Vine Whip 3); the newer ones mostly 1–2 (Gust Force 2, Boulder Stun 1, Snowball Size 1, Ice Wall Strength 1, Mirror Image Copies 1, Golem Lifetime 1, Phoenix Hunger 1, Lightning Bolt cooldown 1, Tornado cooldown 1, Earthquake cooldown 1).
+
+**Observed:** **holds wave 115; dies at wave 116.**
+
+**Derived numbers** (Q = 10¹⁵; mage damage and attack speed are the save's live `baseStats`):
+
+| | Wave 115 | Wave 116 |
+|---|---|---|
+| Wave budget | 127Q HP | 173Q HP |
+| Incoming (one wave per 4s) | 31.8Q HP/s | 43.4Q HP/s |
+| Mean enemy (6 per wave) | 21.2Q | 28.9Q |
+
+| Mage | Damage | Atk/s | Arrow DPS | Hits to kill a mean wave-116 enemy |
+|---|---|---|---|---|
+| Fire | 557T | 0.585 | 326T | 52 |
+| Ice | 398T | 0.65 | 259T | 73 |
+| Earth | 643T | 0.4 | 257T | 45 |
+| Air | 362T | 0.975 | 353T | 80 |
+| **Team** | | | **1.19Q** | |
+
+**What this tells us:**
+- Basic arrows cover only **~4%** of wave 115's incoming HP/s (3% of 116's), against 16–50% at checkpoint 1. At this stage **skills are ~95% of the damage**: anything that changes skill damage moves this checkpoint far more than mage damage does.
+- One wave level is ×1.365 HP, so the step from holding (115) to dying (116) is a 36% gap; a change worth more than that in skill output should move the wall by about a level.
+- Typical enemies take 45–80 arrow hits, so arrows here mostly soften enemies for skills rather than kill them.

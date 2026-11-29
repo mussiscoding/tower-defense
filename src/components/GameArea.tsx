@@ -30,6 +30,8 @@ import FatalBondsEffect from "./FatalBondsEffect";
 import IceWallLayer from "./IceWallLayer";
 import GolemLayer from "./GolemLayer";
 import PhoenixLayer from "./PhoenixLayer";
+import DragonLayer from "./DragonLayer";
+import EchoLayer from "./EchoLayer";
 import EnemyStatusLayer from "./EnemyStatusLayer";
 import { createLevelUpAnimation, createFloatingText, createDamageNumber, grantElementXP } from "../utils/gameLogic";
 import {
@@ -49,6 +51,7 @@ import {
   processIceWalls,
   processGolems,
   processPhoenix,
+  processDragons,
   processAoeZones,
   resetAoeZoneTracking,
   processLandMines,
@@ -215,7 +218,8 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         state.core.purchases,
         state.core.elements,
         attackSpeedMultiplier,
-        state.entities.landMines
+        state.entities.landMines,
+        state.entities.echo
       );
 
       state.entities.defenders = updatedDefenders;
@@ -231,7 +235,8 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         state.core.elements,
         state.tracking.globalSkillCooldowns,
         now,
-        state.core.mageProgress
+        state.core.mageProgress,
+        state.entities.echo
       );
       state.visuals.skillVisuals.push(...globalResults.skillVisuals);
       state.visuals.damageNumbers.push(...globalResults.damageNumbers);
@@ -241,6 +246,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       state.entities.sweeps.push(...globalResults.sweeps);
       state.entities.iceWalls.push(...globalResults.iceWalls);
       state.entities.golems.push(...globalResults.golems);
+      state.entities.dragons.push(...globalResults.dragons);
       // Mirror Image copies split off the air mage (only if there is one, and no copies are up already)
       if (
         globalResults.mirrorImages.length > 0 &&
@@ -251,6 +257,10 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       }
       state.entities.aoeZones.push(...globalResults.aoeZones);
       state.visuals.lightningBolts.push(...globalResults.lightningBolts);
+      if (globalResults.echoUntil) {
+        state.entities.echo.from = now;
+        state.entities.echo.until = globalResults.echoUntil;
+      }
       if (globalResults.attackSpeedBuff) {
         state.entities.attackSpeedBuff = globalResults.attackSpeedBuff;
       }
@@ -309,6 +319,17 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       );
       state.entities.golems = golemResults.activeGolems;
       state.visuals.damageNumbers.push(...golemResults.damageNumbers);
+
+      // 6d5. PROCESS DRAGONS (one pass across the field, breathing on enemies in reach)
+      const dragonResults = processDragons(
+        state.entities.dragons,
+        enemiesAfterDefenderAttacks,
+        state.core.elements,
+        now,
+        state.core.mageProgress
+      );
+      state.entities.dragons = dragonResults.activeDragons;
+      state.visuals.damageNumbers.push(...dragonResults.damageNumbers);
 
       // 6e. PROCESS AOE ZONES (blizzard, firestorm — slow + damage enemies in radius)
       const aoeZoneResults = processAoeZones(
@@ -559,6 +580,8 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         state.entities.sweeps = [];
         state.entities.iceWalls = [];
         state.entities.golems = [];
+        state.entities.dragons = [];
+        state.entities.echo = { from: 0, until: 0, queue: [] };
         state.entities.phoenix = null;
         state.entities.aoeZones = [];
         state.entities.landMines = [];
@@ -1012,6 +1035,8 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         {entities.iceWalls.length > 0 && <IceWallLayer walls={entities.iceWalls} />}
         {entities.golems.length > 0 && <GolemLayer golems={entities.golems} />}
         {entities.phoenix && <PhoenixLayer phoenix={entities.phoenix} />}
+        {entities.dragons.length > 0 && <DragonLayer dragons={entities.dragons} />}
+        {Date.now() < entities.echo.until && <EchoLayer echo={entities.echo} defenders={entities.defenders} />}
 
         {entities.snowBanks?.map((snowBank) => (
           <SnowBankEffect key={snowBank.id} snowBank={snowBank} />
