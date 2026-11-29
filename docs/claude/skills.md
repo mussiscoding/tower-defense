@@ -45,7 +45,7 @@ interface Skill {
 |----------|----------|---------|----------|
 | `attack_modifier` | None (passive) | Every arrow hit | Fire chain, ice slow, earth splash, air crit |
 | `active` | Per-defender (`defender.skillCooldowns`) | On defender attack/idle | Air burst, earth fissure, earth land mines, fire fatal bonds |
-| `spell` | Global (`TrackingState.globalSkillCooldowns`) | Own cooldown timer | Earthquake, blizzard, firestorm, lightning bolt, ring of fire, gust, rolling boulder, snowball, ice wall, mirror image, golem, dragon, echo |
+| `spell` | Global (`TrackingState.globalSkillCooldowns`) | Own cooldown timer | Earthquake, blizzard, firestorm, lightning bolt, ring of fire, gust, rolling boulder, snowball, ice wall, mirror image, golem, dragon, echo, updraft |
 
 ## Event Handlers
 

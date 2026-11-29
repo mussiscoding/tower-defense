@@ -35,6 +35,8 @@ export const moveEnemies = (enemies: Enemy[], currentTime: number, iceWalls?: Ic
   return enemies.map((enemy) => {
     // Maddened enemies move via processMadness, skip normal movement
     if (enemy.madness) return enemy;
+    // Airborne enemies hang in the Updraft (processAirborne moves them)
+    if (enemy.airborne) return enemy;
 
     let effectiveSpeed = enemy.speed;
     let vortexPullX = 0;

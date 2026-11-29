@@ -25,6 +25,7 @@ import {
   earthGolemGlobalCast,
   fireDragonGlobalCast,
   earthEchoGlobalCast,
+  airUpdraftGlobalCast,
   fireLightningBoltGlobalCast,
   vortexGlobalCast,
 } from "./skillEffects";
@@ -144,6 +145,12 @@ export const SKILL_BASE_VALUES = {
   ICE_WALL_MAX_LIFE: 30000, // = the cooldown, so there's only ever one wall up
   ICE_WALL_SHATTER_MULT: 2, // x ice damage to the crowd behind it when it breaks
   ICE_WALL_SHATTER_RANGE: 60, // px behind the wall the shards reach
+  AIR_UPDRAFT_COOLDOWN: 25000,
+  AIR_UPDRAFT_RADIUS: 70, // px around the cluster it lifts
+  AIR_UPDRAFT_RISE_MS: 400,
+  AIR_UPDRAFT_HANG_MS: 1600,
+  AIR_UPDRAFT_DROP_MS: 300,
+  AIR_UPDRAFT_DAMAGE_MULT: 8, // x air damage to each enemy as it slams down
   EARTH_ECHO_COOLDOWN: 67000, // shares no multiples with the round cooldowns, so the window drifts against them
   EARTH_ECHO_WINDOW: 10000,
   EARTH_ECHO_DELAY_MS: 800, // between a cast and its echo
@@ -732,13 +739,21 @@ export const allSkills: Skill[] = [
     onGlobalCast: airGustGlobalCast,
   }),
   createSkill({
-    id: "air_placeholder_55",
-    name: "Air Skill",
-    description: "[TBD - Air L55 Skill]",
-    cost: 2000000,
+    id: "air_updraft",
+    name: "Updraft",
+    description: "A whirl lifts a cluster of enemies into the air, holds them helpless, then slams them down",
+    cost: 100000000000, // 100B
     unlockRequirements: { air: 55 },
     icon: "7",
-    category: "attack_modifier",
+    category: "spell",
+    global: true,
+    cooldown: SKILL_BASE_VALUES.AIR_UPDRAFT_COOLDOWN,
+    priority: 5,
+    statName: "Lift radius",
+    baseValue: SKILL_BASE_VALUES.AIR_UPDRAFT_RADIUS,
+    upgradeId: "air_updraft_reach_upgrade",
+    unit: "px",
+    onGlobalCast: airUpdraftGlobalCast,
   }),
   createSkill({
     id: "air_madness",

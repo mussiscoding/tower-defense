@@ -390,6 +390,17 @@ export const allUpgrades: UpgradeShopItem[] = [
     maxPurchases: 1,
   }),
   createUpgrade({
+    id: "air_updraft_reach_upgrade",
+    name: "Updraft Reach",
+    upgradeAmount: 15,
+    cost: 500000000000000, // 500T
+    prerequisiteSkill: "air_updraft",
+    costScalingFactor: 1024,
+    unit: "px",
+    descriptionSuffix: " lift radius",
+    maxPurchases: 3,
+  }),
+  createUpgrade({
     id: "air_gust_force_upgrade",
     name: "Gust Force",
     upgradeAmount: 20,

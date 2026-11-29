@@ -63,6 +63,7 @@ export interface Enemy {
   freezeUntil?: number;
   knockback?: { until: number; speed: number }; // pushed back towards spawn, `speed` px per tick
   stunUntil?: number; // stopped in place, stars circling (not a freeze: frozen-only effects ignore it)
+  airborne?: { start: number; landAt: number; damage: number; cx: number; cy: number }; // lifted by Updraft, slams down at landAt
   permafrostCount?: number;
   spawnAnimation?: {
     originY: number;    // parent's Y (center)
@@ -229,7 +230,7 @@ export interface SkillVisual {
   radius: number;
   startTime: number;
   duration: number; // milliseconds
-  style?: "earth" | "ice" | "fissure" | "earthquake" | "mortar" | "flame_column" | "blizzard" | "firestorm" | "ring_of_fire" | "gust" | "boulder" | "snowball" | "wind_blade"; // Visual style (defaults to earth)
+  style?: "earth" | "ice" | "fissure" | "earthquake" | "mortar" | "flame_column" | "blizzard" | "firestorm" | "ring_of_fire" | "gust" | "boulder" | "snowball" | "wind_blade" | "updraft"; // Visual style (defaults to earth)
   width?: number; // For fissure-style effects (line length)
   angle?: number; // Rotation in radians (0 = pointing right)
   lane?: SweepData["lane"]; // For sweep visuals whose band drifts and grows (Snowball)

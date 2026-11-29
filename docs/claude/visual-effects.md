@@ -128,6 +128,10 @@ All arrows are drawn by `ProjectileLayer.tsx` on one canvas over the field, via 
 - **Attack Speed Buff** (`MageSprite.tsx`, `windBuff`): wind ribbons circling each mage, the back half drawn behind the sprite and the front half over it.
 - Tune on `sprite-demo/status.html`.
 
+## Updraft
+
+The `updraft` skill visual is drawn by `Updraft.tsx` with `updraftRenderer.ts` (2 screen px per art pixel, canvas standing on the whirl's centre), timed from the skill data (`AIR_UPDRAFT_RISE_MS`, `_HANG_MS`, `_DROP_MS`): a ring of wind dashes spins on the ground and a spiralling column of air grows out of it, carrying leaves and dust, spins while the enemies hang, collapses as they drop, then a ring of dust and slam lines bursts out. The lifted enemies themselves are drawn by `Enemy.tsx`: the body (`.enemy-lifter`) rises by `airborneHeight` and wobbles, kicking, over a shadow (`.enemy-air-shadow`) that stays on the ground and fades as they rise. Tune on `sprite-demo/updraft.html`.
+
 ## Echo
 
 While Echo's window is open, `EchoLayer.tsx` draws `echoRenderer.ts` on a field canvas (2 screen px per art pixel): earthen rune glyphs wheeling round every mage (dimmer as they pass behind), a green glow pulsing along the castle wall's face, and a ripple running down the wall as the window opens. Echoed casts' skill visuals carry `echo: true`, and `SkillVisual.tsx` wraps them in `.skill-echo` (a grayscale/sepia filter at 80% opacity, covering the field so positions are unchanged), so a repeat is the same effect, ghostly and stone-tinted. Effects drawn on shared layers (Ice Wall, Golem, Dragon) aren't tinted when echoed. Tune on `sprite-demo/echo.html`.

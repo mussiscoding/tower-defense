@@ -50,6 +50,10 @@ There's no header bar; the HUD floats over the field in small pills: dark transl
 
 New HUD items go in whichever group matches how often they're used.
 
+## Big numbers
+
+Always show numbers through `formatNumber` (`src/utils/formatNumber.ts`): short-scale suffixes K, M, B, T, Q, Qi (quintillion), s (sextillion), S (septillion), O, N, D, switching at 10 of each unit so up to four digits show before it (9999.9K, then 10M). Add a suffix to its table when late-game numbers outgrow D.
+
 ## Skill cooldown clocks
 
 Bought skills with a cooldown show a clock on their icon in the drawer (`SkillsRow.tsx`): a dark wedge for the time left that clears clockwise from 12 o'clock, so the icon is fully lit when the skill is ready. It reads `tracking.globalSkillCooldowns` (global skills) or the element's `defender.skillCooldowns` (per-mage actives) every frame and writes a `--cooldown` CSS variable straight to the DOM; don't route it through React state.

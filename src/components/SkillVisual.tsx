@@ -14,6 +14,7 @@ import Gust from "./skillVisuals/Gust";
 import Boulder from "./skillVisuals/Boulder";
 import Snowball from "./skillVisuals/Snowball";
 import WindBlade from "./skillVisuals/WindBlade";
+import Updraft from "./skillVisuals/Updraft";
 
 const DEFAULT_STYLE: NonNullable<SkillVisual["style"]> = "earth";
 
@@ -31,6 +32,7 @@ const RENDERERS: Record<NonNullable<SkillVisual["style"]>, React.FC<SkillVisualR
   boulder: Boulder,
   snowball: Snowball,
   wind_blade: WindBlade,
+  updraft: Updraft,
 };
 
 interface Props {

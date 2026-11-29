@@ -52,6 +52,7 @@ import {
   processGolems,
   processPhoenix,
   processDragons,
+  processAirborne,
   processAoeZones,
   resetAoeZoneTracking,
   processLandMines,
@@ -330,6 +331,11 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       );
       state.entities.dragons = dragonResults.activeDragons;
       state.visuals.damageNumbers.push(...dragonResults.damageNumbers);
+
+      // 6d6. AIRBORNE (Updraft: drawn into the whirl, then slammed down)
+      state.visuals.damageNumbers.push(
+        ...processAirborne(enemiesAfterDefenderAttacks, state.core.elements, now, state.core.mageProgress)
+      );
 
       // 6e. PROCESS AOE ZONES (blizzard, firestorm — slow + damage enemies in radius)
       const aoeZoneResults = processAoeZones(

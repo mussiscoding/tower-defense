@@ -3,6 +3,7 @@ import type { Enemy as EnemyType } from "../types/GameState";
 import IceBlockEffect from "./IceBlockEffect";
 import EnemySprite from "./EnemySprite";
 import { enemySpriteSize } from "../utils/enemySpriteKey";
+import { airborneHeight } from "../utils/gameLogic/updraft";
 import "./Enemy.css";
 
 interface EnemyProps {
@@ -33,6 +34,13 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
     spawnOffsetY = baseOffset * (1 - t) + Math.sin(t * Math.PI) * -10; // lerp + arc
   }
 
+  // Lifted by Updraft: the body rises and wobbles, kicking; its shadow stays on the ground.
+  const now = Date.now();
+  const lift = enemy.airborne ? airborneHeight(enemy.airborne, now) : 0;
+  const lifter: React.CSSProperties | undefined = enemy.airborne
+    ? { transform: `translateY(${-lift}px) rotate(${Math.sin(now / 80) * 9}deg)` }
+    : undefined;
+
   return (
     <div
       className={`enemy ${isSlowed ? "enemy-slow" : ""} ${enemy.enemyType === "guardian" ? "enemy-guardian" : ""}`}
@@ -44,22 +52,25 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
       }}
       onClick={() => onClick(enemy)}
     >
-      <div className="enemy-health-bar">
-        <div
-          className="enemy-health-fill"
-          style={{ width: `${healthPercentage}%` }}
-        ></div>
-      </div>
-      <div className="enemy-sprite-area">
-        <EnemySprite
-          enemyType={enemy.enemyType}
-          guardianMilestone={enemy.guardianMilestone}
-          isPaused={isPaused}
-        />
-        <IceBlockEffect freezeUntil={enemy.freezeUntil} pixelSize={iceScale} />
-      </div>
-      <div className="enemy-health-text">
-        {enemy.health}/{enemy.maxHealth}
+      {enemy.airborne && <div className="enemy-air-shadow" style={{ opacity: 0.45 - lift / 200 }} />}
+      <div className="enemy-lifter" style={lifter}>
+        <div className="enemy-health-bar">
+          <div
+            className="enemy-health-fill"
+            style={{ width: `${healthPercentage}%` }}
+          ></div>
+        </div>
+        <div className="enemy-sprite-area">
+          <EnemySprite
+            enemyType={enemy.enemyType}
+            guardianMilestone={enemy.guardianMilestone}
+            isPaused={isPaused}
+          />
+          <IceBlockEffect freezeUntil={enemy.freezeUntil} pixelSize={iceScale} />
+        </div>
+        <div className="enemy-health-text">
+          {enemy.health}/{enemy.maxHealth}
+        </div>
       </div>
     </div>
   );

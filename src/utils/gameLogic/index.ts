@@ -59,6 +59,7 @@ export { processIceWalls } from "./iceWall";
 export { processGolems } from "./golem";
 export { processPhoenix } from "./phoenix";
 export { processDragons } from "./dragon";
+export { processAirborne, airborneHeight } from "./updraft";
 export { sweepFront, sweepLaneAt } from "./sweepFront";
 
 // AOE Zones (blizzard, firestorm, etc.)

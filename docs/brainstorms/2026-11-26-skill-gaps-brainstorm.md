@@ -72,7 +72,7 @@ A phoenix egg sits at the side of the field. As fire gets kills, little flames (
 
 Built since round 1: everything above except the Dragon. Open: air 55, ice 75, ice 85, earth 65.
 
-### Air 55 — Updraft (picked)
+### Air 55 — Updraft (built: air L55)
 A whirl lifts a cluster of enemies into the air (shadows left on the ground, legs kicking), holds them there helpless, then drops them to slam down for damage. Picked for the look: nothing else in the game lifts enemies, and it reads nothing like a freeze.
 
 ### Considered, not picked (and why)
