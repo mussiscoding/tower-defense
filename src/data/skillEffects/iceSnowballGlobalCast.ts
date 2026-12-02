@@ -6,8 +6,8 @@ import { GAME_DIMENSIONS, MAGE_Y } from "../../constants/gameDimensions";
 import { MAGE_BODY } from "../../constants/mageLayout";
 
 // The ice mage throws a snowball towards the busiest part of the field. It
-// starts small and grows as it rolls, slowing and hurting everything it rolls
-// over: a widening cone from the mage to the forest edge.
+// starts small and grows as it rolls, gathering up every enemy it reaches, and
+// bursts at the forest edge, dropping them hurt and stunned (see sweep.ts).
 export const iceSnowballGlobalCast = (context: SkillContext) => {
   const enemies = context.enemies.filter((e) => e.health > 0 && e.x < GAME_DIMENSIONS.WIDTH - 20);
   if (enemies.length === 0) return;
@@ -37,8 +37,11 @@ export const iceSnowballGlobalCast = (context: SkillContext) => {
     lane,
     startTime: now,
     duration,
-    damage: Math.max(1, Math.floor((context.elements.ice?.baseStats.damage || 9) * SKILL_BASE_VALUES.ICE_SNOWBALL_DAMAGE_MULT)),
-    slow: { effect: SKILL_BASE_VALUES.ICE_SNOWBALL_SLOW, ms: SKILL_BASE_VALUES.ICE_SNOWBALL_SLOW_MS },
+    damage: 0,
+    carry: {
+      burstDamage: Math.max(1, Math.floor((context.elements.ice?.baseStats.damage || 9) * SKILL_BASE_VALUES.ICE_SNOWBALL_BURST_MULT)),
+      stunMs: SKILL_BASE_VALUES.ICE_SNOWBALL_STUN_MS,
+    },
   });
   context.skillVisuals.push(
     createSkillVisual(GAME_DIMENSIONS.WIDTH / 2, startY, endRadius, now, {

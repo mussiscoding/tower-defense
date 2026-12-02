@@ -23,6 +23,7 @@ const hashId = (id: string) => {
 export function drawEnemyStatus(ctx: CanvasRenderingContext2D, enemies: Enemy[], now: number) {
   ctx.clearRect(0, 0, STATUS_W, STATUS_H);
   for (const e of enemies) {
+    if (e.carried) continue;
     const stunned = e.stunUntil !== undefined && now < e.stunUntil;
     if (e.health <= 0 || (!e.madness && !stunned)) continue;
     const size = enemySpriteSize(e.enemyType, e.guardianMilestone);

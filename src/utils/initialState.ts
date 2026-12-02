@@ -76,6 +76,8 @@ export const createInitialEntityState = (): EntityState => ({
   golems: [],
   dragons: [],
   echo: { from: 0, until: 0, queue: [] },
+  iceLens: { from: 0, until: 0, flashes: [] },
+  frozenDead: [],
   phoenix: null,
   aoeZones: [],
   landMines: [],

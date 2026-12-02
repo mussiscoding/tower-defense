@@ -37,6 +37,8 @@ export const moveEnemies = (enemies: Enemy[], currentTime: number, iceWalls?: Ic
     if (enemy.madness) return enemy;
     // Airborne enemies hang in the Updraft (processAirborne moves them)
     if (enemy.airborne) return enemy;
+    // Rolled up in a Snowball (processSweeps carries them)
+    if (enemy.carried) return enemy;
 
     let effectiveSpeed = enemy.speed;
     let vortexPullX = 0;

@@ -2,6 +2,7 @@ import type { Enemy, SweepData, DamageNumber } from "../../types/GameState";
 import type { ElementType } from "../../data/elements";
 import type { ElementData, MageProgress } from "../../types/GameState";
 import { GAME_TIMING } from "../../constants/gameTiming";
+import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 import { createDamageNumber } from "./uiUtils";
 import { grantElementXP } from "./mutations";
 import { isVerticalSweep, sweepFront, sweepLaneAt } from "./sweepFront";
@@ -54,6 +55,14 @@ export const processSweeps = (
       if (enemy.health <= 0 || hit.has(enemy.id) || (pos - front) * dir > 0) continue;
       if (lane && Math.abs(enemy.y + 15 - lane.y) > lane.radius) continue;
       hit.add(enemy.id);
+      if (sweep.carry) {
+        if (!enemy.madness && !enemy.airborne && !enemy.carried) {
+          // Mostly on the front and the rim, so you can see them; a few round the back.
+          enemy.carried = { sweepId: sweep.id, angle: Math.random() * Math.PI * 2, z: Math.random() * 1.35 - 0.35, radius: lane?.radius ?? 0, ...sweep.carry };
+          enemy.knockback = undefined;
+        }
+        continue;
+      }
       enemy.health = Math.max(0, enemy.health - sweep.damage);
       if (sweep.pushDistance && !enemy.madness) {
         enemy.knockback = {
@@ -69,6 +78,31 @@ export const processSweeps = (
       damageNumbers.push(createDamageNumber(sweep.damage, enemy.x + 10, enemy.y - 10, sweep.element, currentTime));
       grantElementXP(elements, sweep.element, sweep.damage, mageProgress?.[sweep.element]);
     }
+  }
+
+  // Carried enemies ride at the ball's centre; when their sweep is over they tumble out around it.
+  const live = new Map(activeSweeps.map((s) => [s.id, s]));
+  for (const enemy of enemies) {
+    if (!enemy.carried) continue;
+    const sweep = live.get(enemy.carried.sweepId);
+    if (sweep && currentTime <= sweep.startTime + sweep.duration) {
+      const p = (currentTime - sweep.startTime) / sweep.duration;
+      const lane = sweep.lane ? sweepLaneAt(sweep.lane, p) : { y: enemy.y + 15, radius: 0 };
+      enemy.x = sweepFront(sweep.startTime, sweep.duration, currentTime) - 10;
+      enemy.y = lane.y - 15;
+      enemy.carried.radius = lane.radius;
+      continue;
+    }
+    const { angle, radius, burstDamage, stunMs } = enemy.carried;
+    enemy.carried = undefined;
+    // Spread over where the ball was, kept on the field (the ball ends half off the edge).
+    const cx = Math.min(enemy.x, GAME_DIMENSIONS.WIDTH - 30 - radius);
+    enemy.x = Math.min(GAME_DIMENSIONS.WIDTH - 30, cx + Math.cos(angle) * radius * 0.8);
+    enemy.y = Math.max(0, Math.min(GAME_DIMENSIONS.HEIGHT - 30, enemy.y + Math.sin(angle) * radius * 0.8));
+    enemy.health = Math.max(0, enemy.health - burstDamage);
+    enemy.stunUntil = Math.max(enemy.stunUntil ?? 0, currentTime + stunMs);
+    damageNumbers.push(createDamageNumber(burstDamage, enemy.x + 10, enemy.y - 10, "ice", currentTime));
+    grantElementXP(elements, "ice", burstDamage, mageProgress?.ice);
   }
 
   return { activeSweeps, damageNumbers };

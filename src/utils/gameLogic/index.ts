@@ -58,6 +58,8 @@ export { processSweeps, resetSweepTracking } from "./sweep";
 export { processIceWalls } from "./iceWall";
 export { processGolems } from "./golem";
 export { processPhoenix } from "./phoenix";
+export { processIceLens } from "./iceLens";
+export { processFrozenDead, raiseFrozenDead } from "./frozenDead";
 export { processDragons } from "./dragon";
 export { processAirborne, airborneHeight } from "./updraft";
 export { sweepFront, sweepLaneAt } from "./sweepFront";

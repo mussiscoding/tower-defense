@@ -12,6 +12,8 @@ import type {
   GolemData,
   DragonData,
   EchoState,
+  IceLensState,
+  ThrallData,
   PhoenixData,
   AoeZoneData,
   LandMineData,
@@ -104,6 +106,8 @@ export interface EntityState {
   golems: GolemData[];
   dragons: DragonData[];
   echo: EchoState;
+  iceLens: IceLensState;
+  frozenDead: ThrallData[]; // Frozen Dead thralls (not saved)
   phoenix: PhoenixData | null; // the Phoenix egg cycle, while Phoenix is owned
   aoeZones: AoeZoneData[];
   landMines: LandMineData[];

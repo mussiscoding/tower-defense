@@ -38,6 +38,8 @@ iceWalls: IceWallData[],       // Ice Walls blocking enemies until they shatter
 golems: GolemData[],           // Golems walking to enemies and punching them
 dragons: DragonData[],         // Dragons making one pass across the field, breathing fire
 echo: EchoState,               // Echo's window and the casts queued to repeat (not saved)
+iceLens: IceLensState,         // Ice Lens's window and its split glints (not saved)
+frozenDead: ThrallData[],      // Frozen Dead thralls (not saved)
 phoenix: PhoenixData | null,   // the Phoenix egg cycle while Phoenix is owned (not saved)
 aoeZones: AoeZoneData[],
 landMines: LandMineData[],
@@ -107,7 +109,7 @@ This avoids React re-rendering on every mutation during a tick.
 
 ### Enemy
 Core fields: `id, x, y, health, maxHealth, speed, goldValue, enemyType`
-Effect fields: `slowEffect, slowEndTime, freezeUntil, permafrostCount, vortexEffect, madness, bondGroupId`
+Effect fields: `slowEffect, slowEndTime, freezeUntil, permafrostCount, vortexEffect, madness, bondGroupId, carried`
 
 ### Defender
 Core fields: `id, type, x, y, damage, attackSpeed, range, lastAttack, level, cost`

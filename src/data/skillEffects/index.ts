@@ -25,4 +25,5 @@ export * from "./airMirrorImageGlobalCast";
 export * from "./earthGolemGlobalCast";
 export * from "./fireDragonGlobalCast";
 export * from "./earthEchoGlobalCast";
+export * from "./iceLensGlobalCast";
 export * from "./airUpdraftGlobalCast";

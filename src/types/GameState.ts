@@ -63,6 +63,7 @@ export interface Enemy {
   freezeUntil?: number;
   knockback?: { until: number; speed: number }; // pushed back towards spawn, `speed` px per tick
   stunUntil?: number; // stopped in place, stars circling (not a freeze: frozen-only effects ignore it)
+  carried?: { sweepId: string; angle: number; z: number; radius: number; burstDamage: number; stunMs: number }; // rolled up in a Snowball: moves with it, stuck in at a point on the ball (`angle` round it, `z` towards the viewer)
   airborne?: { start: number; landAt: number; damage: number; cx: number; cy: number }; // lifted by Updraft, slams down at landAt
   permafrostCount?: number;
   spawnAnimation?: {
@@ -204,6 +205,7 @@ export interface Arrow {
   damageOverride?: number; // Override damage (e.g. bounce arrows deal reduced damage)
   bounceCount?: number; // How many times this arrow has bounced (for chain limit)
   projectile?: "madness" | "fatal_bonds"; // Special projectile look instead of the element's
+  lensed?: boolean; // already through the Ice Lens (or one of its shards), so it doesn't split again
 }
 
 export interface GoldPopup {
@@ -285,7 +287,8 @@ export interface SweepData {
   lane?: { y: number; radius: number; endY?: number; endRadius?: number };
   pushDistance?: number; // px shoved back (Gust)
   stunMs?: number; // stun (Rolling Boulder)
-  slow?: { effect: number; ms: number }; // % slow and how long (Snowball)
+  slow?: { effect: number; ms: number }; // % slow and how long
+  carry?: { burstDamage: number; stunMs: number }; // picks up what it reaches and drops it at the end, hurt and stunned (Snowball)
   direction?: SweepDirection; // default "right", from the castle; "down"/"up" cross the field vertically (Phoenix)
 }
 
@@ -337,6 +340,26 @@ export interface EchoState {
   from: number; // when the current window opened
   until: number; // the Echo window: skills cast before this happen twice
   queue: EchoCast[];
+}
+
+/** An enemy that died frozen or slowed, risen in ice to fight its own side (Frozen Dead). */
+export interface ThrallData {
+  id: string;
+  x: number; // same box as an enemy: x, y its top left
+  y: number;
+  enemyType?: EnemyType; // which sprite it rose from
+  guardianMilestone?: number;
+  punch: number; // damage per punch
+  startTime: number;
+  until: number;
+  targetId?: string; // the enemy it's holding and punching
+  lastPunch: number;
+}
+
+export interface IceLensState {
+  from: number; // when the lens rose
+  until: number; // projectiles crossing it before this split
+  flashes: { x: number; y: number; at: number }[]; // where projectiles split, for the glint
 }
 
 export interface PhoenixData {
@@ -460,6 +483,7 @@ export interface SkillContext {
   golems?: GolemData[]; // Golems (only global casts write these)
   dragons?: DragonData[]; // Dragons (only global casts write these)
   echoUntil?: number; // set by Echo's cast: its window's end
+  iceLensUntil?: number; // set by Ice Lens's cast: when the lens goes
   mirrorImages?: Defender[]; // Mirror Image copies to add (only global casts write these)
   sweeps?: SweepData[]; // Fronts crossing the field: Gust, Rolling Boulder, Snowball (only global casts write these)
   aoeZones: AoeZoneData[]; // For skills that create AOE zone effects (blizzard, firestorm, etc.)

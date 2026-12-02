@@ -186,8 +186,8 @@ export const allUpgrades: UpgradeShopItem[] = [
   createUpgrade({
     id: "ice_snowball_size_upgrade",
     name: "Snowball Size",
-    upgradeAmount: 15,
-    cost: 500000000000000, // 500T
+    upgradeAmount: 10,
+    cost: 50000000000000000, // 50Q
     prerequisiteSkill: "ice_snowball",
     costScalingFactor: 1024,
     unit: "px",
@@ -204,6 +204,28 @@ export const allUpgrades: UpgradeShopItem[] = [
     unit: "s",
     descriptionSuffix: " of enemy hacking",
     maxPurchases: 3,
+  }),
+  createUpgrade({
+    id: "ice_frozen_dead_max_upgrade",
+    name: "Frozen Dead Thralls",
+    upgradeAmount: 1,
+    cost: 500000000000000, // 500T
+    prerequisiteSkill: "ice_frozen_dead",
+    costScalingFactor: 1024,
+    unit: "",
+    descriptionSuffix: " thrall",
+    maxPurchases: 3,
+  }),
+  createUpgrade({
+    id: "ice_lens_shards_upgrade",
+    name: "Ice Lens Shards",
+    upgradeAmount: 1,
+    cost: 1000000000000000, // 1Q
+    prerequisiteSkill: "ice_lens",
+    costScalingFactor: 1024,
+    unit: "",
+    descriptionSuffix: " shard",
+    maxPurchases: 1,
   }),
   createUpgrade({
     id: "ice_snow_bank_duration_upgrade",

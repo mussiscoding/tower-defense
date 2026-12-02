@@ -32,6 +32,9 @@ import GolemLayer from "./GolemLayer";
 import PhoenixLayer from "./PhoenixLayer";
 import DragonLayer from "./DragonLayer";
 import EchoLayer from "./EchoLayer";
+import IceLensLayer from "./IceLensLayer";
+import SnowballCargoLayer from "./SnowballCargoLayer";
+import FrozenDeadLayer from "./FrozenDeadLayer";
 import EnemyStatusLayer from "./EnemyStatusLayer";
 import { createLevelUpAnimation, createFloatingText, createDamageNumber, grantElementXP } from "../utils/gameLogic";
 import {
@@ -59,6 +62,9 @@ import {
   processFlowers,
   processMadness,
   processArrowImpacts,
+  processIceLens,
+  processFrozenDead,
+  raiseFrozenDead,
   handleEnemyDeath,
   processGuardianKill,
   checkEnemyKillAchievements,
@@ -258,6 +264,10 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       }
       state.entities.aoeZones.push(...globalResults.aoeZones);
       state.visuals.lightningBolts.push(...globalResults.lightningBolts);
+      if (globalResults.iceLensUntil) {
+        if (now >= state.entities.iceLens.until) state.entities.iceLens.from = now;
+        state.entities.iceLens.until = globalResults.iceLensUntil;
+      }
       if (globalResults.echoUntil) {
         state.entities.echo.from = now;
         state.entities.echo.until = globalResults.echoUntil;
@@ -320,6 +330,17 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       );
       state.entities.golems = golemResults.activeGolems;
       state.visuals.damageNumbers.push(...golemResults.damageNumbers);
+
+      // 6d4b. FROZEN DEAD (thralls walk back and punch what's in their way)
+      const thrallResults = processFrozenDead(
+        state.entities.frozenDead,
+        enemiesAfterDefenderAttacks,
+        state.core.elements,
+        now,
+        state.core.mageProgress
+      );
+      state.entities.frozenDead = thrallResults.thralls;
+      state.visuals.damageNumbers.push(...thrallResults.damageNumbers);
 
       // 6d5. PROCESS DRAGONS (one pass across the field, breathing on enemies in reach)
       const dragonResults = processDragons(
@@ -394,7 +415,15 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         achievementEvents,
         flowers: newFlowersFromDeaths,
       } = processArrowImpacts(
-        [...state.entities.arrows, ...newArrows],
+        processIceLens(
+          [...state.entities.arrows, ...newArrows],
+          enemiesAfterDefenderAttacks,
+          state.entities.iceLens,
+          updatedPredictedArrowDamage,
+          state.core.elements,
+          state.core.purchases,
+          now,
+        ),
         enemiesAfterDefenderAttacks,
         now,
         updatedPredictedArrowDamage,
@@ -558,6 +587,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       );
       state.entities.phoenix = phoenixResult.phoenix;
       state.entities.sweeps.push(...phoenixResult.sweeps);
+      state.entities.frozenDead = raiseFrozenDead(state.entities.frozenDead, killsThisTick, state.core.purchases, now);
 
       // 9. REMOVE DEAD ENEMIES (after arrow impacts) + ADD SLIME CHILDREN
       const finalEnemies = [
@@ -588,6 +618,8 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         state.entities.golems = [];
         state.entities.dragons = [];
         state.entities.echo = { from: 0, until: 0, queue: [] };
+        state.entities.iceLens = { from: 0, until: 0, flashes: [] };
+        state.entities.frozenDead = [];
         state.entities.phoenix = null;
         state.entities.aoeZones = [];
         state.entities.landMines = [];
@@ -1040,8 +1072,11 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
 
         {entities.iceWalls.length > 0 && <IceWallLayer walls={entities.iceWalls} />}
         {entities.golems.length > 0 && <GolemLayer golems={entities.golems} />}
+        {entities.frozenDead.length > 0 && <FrozenDeadLayer thralls={entities.frozenDead} />}
         {entities.phoenix && <PhoenixLayer phoenix={entities.phoenix} />}
         {entities.dragons.length > 0 && <DragonLayer dragons={entities.dragons} />}
+        {entities.enemies.some((e) => e.carried) && <SnowballCargoLayer enemies={entities.enemies} />}
+        {(Date.now() < entities.iceLens.until || entities.iceLens.flashes.length > 0) && <IceLensLayer lens={entities.iceLens} />}
         {Date.now() < entities.echo.until && <EchoLayer echo={entities.echo} defenders={entities.defenders} />}
 
         {entities.snowBanks?.map((snowBank) => (

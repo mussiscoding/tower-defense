@@ -8,7 +8,7 @@ import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 // the air, where they hang helpless before being slammed down.
 export const airUpdraftGlobalCast = (context: SkillContext) => {
   const candidates = context.enemies.filter(
-    (e) => e.health > 0 && !e.airborne && !e.madness && e.x > GAME_DIMENSIONS.CASTLE_WIDTH && e.x < GAME_DIMENSIONS.WIDTH - 20,
+    (e) => e.health > 0 && !e.airborne && !e.carried && !e.madness && e.x > GAME_DIMENSIONS.CASTLE_WIDTH && e.x < GAME_DIMENSIONS.WIDTH - 20,
   );
   if (candidates.length === 0) return;
 

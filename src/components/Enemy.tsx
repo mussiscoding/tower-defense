@@ -49,6 +49,7 @@ const Enemy: React.FC<EnemyProps> = ({ enemy, onClick, isPaused }) => {
         top: `${enemy.y}px`,
         transform: `translateY(${spawnOffsetY}px) scale(${scale})`,
         transformOrigin: "center center",
+        visibility: enemy.carried ? "hidden" : undefined, // inside a Snowball: only its legs show (enemyStatusRenderer)
       }}
       onClick={() => onClick(enemy)}
     >

@@ -41,7 +41,7 @@ Air hits slice through enemies below X% HP. The problem: a small threshold (15%)
 - Accept it's overpowered and make it the L85 capstone.
 - Tie it to crits: only crits execute (below ~40-50%), so crit chance limits it and it makes the L10 crit skill matter.
 
-### Ice — Snowball (built: ice L55)
+### Ice — Snowball (built: ice L55; reworked into the L85 carry capstone in round 3)
 The ice mage throws a snowball that starts small and grows as it rolls out across the field, ending at the forest edge covering a quarter to a third of the field's height. Everything it passes is slowed and damaged — effectively a widening cone of damage over time.
 - Hits only as it passes; no lingering trail.
 - Similar shape to Dragon Slave (below); keep the two looking different.
@@ -89,9 +89,19 @@ Air already does (Attack Speed Buff), and the bar it sets is that you *see* it: 
 Starting points that pass the bar:
 - **Fire — Overdrive:** every mage's skill cooldowns reset at once, so all their skills go off together. Bigger the more skills you own.
 - **Earth — Echo** (built: earth L65, 10s window every 67s): for a while, every skill any mage casts happens twice, the repeat a beat later and ghostly stone-tinted.
-- **Ice — Ice Lens:** a crystal lens in front of the wall splits every arrow that flies through it into three shards. Visible, but "more arrows" again, close to air in spirit.
+- **Ice — Ice Lens** (built: ice L75, 2 shards, 3 with the upgrade, each aimed at a different enemy): a crystal lens in front of the wall splits every arrow that flies through it into three shards. Visible, but "more arrows" again, close to air in spirit.
 
 John likes all three; **Echo** most. Ice Lens: arrows themselves are only ~4% of damage late game (balance-baselines checkpoint 2), but if each shard is a real hit it triples the on-hit skill procs (chain, Flame Burst, Rubble, crits → Madness and Wind Blade, Permafrost), which is where the damage is.
+
+## Round 3 (2026-12-02): an ice capstone, and ice 55
+
+Ice Lens went in at 75 (interesting, but not a capstone). Considered for 85: Frozen Dead, Stasis (time stops, every projectile hangs in the air, all lands at once doubled; too close to Absolute Zero), Glacier (a slow ice front grinding out from the castle; Ice Wall plus a sweep), Comet (too close to Rockfall).
+
+### Ice 85 — Snowball, reworked to carry (built)
+Snowball moves up from 55 and becomes the capstone: it rolls slower (4.5s across), and instead of hitting what it passes it **picks enemies up**, a whole wave bundled into the ball with their little legs poking out and kicking, and carries them back to the forest edge. There it bursts: they tumble out, take a hit (20x ice damage, ~10% of an enemy, so it's a carry, not a kill) and lie stunned for 2s. Guardians and bosses get rolled up too, because it's funny. 45s cooldown, finishes at 90px radius (+10 per Size upgrade).
+
+### Ice 55 — Frozen Dead (built)
+Enemies that die while frozen rise as ice versions of themselves, turn round and march back towards the forest, fighting the enemies they meet like the Golem does: punching, and taking a while to go down. Different from Madness, which is immediate (a maddened enemy charges and explodes); thralls stick around. Ties the ice freezes (Permafrost, Absolute Zero, Snow Bank) to a payoff. Settled: enemies that die frozen **or slowed** rise; up to 5 at once (+1 per upgrade, to 8); each holds the first enemy it meets and punches for 20% of its own max HP (as an enemy) per second; a flat 10s life, nothing wears them down.
 
 ## Not taken forward (this round)
 

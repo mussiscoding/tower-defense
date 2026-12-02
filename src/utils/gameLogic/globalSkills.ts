@@ -21,6 +21,7 @@ export interface GlobalSkillResults {
   lightningBolts: LightningBoltData[];
   attackSpeedBuff?: AttackSpeedBuff;
   echoUntil?: number;
+  iceLensUntil?: number;
 }
 
 /**
@@ -116,6 +117,7 @@ const castGlobalSkill = (
   results.lightningBolts.push(...skillContext.lightningBolts);
   if (skillContext.attackSpeedBuff) results.attackSpeedBuff = skillContext.attackSpeedBuff;
   if (skillContext.echoUntil) results.echoUntil = skillContext.echoUntil;
+  if (skillContext.iceLensUntil) results.iceLensUntil = skillContext.iceLensUntil;
 
   // Grant XP and create damage numbers from bonus damage
   for (const bonus of skillContext.bonusDamage) {

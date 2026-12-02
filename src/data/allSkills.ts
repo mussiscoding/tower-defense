@@ -25,6 +25,7 @@ import {
   earthGolemGlobalCast,
   fireDragonGlobalCast,
   earthEchoGlobalCast,
+  iceLensGlobalCast,
   airUpdraftGlobalCast,
   fireLightningBoltGlobalCast,
   vortexGlobalCast,
@@ -132,14 +133,13 @@ export const SKILL_BASE_VALUES = {
   EARTH_BOULDER_RADIUS: 24, // half the lane height it flattens
   EARTH_BOULDER_DAMAGE_MULT: 3, // x earth damage, once per enemy
   EARTH_BOULDER_STUN: 1500, // ms
-  ICE_SNOWBALL_COOLDOWN: 18000,
-  ICE_SNOWBALL_ROLL_MS: 1600, // time to roll across the field
+  ICE_SNOWBALL_COOLDOWN: 45000,
+  ICE_SNOWBALL_ROLL_MS: 4500, // time to roll across the field, slow enough to watch it gather enemies
   ICE_SNOWBALL_START_RADIUS: 8, // px, leaving the mage
-  ICE_SNOWBALL_END_RADIUS: 64, // px at the forest edge (~a fifth of the field)
-  ICE_SNOWBALL_DAMAGE_MULT: 2, // x ice damage, once per enemy
-  ICE_SNOWBALL_SLOW: 50, // %
-  ICE_SNOWBALL_SLOW_MS: 3000,
-  ICE_SNOWBALL_TRAIL_MS: 300, // the trail fades after the ball has passed
+  ICE_SNOWBALL_END_RADIUS: 90, // px at the forest edge
+  ICE_SNOWBALL_BURST_MULT: 20, // x ice damage to each enemy it carried, when it bursts (~10% of an enemy: a carry, not a kill)
+  ICE_SNOWBALL_STUN_MS: 2000, // the carried enemies lie stunned where they tumble out
+  ICE_SNOWBALL_TRAIL_MS: 500, // the trail fades and the burst flies out after the ball has stopped
   ICE_WALL_COOLDOWN: 30000,
   ICE_WALL_HOLD: 20000, // enemy-ms: 1 enemy pressing breaks it in 20s, 20 enemies in 1s
   ICE_WALL_MAX_LIFE: 30000, // = the cooldown, so there's only ever one wall up
@@ -175,6 +175,18 @@ export const SKILL_BASE_VALUES = {
   AIR_MIRROR_COOLDOWN: 180000,
   AIR_MIRROR_DURATION: 30000,
   AIR_MIRROR_COPIES: 1,
+  ICE_FROZEN_DEAD_MAX: 5, // thralls up at once
+  ICE_FROZEN_DEAD_LIFE_MS: 10000,
+  ICE_FROZEN_DEAD_DPS: 0.2, // of the max HP the thrall had as an enemy, per second
+  ICE_FROZEN_DEAD_PUNCH_MS: 600, // damage lands in punches this far apart
+  ICE_FROZEN_DEAD_SPEED: 40, // px/s, walking back towards the forest
+  ICE_FROZEN_DEAD_RISE_MS: 500, // rising out of the frozen corpse
+  ICE_FROZEN_DEAD_CRUMBLE_MS: 400, // the end of its life, breaking into ice
+  ICE_LENS_COOLDOWN: 45000,
+  ICE_LENS_WINDOW: 12000,
+  ICE_LENS_SHARDS: 2, // each projectile through the lens leaves as this many, each a full hit
+  ICE_LENS_X: 130, // px: where the lens stands, in front of the castle wall
+  ICE_LENS_FLASH_MS: 250, // the glint where a projectile splits
   AIR_WIND_BLADE_THRESHOLD: 50, // % of max HP a crit must leave the enemy at or below
   FIRE_FLAME_COLUMN_COUNT: 7,
   FIRE_FLAME_COLUMN_RADIUS: 25,
@@ -467,21 +479,17 @@ export const allSkills: Skill[] = [
     onGlobalCast: iceAbsoluteZeroGlobalCast,
   }),
   createSkill({
-    id: "ice_snowball",
-    name: "Snowball",
-    description: "The ice mage throws a snowball that grows as it rolls across the field, slowing and hurting everything in its way",
-    cost: 100000000000,
+    id: "ice_frozen_dead",
+    name: "Frozen Dead",
+    description: "Enemies that die frozen or slowed rise as ice thralls and fight their way back towards the forest",
+    cost: 100000000000, // 100B
     unlockRequirements: { ice: 55 },
     icon: "7",
-    category: "spell",
-    global: true,
-    cooldown: SKILL_BASE_VALUES.ICE_SNOWBALL_COOLDOWN,
-    priority: 5,
-    statName: "Final Radius",
-    baseValue: SKILL_BASE_VALUES.ICE_SNOWBALL_END_RADIUS,
-    upgradeId: "ice_snowball_size_upgrade",
-    unit: "px",
-    onGlobalCast: iceSnowballGlobalCast,
+    category: "attack_modifier",
+    statName: "Thralls",
+    baseValue: SKILL_BASE_VALUES.ICE_FROZEN_DEAD_MAX,
+    upgradeId: "ice_frozen_dead_max_upgrade",
+    unit: "",
   }),
   createSkill({
     id: "ice_wall",
@@ -501,22 +509,38 @@ export const allSkills: Skill[] = [
     onGlobalCast: iceWallGlobalCast,
   }),
   createSkill({
-    id: "ice_placeholder_75",
-    name: "Ice Skill",
-    description: "[TBD - Ice L75 Skill]",
-    cost: 10000000,
+    id: "ice_lens",
+    name: "Ice Lens",
+    description: "A crystal lens splits every projectile that passes through it into shards",
+    cost: 100000000000000, // 100T
     unlockRequirements: { ice: 75 },
     icon: "9",
-    category: "attack_modifier",
+    category: "spell",
+    global: true,
+    cooldown: SKILL_BASE_VALUES.ICE_LENS_COOLDOWN,
+    priority: 9,
+    statName: "Shards",
+    baseValue: SKILL_BASE_VALUES.ICE_LENS_SHARDS,
+    upgradeId: "ice_lens_shards_upgrade",
+    unit: "",
+    onGlobalCast: iceLensGlobalCast,
   }),
   createSkill({
-    id: "ice_placeholder_85",
-    name: "Ice Skill",
-    description: "[TBD - Ice L85 Skill]",
-    cost: 20000000,
+    id: "ice_snowball",
+    name: "Snowball",
+    description: "A snowball rolls across the field, gathering up every enemy in its way, and bursts at the forest edge",
+    cost: 10000000000000000, // 10Q
     unlockRequirements: { ice: 85 },
     icon: "10",
-    category: "attack_modifier",
+    category: "spell",
+    global: true,
+    cooldown: SKILL_BASE_VALUES.ICE_SNOWBALL_COOLDOWN,
+    priority: 5,
+    statName: "Final Radius",
+    baseValue: SKILL_BASE_VALUES.ICE_SNOWBALL_END_RADIUS,
+    upgradeId: "ice_snowball_size_upgrade",
+    unit: "px",
+    onGlobalCast: iceSnowballGlobalCast,
   }),
 
   createSkill({

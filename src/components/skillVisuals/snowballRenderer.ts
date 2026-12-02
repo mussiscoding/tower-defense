@@ -54,7 +54,23 @@ export function createSnowballRenderer(visual: SkillVisual) {
       }
     }
     ctx.globalAlpha = 1;
-    if (t > roll) return;
+    if (t > roll) {
+      // It bursts at the edge: clumps of snow flung out from where it stopped.
+      const q = (t - roll) / TRAIL_MS;
+      const end = sweepLaneAt(lane, 1);
+      const ex = (GAME_DIMENSIONS.WIDTH - 20 - end.radius) / SNOW_PX;
+      const er = end.radius / SNOW_PX;
+      for (let k = 0; k < 40; k++) {
+        const ang = rnd(k, 2) * Math.PI * 2;
+        const d = er * (0.3 + rnd(k, 5) * 0.9) * (0.4 + q * 0.8);
+        const s = rnd(k, 9) < 0.4 ? 3 : 2;
+        ctx.globalAlpha = 1 - q * q;
+        ctx.fillStyle = k % 4 ? SNOW.mid : SNOW.deep;
+        ctx.fillRect(Math.round(ex + Math.cos(ang) * d), Math.round(end.y / SNOW_PX + Math.sin(ang) * d + q * q * 8), s, s);
+      }
+      ctx.globalAlpha = 1;
+      return;
+    }
 
     // Powder flung up off the top and back of the ball.
     for (let k = 0; k < 14; k++) {
