@@ -24,6 +24,18 @@ Each doc lists the source files it covers. If you touched one of those files, ch
 
 Use `/update-docs` periodically to audit all docs against the codebase and fix drift.
 
+## Conventions
+
+The rules we've settled on; the linked docs have the detail.
+
+- **Pixel art at 2 screen px per art pixel**, everywhere. New effects are drawn in code (procedural renderers in `src/components/`), not sprite sheets. Each gets a local demo page in `sprite-demo/` for tuning, which is gitignored and never committed. Some older pieces aren't pixel art yet; don't copy them. ([ui-design.md](docs/claude/ui-design.md), [visual-effects.md](docs/claude/visual-effects.md))
+- **The skill owns its timings; the renderer fits inside them.** Anything the game logic reads (wind-up to damage, gaps between hits, travel time, a visual's length) lives in `SKILL_BASE_VALUES` (or `GAME_TIMING`), and renderers read it or use the `duration` they're given. **Nothing imports from a renderer.** ([visual-effects.md](docs/claude/visual-effects.md), "Timings")
+- **A new skill comes with:** its numbers in `SKILL_BASE_VALUES`, an upgrade with `maxPurchases` (a cooldown upgrade must never reach 0), an icon from `skill_icons.py`, XP on every damage path, and its docs updated. Something crossing the field is a sweep (`sweep.ts`), not a new entity; damage dealt every tick needs batched damage numbers. ([skills.md](docs/claude/skills.md), [damage-pipeline.md](docs/claude/damage-pipeline.md))
+- **Upgrades are paced by price, not locked behind stars.** ([upgrades-and-shop.md](docs/claude/upgrades-and-shop.md))
+- **Show numbers with `formatNumber`** (K … Q, Qi, s, S, O, N, D). ([ui-design.md](docs/claude/ui-design.md))
+- **Balance checkpoints from a live game:** `python3 scripts/save-snapshot.py --held N` reads the dev save out of Chrome and prints the numbers for [balance-baselines.md](docs/claude/balance-baselines.md).
+- **The pre-commit hook builds `dist/` from the whole working tree.** Don't commit while someone else has uncommitted `src/` changes (they'd be baked into the site); for docs-only commits, `--no-verify` is fine.
+
 ## Tech Stack
 
 - **React 19** + **TypeScript 5.8** + **Vite 7**

@@ -4,6 +4,8 @@
 
 Playtested checkpoints: "with this setup, at this commit, this wave is survivable and feels like X". Before changing damage, attack speed, wave HP or a skill, check what the change does to each checkpoint here. If a change is meant to move a checkpoint, say so and add a new entry (don't overwrite old ones; they're the history).
 
+**Adding a checkpoint from a live game:** `python3 scripts/save-snapshot.py --held N` (N = the highest wave held) reads the local dev save straight out of Chrome and prints the setup (levels, stars, skills, upgrades) plus the derived numbers below; `--json` dumps the raw save, `--profile "Profile 1"` for another Chrome profile.
+
 Numbers below are derived from the formulas in `elements.ts` (level + star damage) and `waveGenerator.ts` (wave budget). They're **basic arrows only**; skills are listed but not modelled.
 
 ## Checkpoint 1: Level 20, Apprentice 1–2, wave 30
@@ -83,3 +85,34 @@ Upgrades: most older ones maxed (Chain Bounces 4, Flurry shots 4, Flame Burst ra
 - Basic arrows cover only **~4%** of wave 115's incoming HP/s (3% of 116's), against 16–50% at checkpoint 1. At this stage **skills are ~95% of the damage**: anything that changes skill damage moves this checkpoint far more than mage damage does.
 - One wave level is ×1.365 HP, so the step from holding (115) to dying (116) is a 36% gap; a change worth more than that in skill output should move the wall by about a level.
 - Typical enemies take 45–80 arrow hits, so arrows here mostly soften enemies for skills rather than kill them.
+
+## Checkpoint 3: Level 98, Magus 2, wave 141
+
+**Commit:** `1bbeb3f` (Updraft, and number suffixes past Q), 2026-11-29
+
+**Setup:** read from a live save. All four mages level 98, Magus 2 (32 total stars each). Castle HP upgraded 23 times (max 5.96Qi): none bought since checkpoint 2. Every skill slot owned except ice 75 and 85 (still empty), including the newer skills: Dragon, Phoenix, Echo, Golem, Updraft, Mirror Image, Wind Blade.
+
+Upgrades: Chain Bounces 5, Flurry shots 5, Flame Burst range 5, Crit damage 6, Vine Whip 5, Permafrost 4, Ring of Fire rings 4, Rockfall count 4, Chain Split 4; Gust Force 3, Snowball Size 3, Earthquake cooldown 3, Fatal Bonds targets 3, Spore capacity 3; 2 each of Boulder Stun, Ice Wall Strength, Golem Lifetime, Phoenix Hunger, Lightning Bolt cooldown, Mirror Image copies, Tornado cooldown, Wind Blade Edge, Echo Window, Dragon Flight, Updraft Reach, Firestorm duration, Snow Bank duration, Attack Speed duration, Extra Thorns.
+
+**Observed:** **holds wave 141; dies at wave 142.** (26 waves past checkpoint 2, for one star tier and a full set of new skills.)
+
+**Derived numbers** (Qi = 10¹⁸, Q = 10¹⁵):
+
+| | Wave 141 | Wave 142 |
+|---|---|---|
+| Wave budget | 415Qi HP | 566Qi HP |
+| Incoming (one wave per 4s) | 104Qi HP/s | 141Qi HP/s |
+| Mean enemy (6 per wave) | 69.1Qi | 94.3Qi |
+
+| Mage | Damage | Atk/s | Arrow DPS | Hits to kill a mean wave-142 enemy |
+|---|---|---|---|---|
+| Fire | 492Q | 0.585 | 288Q | 192 |
+| Ice | 469Q | 0.65 | 305Q | 201 |
+| Earth | 656Q | 0.4 | 262Q | 144 |
+| Air | 406Q | 0.975 | 396Q | 232 |
+| **Team** | | | **1.25Qi** | |
+
+**What this tells us:**
+- Basic arrows now cover only **~1%** of incoming HP/s (4% at checkpoint 2). Skills, and how they stack (Echo, Mirror Image, Updraft/Ice Wall clustering for the AoEs), are effectively all the damage.
+- Mage damage rose ~900× since checkpoint 2 (one star tier) while wave HP rose ~3,300× (26 levels), so the 26 extra waves came from skills, not stars.
+- **Castle HP wasn't upgraded** past 23 purchases (max 5.96Qi, ~6% of one mean wave-142 enemy), so here any enemy reaching the wall ends the run. Castle upgrades still scale fine (×5 each); the player just hadn't bought more, so this checkpoint is with a weak castle and more castle HP would likely buy a few waves.
