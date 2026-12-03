@@ -55,6 +55,7 @@ export const processPhoenix = (
       sweeps.push({
         id: `phoenix_${currentTime}`,
         element: "fire",
+        source: "fire_phoenix",
         startTime: p.flightStart,
         duration: SKILL_BASE_VALUES.FIRE_PHOENIX_FLIGHT_MS,
         damage: Math.max(1, Math.floor((elements.fire?.baseStats.damage || 9) * SKILL_BASE_VALUES.FIRE_PHOENIX_DAMAGE_MULT)),

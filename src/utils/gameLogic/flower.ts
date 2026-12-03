@@ -62,7 +62,7 @@ export const processFlowers = (
         const target = findTarget(flower.x, flower.y);
         if (target) {
           newArrows.push(
-            createArrow(flower.x, flower.y, target.x, target.y, currentTime, "earth", target.id),
+            { ...createArrow(flower.x, flower.y, target.x, target.y, currentTime, "earth", target.id), source: "earth_corpse_bloom" },
           );
         }
         flower.attacksFired += 1;

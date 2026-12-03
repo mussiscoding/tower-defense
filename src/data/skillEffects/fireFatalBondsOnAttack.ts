@@ -81,6 +81,7 @@ export const fireFatalBondsOnAttack = (
     target.id,
     [bondHitEffect],
   );
+  arrow.source = "fire_fatal_bonds";
   arrow.projectile = "fatal_bonds";
 
   context.arrows.push(arrow);

@@ -111,6 +111,10 @@ interface SkillContext {
 }
 ```
 
+## Where area skills land
+
+Ring of Fire, Blizzard, Firestorm, Updraft and Tornado pick their spot with `pickWeightedCluster(enemies, radius)` (`targeting.ts`): a random enemy, weighted by the square of how many enemies are within the skill's radius of it. Big clusters are much likelier than stragglers but not certain, so skills cast close together tend to spread out rather than all piling onto the biggest cluster. Snowball (a band), Rockfall with Smart Targeting (the densest spot is that upgrade's point), Lightning Bolt (highest HP) and Snow Bank (a full-height wall) keep their own rules.
+
 ## AoE zones as damage pulses
 
 Ground effects deal damage through `AoeZoneData` (`aoeZone.ts`), which damages every enemy inside `radius` each 50ms tick for `duration`. Two optional fields turn a zone into a pulse: `innerRadius` hits only the band between it and `radius`, and `once` hits each enemy at most once (used by Ring of Fire's rings). Zone damage numbers and XP are batched every 250ms, and a zone's leftover batch is flushed when it expires, so short pulses still grant XP.

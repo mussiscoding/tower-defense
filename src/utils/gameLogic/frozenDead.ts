@@ -6,6 +6,7 @@ import { GAME_TIMING } from "../../constants/gameTiming";
 import { calculateSkillValue } from "../skills";
 import { createDamageNumber } from "./uiUtils";
 import { grantElementXP } from "./mutations";
+import { hurt } from "./damageLedger";
 
 const REACH = 32; // px ahead of a thrall that it can punch
 const LANE = 22; // px above or below it that still counts as in its way
@@ -77,7 +78,7 @@ export const processFrozenDead = (
     target.x = Math.max(target.x, t.x + REACH - 2); // held at arm's length, face to face
     if (currentTime - t.lastPunch < SKILL_BASE_VALUES.ICE_FROZEN_DEAD_PUNCH_MS) continue;
     t.lastPunch = currentTime;
-    target.health = Math.max(0, target.health - t.punch);
+    hurt(target, t.punch, "ice_frozen_dead", currentTime);
     damageNumbers.push(createDamageNumber(t.punch, target.x + 10, target.y - 10, "ice", currentTime));
     grantElementXP(elements, "ice", t.punch, mageProgress?.ice);
   }

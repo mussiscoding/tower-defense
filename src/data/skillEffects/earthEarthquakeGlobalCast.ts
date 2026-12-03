@@ -1,6 +1,7 @@
 import type { SkillContext } from "../../types/GameState";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 import { createSkillVisual } from "../../utils/gameLogic/arrow";
+import { hurt } from "../../utils/gameLogic/damageLedger";
 
 export const earthEarthquakeGlobalCast = (
   context: SkillContext
@@ -10,7 +11,7 @@ export const earthEarthquakeGlobalCast = (
 
   for (const enemy of context.enemies) {
     if (enemy.health <= 0) continue;
-    enemy.health = Math.max(0, enemy.health - damage);
+    hurt(enemy, damage, "earth_earthquake");
     context.bonusDamage.push({
       amount: damage,
       x: enemy.x + 10,

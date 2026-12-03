@@ -34,6 +34,7 @@ export const iceSnowballGlobalCast = (context: SkillContext) => {
   context.sweeps?.push({
     id: `snowball_${now}_${Math.random().toString(36).slice(2, 9)}`,
     element: "ice",
+    source: "ice_snowball",
     lane,
     startTime: now,
     duration,

@@ -15,6 +15,7 @@ export const airGustGlobalCast = (context: SkillContext) => {
   context.sweeps?.push({
     id: `gust_${now}_${Math.random().toString(36).slice(2, 9)}`,
     element: "air",
+    source: "air_gust",
     startTime: now,
     duration,
     damage,

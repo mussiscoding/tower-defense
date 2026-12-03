@@ -4,6 +4,7 @@ import type { ElementType } from "../../data/elements";
 import { createDamageNumber } from "./uiUtils";
 import { grantElementXP } from "./mutations";
 import { handleEnemyDeath } from "./enemy";
+import { hurt } from "./damageLedger";
 
 const MADNESS_HIT_RADIUS = 20; // pixels — close enough to count as contact
 
@@ -42,7 +43,7 @@ export const processMadness = (
 
     if (!target) {
       // Target is dead — maddened enemy just dies
-      enemy.health = 0;
+      hurt(enemy, enemy.health, "air_madness", now);
       killedEnemies.push(enemy);
       continue;
     }
@@ -55,7 +56,7 @@ export const processMadness = (
     if (dist <= MADNESS_HIT_RADIUS) {
       // Contact! Deal current HP as damage to target, then die
       const damage = enemy.health;
-      target.health = Math.max(0, target.health - damage);
+      hurt(target, damage, "air_madness", now);
 
       // Damage number on the target
       damageNumbers.push(
@@ -74,7 +75,7 @@ export const processMadness = (
       }
 
       // Maddened enemy dies (no gold reward — they're the weapon, not the kill)
-      enemy.health = 0;
+      hurt(enemy, enemy.health, "air_madness", now);
       killedEnemies.push(enemy);
     } else {
       // Move toward target

@@ -2,6 +2,7 @@ import type { Enemy, AoeZoneData, DamageNumber } from "../../types/GameState";
 import type { ElementType } from "../../data/elements";
 import type { ElementData, MageProgress } from "../../types/GameState";
 import { FLUSH_INTERVAL, flushAccumulatedDamage, type DamageFlushState } from "./damageFlush";
+import { hurt } from "./damageLedger";
 
 // Module-level tracking for damage batching (transient, not saved)
 const aoeZoneTracking = new Map<string, DamageFlushState>();
@@ -83,7 +84,7 @@ export const processAoeZones = (
           enemy.slowEffect = Math.max(enemy.slowEffect || 0, zone.slowEffect);
           enemy.slowEndTime = Math.max(enemy.slowEndTime || 0, currentTime + 200);
         }
-        enemy.health = Math.max(0, enemy.health - zone.damagePerTick);
+        hurt(enemy, zone.damagePerTick, zone.source, currentTime);
         const accumulated = (tracking.accumulatedDamage.get(enemy.id) || 0) + zone.damagePerTick;
         tracking.accumulatedDamage.set(enemy.id, accumulated);
       }

@@ -15,6 +15,7 @@ import { grantElementXP } from "./mutations";
 import { SKILL_BASE_VALUES } from "../../data/allSkills";
 import { FLUSH_INTERVAL } from "./damageFlush";
 import { GAME_TIMING } from "../../constants/gameTiming";
+import { hurt } from "./damageLedger";
 
 // Shared damage is batched per enemy into one number every flush interval (like
 // zone damage), or else a bonded enemy in a Firestorm sprays a number every tick.
@@ -78,13 +79,19 @@ export const processFatalBonds = (
 
   const liveById = new Map(enemies.map((e) => [e.id, e]));
 
+  // What each bonded enemy took this tick, all measured before any of it is
+  // shared, so shared damage is never shared again (it used to cascade round
+  // the group within a tick).
+  const taken: { sourceId: string; source?: Enemy; bondGroupId: string; damageTaken: number }[] = [];
   for (const [sourceId, { health: previousHealth, bondGroupId }] of healthSnapshot) {
-    const group = bondGroups.get(bondGroupId);
-    if (!group) continue;
-
     // Arrow kills are removed from the list mid-tick, so a missing source died this tick
     const source = liveById.get(sourceId);
-    const damageTaken = previousHealth - (source?.health ?? 0);
+    taken.push({ sourceId, source, bondGroupId, damageTaken: previousHealth - (source?.health ?? 0) });
+  }
+
+  for (const { sourceId, source, bondGroupId, damageTaken } of taken) {
+    const group = bondGroups.get(bondGroupId);
+    if (!group) continue;
     if (damageTaken <= 0) continue;
 
     const sharedDamage = Math.floor(damageTaken * SKILL_BASE_VALUES.FIRE_FATAL_BONDS_SHARE_PERCENT);
@@ -94,7 +101,7 @@ export const processFatalBonds = (
       if (target.id === sourceId) continue;
       if (target.health <= 0) continue;
 
-      target.health = Math.max(0, target.health - sharedDamage);
+      hurt(target, sharedDamage, "fire_fatal_bonds", currentTime);
       target.bondFlashUntil = currentTime + SKILL_BASE_VALUES.FIRE_FATAL_BONDS_FLASH_DURATION;
       totalBondDamage += sharedDamage;
       pendingShared.set(target.id, (pendingShared.get(target.id) ?? 0) + sharedDamage);

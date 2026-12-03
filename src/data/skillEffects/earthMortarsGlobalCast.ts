@@ -69,6 +69,7 @@ export const earthMortarsGlobalCast = (context: SkillContext) => {
       slowEffect: 0,
       damagePerTick: baseDamage,
       elementType: "earth",
+      source: "earth_mortars",
     };
     context.aoeZones.push(mortarZone);
   });

@@ -17,7 +17,7 @@ import { tryUnlockAchievement } from "./utils/achievementUtils";
 import { getNextTooltip, getElementReadyForFirstUpgrade, type IntroTooltip as TooltipDef } from "./data/tooltips";
 import type { GameState } from "./types/GameStateSlices";
 import type { ElementType } from "./data/elements";
-import { elements as ELEMENT_DEFS, getXPForLevel } from "./data/elements";
+import { elements as ELEMENT_DEFS, getXPForLevel, MAX_LEVEL } from "./data/elements";
 import { recalculateElementDamage } from "./utils/gameLogic/mutations";
 
 function App() {
@@ -62,12 +62,12 @@ function App() {
   const addDevBoost = () => {
     const state = stateRef.current;
     state.core.gold += 100_000_000_000_000;
-    const l99Xp = getXPForLevel(99);
+    const l99Xp = getXPForLevel(MAX_LEVEL);
     for (const type of Object.keys(ELEMENT_DEFS) as ElementType[]) {
       const element = state.core.elements[type];
-      if (element.level < 99) {
+      if (element.level < MAX_LEVEL) {
         element.xp = Math.max(element.xp, l99Xp);
-        element.level = 99;
+        element.level = MAX_LEVEL;
         recalculateElementDamage(state.core.elements, type, state.core.mageProgress[type]);
       }
     }

@@ -69,39 +69,21 @@ export const vortexGlobalCast = (
     return distance <= pullRadius;
   });
 
-  // Apply vortex effect to all enemies in range
+  // Apply vortex effect to all enemies in range (moveEnemies pulls them towards the centre each tick)
   enemiesInRange.forEach((enemy) => {
-    // Calculate pull direction (toward vortex center)
-    const deltaX = target.x - enemy.x;
-    const deltaY = target.y - enemy.y;
-    const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-
-    if (distance > 0) {
-      // Normalize direction and apply pull strength
-      const pullDirectionX = (deltaX / distance) * pullStrength;
-      const pullDirectionY = (deltaY / distance) * pullStrength;
-
-      // Add vortex effect to enemy
-      const updatedEnemy: Enemy = {
-        ...enemy,
-        vortexEffect: {
-          vortexId: vortex.id,
-          pullDirectionX,
-          pullDirectionY,
-          pullStrength,
-          endTime: currentTime + duration,
-        },
-      };
-
-      // Update enemy in context
-      const enemyIndex = context.enemies.findIndex((e) => e.id === enemy.id);
-      if (enemyIndex !== -1) {
-        context.enemies[enemyIndex] = updatedEnemy;
-      }
-
-      // Add to affected enemies set
-      vortex.affectedEnemyIds.add(enemy.id);
-    }
+    const updatedEnemy: Enemy = {
+      ...enemy,
+      vortexEffect: {
+        vortexId: vortex.id,
+        centerX: target.x,
+        centerY: target.y,
+        pullStrength,
+        endTime: currentTime + duration,
+      },
+    };
+    const enemyIndex = context.enemies.findIndex((e) => e.id === enemy.id);
+    if (enemyIndex !== -1) context.enemies[enemyIndex] = updatedEnemy;
+    vortex.affectedEnemyIds.add(enemy.id);
   });
 
   // Add vortex to context (ensure array exists)

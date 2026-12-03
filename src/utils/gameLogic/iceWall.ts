@@ -5,6 +5,7 @@ import { GAME_TIMING } from "../../constants/gameTiming";
 import { SKILL_BASE_VALUES } from "../../data/allSkills";
 import { createDamageNumber } from "./uiUtils";
 import { grantElementXP } from "./mutations";
+import { hurt } from "./damageLedger";
 
 export const ICE_WALL_HALF = 20; // half the wall's thickness, px
 export const ICE_WALL_SHATTER_MS = 600; // how long the shards fly after it breaks
@@ -57,7 +58,7 @@ export const processIceWalls = (
     wall.brokenAt = currentTime;
     for (const enemy of enemies) {
       if (enemy.health <= 0 || enemy.x < wall.x - 10 || enemy.x > face + SKILL_BASE_VALUES.ICE_WALL_SHATTER_RANGE) continue;
-      enemy.health = Math.max(0, enemy.health - wall.shatterDamage);
+      hurt(enemy, wall.shatterDamage, "ice_wall", currentTime);
       damageNumbers.push(createDamageNumber(wall.shatterDamage, enemy.x + 10, enemy.y - 10, "ice", currentTime));
       grantElementXP(elements, "ice", wall.shatterDamage, mageProgress?.ice);
     }

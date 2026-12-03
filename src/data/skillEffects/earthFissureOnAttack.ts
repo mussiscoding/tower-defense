@@ -3,6 +3,7 @@ import { SKILL_BASE_VALUES } from "../allSkills";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 import { createSkillVisual } from "../../utils/gameLogic/arrow";
 import { calculateSkillValue } from "../../utils/skills";
+import { hurt } from "../../utils/gameLogic/damageLedger";
 
 export const earthFissureCanCast = (
   defender: Defender,
@@ -58,7 +59,7 @@ export const earthFissureOnAttack = (
 
   // Apply damage to enemies in the best band
   for (const e of bestHits) {
-    e.health = Math.max(0, e.health - damage);
+    hurt(e, damage, "earth_fissure");
     context.bonusDamage.push({
       amount: damage,
       x: e.x + 10,

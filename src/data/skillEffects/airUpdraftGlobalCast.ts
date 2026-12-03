@@ -3,8 +3,9 @@ import { SKILL_BASE_VALUES } from "../allSkills";
 import { calculateSkillValue } from "../../utils/skills";
 import { createSkillVisual } from "../../utils/gameLogic/arrow";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
+import { pickWeightedCluster } from "../../utils/gameLogic/targeting";
 
-// A whirl opens under the thickest cluster and lifts every enemy in it into
+// A whirl opens under a cluster (likelier the bigger it is) and lifts every enemy in it into
 // the air, where they hang helpless before being slammed down.
 export const airUpdraftGlobalCast = (context: SkillContext) => {
   const candidates = context.enemies.filter(
@@ -13,17 +14,8 @@ export const airUpdraftGlobalCast = (context: SkillContext) => {
   if (candidates.length === 0) return;
 
   const r = calculateSkillValue(SKILL_BASE_VALUES.AIR_UPDRAFT_RADIUS, "air_updraft_reach_upgrade", context.purchases);
-  const centre = (e: (typeof candidates)[number]) => ({ x: e.x + 10, y: e.y + 15 });
-  let best = centre(candidates[0]);
-  let bestCount = -1;
-  for (const e of candidates) {
-    const c = centre(e);
-    const count = candidates.filter((o) => Math.hypot(o.x + 10 - c.x, o.y + 15 - c.y) <= r).length;
-    if (count > bestCount) {
-      best = c;
-      bestCount = count;
-    }
-  }
+  const pick = pickWeightedCluster(candidates, r)!;
+  const best = { x: pick.x + 10, y: pick.y + 15 };
 
   const now = Date.now();
   const { AIR_UPDRAFT_RISE_MS: rise, AIR_UPDRAFT_HANG_MS: hang, AIR_UPDRAFT_DROP_MS: drop } = SKILL_BASE_VALUES;

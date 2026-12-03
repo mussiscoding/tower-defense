@@ -11,6 +11,8 @@ with --held N the derived numbers for a balance-baselines checkpoint
 Usage (from the repo root):
   python3 scripts/save-snapshot.py --held 141
   python3 scripts/save-snapshot.py --json > save.json   # the raw save
+
+Damage by source over a playthrough: scripts/balance-log.py.
 """
 import argparse
 import datetime

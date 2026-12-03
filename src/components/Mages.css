@@ -290,6 +290,28 @@
   box-shadow: none;
 }
 
+.shop-item.maxed {
+  cursor: default;
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.shop-item.maxed:hover {
+  background: var(--element-bg, #243d24);
+  border-color: var(--element-color-dim, #3d6b3d);
+  border-left-color: var(--element-color-dim, #3d6b3d);
+  transform: none;
+  box-shadow: none;
+}
+
+.shop-item-maxed-tag {
+  margin-left: 6px;
+  font-size: 0.8em;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
 .shop-item.general-upgrade {
   --element-color-dim: #555;
   --element-color: #888;

@@ -3,6 +3,7 @@ import { SKILL_BASE_VALUES } from "../allSkills";
 import { createSkillVisual } from "../../utils/gameLogic/arrow";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 import { calculateSkillValue } from "../../utils/skills";
+import { pickWeightedCluster } from "../../utils/gameLogic/targeting";
 
 // A wind-up (an ember mark glowing on the ground), then rings of flame bop
 // outwards one after another, each hitting the enemies in its band once.
@@ -18,22 +19,13 @@ export const fireRingOfFireGlobalCast = (context: SkillContext) => {
   const width = SKILL_BASE_VALUES.FIRE_RING_OF_FIRE_WIDTH;
   const reach = rings * width;
 
-  // Centre on the enemy with the most others within reach.
-  const centre = (e: (typeof enemies)[number]) => ({ x: e.x + 10, y: e.y + 15 });
-  let best = enemies[0];
-  let bestCount = -1;
-  for (const e of enemies) {
-    const c = centre(e);
-    const count = enemies.filter((o) => Math.hypot(o.x + 10 - c.x, o.y + 15 - c.y) <= reach).length;
-    if (count > bestCount) {
-      best = e;
-      bestCount = count;
-    }
-  }
-  const { x, y } = centre(best);
+  // Centre on a cluster, likelier the bigger it is.
+  const best = pickWeightedCluster(enemies, reach)!;
+  const x = best.x + 10;
+  const y = best.y + 15;
 
   const now = Date.now();
-  const damage = (context.elements.fire?.baseStats.damage || 9) * SKILL_BASE_VALUES.FIRE_RING_OF_FIRE_DAMAGE_MULT;
+  const damage = Math.max(1, Math.floor((context.elements.fire?.baseStats.damage || 9) * SKILL_BASE_VALUES.FIRE_RING_OF_FIRE_DAMAGE_MULT));
   const id = `ring_of_fire_${now}_${Math.random().toString(36).slice(2, 9)}`;
 
   for (let i = 0; i < rings; i++) {
@@ -49,6 +41,7 @@ export const fireRingOfFireGlobalCast = (context: SkillContext) => {
       slowEffect: 0,
       damagePerTick: damage,
       elementType: "fire",
+      source: "fire_ring_of_fire",
       once: true,
     };
     context.aoeZones.push(zone);

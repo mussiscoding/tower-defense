@@ -35,6 +35,7 @@ import EchoLayer from "./EchoLayer";
 import IceLensLayer from "./IceLensLayer";
 import SnowballCargoLayer from "./SnowballCargoLayer";
 import FrozenDeadLayer from "./FrozenDeadLayer";
+import BalancePanel from "./BalancePanel";
 import EnemyStatusLayer from "./EnemyStatusLayer";
 import { createLevelUpAnimation, createFloatingText, createDamageNumber, grantElementXP } from "../utils/gameLogic";
 import {
@@ -75,6 +76,8 @@ import {
   filterExpiredPowerUps,
   trySpawnPowerUp,
 } from "../utils/gameLogic";
+import { hurt } from "../utils/gameLogic/damageLedger";
+import { trackBalance } from "../utils/gameLogic/balanceLog";
 import { getPowerUpDef, getGoldDropAmount, getXpDropAmount } from "../data/powerups";
 import SpawnedPowerUpComponent from "./SpawnedPowerUp";
 import ActiveBuffsHUD from "./ActiveBuffsHUD";
@@ -578,6 +581,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       // Phoenix: every kill this tick (arrows, which leave the list as they die, and
       // anything else that hit 0 HP) sends its soul to the egg; a hatch sweeps the field.
       const killsThisTick = [...killedEnemies.map((k) => k.enemy), ...enemiesAfterArrowImpacts.filter((e) => e.health <= 0)];
+      trackBalance(state, enemiesAfterArrowImpacts, killsThisTick, now);
       const phoenixResult = processPhoenix(
         state.entities.phoenix,
         state.core.purchases,
@@ -710,7 +714,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
               );
               if (target) {
                 const actualDamage = Math.min(bolt.pendingDamage.amount, target.health);
-                target.health = Math.max(0, target.health - bolt.pendingDamage.amount);
+                hurt(target, bolt.pendingDamage.amount, "fire_lightning_bolt", now);
                 visuals.damageNumbers.push(
                   createDamageNumber(
                     bolt.pendingDamage.amount,
@@ -769,7 +773,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       const clickGoldMultiplier = getGoldMultiplier(state.core.activePowerUps, now);
       const clickDamage = Math.floor(state.core.clickDamage * clickDmgMultiplier);
 
-      const { enemy: damagedEnemy, isDead } = damageEnemy(enemy, clickDamage);
+      const { enemy: damagedEnemy, isDead } = damageEnemy(enemy, clickDamage, "click");
 
       state.visuals.damageNumbers.push({
         id: `dmg_click_${now}_${Math.random().toString(36).substr(2, 6)}`,
@@ -1075,6 +1079,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
         {entities.frozenDead.length > 0 && <FrozenDeadLayer thralls={entities.frozenDead} />}
         {entities.phoenix && <PhoenixLayer phoenix={entities.phoenix} />}
         {entities.dragons.length > 0 && <DragonLayer dragons={entities.dragons} />}
+        <BalancePanel />
         {entities.enemies.some((e) => e.carried) && <SnowballCargoLayer enemies={entities.enemies} />}
         {(Date.now() < entities.iceLens.until || entities.iceLens.flashes.length > 0) && <IceLensLayer lens={entities.iceLens} />}
         {Date.now() < entities.echo.until && <EchoLayer echo={entities.echo} defenders={entities.defenders} />}

@@ -1,3 +1,4 @@
+import { recordDamage } from "./damageLedger";
 import type { Enemy, EnemyType, GoldPopup, IceWallData } from "../../types/GameState";
 import { blockAtIceWalls } from "./iceWall";
 import type { GameState } from "../../types/GameStateSlices";
@@ -58,10 +59,16 @@ export const moveEnemies = (enemies: Enemy[], currentTime: number, iceWalls?: Ic
 
     // Apply vortex effect if active
     if (enemy.vortexEffect && currentTime < enemy.vortexEffect.endTime) {
-      // Calculate vortex pull effect
-      // The pullDirectionX/Y are already normalized and scaled by pullStrength
-      vortexPullX = enemy.vortexEffect.pullDirectionX;
-      vortexPullY = enemy.vortexEffect.pullDirectionY;
+      // Pulled towards the centre, never past it
+      const { centerX, centerY, pullStrength } = enemy.vortexEffect;
+      const dx = centerX - enemy.x;
+      const dy = centerY - enemy.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 0) {
+        const step = Math.min(pullStrength, dist);
+        vortexPullX = (dx / dist) * step;
+        vortexPullY = (dy / dist) * step;
+      }
     }
 
     // Calculate final position
@@ -91,9 +98,11 @@ export const removeEnemiesPastCastle = (enemies: Enemy[]): Enemy[] => {
 
 export const damageEnemy = (
   enemy: Enemy,
-  damage: number
+  damage: number,
+  source: string,
 ): { enemy: Enemy; isDead: boolean } => {
   const newHealth = Math.max(0, enemy.health - damage);
+  recordDamage(source, enemy.health - newHealth);
   return {
     enemy: { ...enemy, health: newHealth },
     isDead: newHealth <= 0,

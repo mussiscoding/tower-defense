@@ -2,14 +2,15 @@ import type { SkillContext, AoeZoneData } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { calculateSkillValue } from "../../utils/skills";
 import { createSkillVisual } from "../../utils/gameLogic/arrow";
+import { pickWeightedCluster } from "../../utils/gameLogic/targeting";
 
 export const fireFirestormGlobalCast = (context: SkillContext) => {
   const now = Date.now();
   const aliveEnemies = context.enemies.filter((e) => e.health > 0);
   if (aliveEnemies.length === 0) return;
 
-  // Center on a random alive enemy
-  const target = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
+  // Centre on a cluster, likelier the bigger it is.
+  const target = pickWeightedCluster(aliveEnemies, SKILL_BASE_VALUES.FIRE_FIRESTORM_RADIUS)!;
   const x = target.x + 10;
   const y = target.y + 15;
 
@@ -35,6 +36,7 @@ export const fireFirestormGlobalCast = (context: SkillContext) => {
     slowEffect: 0,
     damagePerTick,
     elementType: "fire",
+    source: "fire_firestorm",
   };
 
   context.aoeZones.push(firestorm);

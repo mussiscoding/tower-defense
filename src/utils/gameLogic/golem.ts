@@ -6,6 +6,7 @@ import { GAME_TIMING } from "../../constants/gameTiming";
 import { SKILL_BASE_VALUES } from "../../data/allSkills";
 import { createDamageNumber } from "./uiUtils";
 import { grantElementXP } from "./mutations";
+import { hurt } from "./damageLedger";
 
 export const GOLEM_RISE_MS = 450; // climbing out of the ground before it moves
 export const GOLEM_CRUMBLE_MS = 800; // falling to rubble, then it's gone
@@ -78,7 +79,7 @@ export const processGolems = (
       const isTarget = e.id === target.id;
       if (!isTarget && Math.hypot(c.x - t.x, c.y - t.y) > SKILL_BASE_VALUES.EARTH_GOLEM_SPLASH) continue;
       const dmg = isTarget ? golem.damage : Math.floor(golem.damage / 2);
-      e.health = Math.max(0, e.health - dmg);
+      hurt(e, dmg, "earth_golem", currentTime);
       if (!e.madness) {
         e.knockback = {
           until: currentTime + KNOCKBACK_MS,

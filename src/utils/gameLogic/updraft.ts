@@ -4,6 +4,7 @@ import type { ElementData, MageProgress } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../../data/allSkills";
 import { createDamageNumber } from "./uiUtils";
 import { grantElementXP } from "./mutations";
+import { hurt } from "./damageLedger";
 
 const PULL = 0.08; // fraction of the way to the whirl's middle per tick while lifted
 
@@ -34,7 +35,7 @@ export const processAirborne = (
     if (!a || e.health <= 0) continue;
     if (currentTime >= a.landAt) {
       e.airborne = undefined;
-      e.health = Math.max(0, e.health - a.damage);
+      hurt(e, a.damage, "air_updraft", currentTime);
       damageNumbers.push(createDamageNumber(a.damage, e.x + 10, e.y - 10, "air", currentTime, true));
       grantElementXP(elements, "air", a.damage, mageProgress?.air);
       continue;

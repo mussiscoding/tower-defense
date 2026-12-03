@@ -214,3 +214,23 @@ export const planBarrageLine = (
   }
   return positions;
 };
+
+/**
+ * Where an area skill lands: an enemy picked at random, weighted by the square
+ * of how many enemies are within `radius` of it (itself included). Big clusters
+ * are much likelier than stragglers but not certain, so area skills cast close
+ * together tend to land in different places.
+ */
+export const pickWeightedCluster = (enemies: Enemy[], radius: number): Enemy | undefined => {
+  if (enemies.length === 0) return undefined;
+  const weights = enemies.map((e) => {
+    const n = enemies.filter((o) => Math.hypot(o.x - e.x, o.y - e.y) <= radius).length;
+    return n * n;
+  });
+  let roll = Math.random() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < enemies.length; i++) {
+    roll -= weights[i];
+    if (roll < 0) return enemies[i];
+  }
+  return enemies[enemies.length - 1];
+};

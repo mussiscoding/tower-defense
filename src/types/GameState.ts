@@ -76,9 +76,9 @@ export interface Enemy {
   bondFlashUntil?: number; // Timestamp until which bond lines flash bright (damage was shared)
   vortexEffect?: {
     vortexId: string;
-    pullDirectionX: number;
-    pullDirectionY: number;
-    pullStrength: number;
+    centerX: number; // pulled towards this each tick (enemy x/y coordinates)
+    centerY: number;
+    pullStrength: number; // px per tick
     endTime: number;
   };
   madness?: {
@@ -205,6 +205,7 @@ export interface Arrow {
   damageOverride?: number; // Override damage (e.g. bounce arrows deal reduced damage)
   bounceCount?: number; // How many times this arrow has bounced (for chain limit)
   projectile?: "madness" | "fatal_bonds"; // Special projectile look instead of the element's
+  source?: string; // what to credit its damage to (balance tracking); default "<element>_arrow"
   lensed?: boolean; // already through the Ice Lens (or one of its shards), so it doesn't split again
 }
 
@@ -279,6 +280,7 @@ export interface TornadoData {
 export interface SweepData {
   id: string;
   element: ElementType; // whose damage numbers and XP
+  source: string; // the skill, for balance tracking
   startTime: number;
   duration: number; // time for the front to cross from the castle to the far edge
   damage: number; // dealt once to each enemy the front reaches
@@ -431,6 +433,7 @@ export interface AoeZoneData {
   slowEffect: number;
   damagePerTick: number;
   elementType: ElementType;
+  source: string; // the skill, for balance tracking
   innerRadius?: number; // only hit the band between innerRadius and radius
   once?: boolean; // hit each enemy at most once (a pulse, not a lingering hazard)
 }

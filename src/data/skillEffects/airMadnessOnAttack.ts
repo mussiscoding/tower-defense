@@ -1,6 +1,7 @@
 import type { Defender, Enemy, Skill, SkillContext } from "../../types/GameState";
 import { calculatePredictedEnemyPosition } from "../../utils/gameLogic/uiUtils";
 import { createArrow } from "../../utils/gameLogic/arrow";
+import { hurt } from "../../utils/gameLogic/damageLedger";
 
 const MADNESS_ARROWS = 6;
 const MADNESS_SPEED = 5; // pixels per tick (fast charge)
@@ -19,7 +20,7 @@ const madnessOnHit = (
   );
   if (others.length === 0) {
     // No target — just kill the maddened enemy
-    enemy.health = 0;
+    hurt(enemy, enemy.health, "air_madness");
     return;
   }
 
@@ -75,6 +76,7 @@ export const fireMadnessArrows = (
       target.id,
       [madnessHitEffect],
     );
+    arrow.source = "air_madness";
     arrow.projectile = "madness";
     arrow.damageOverride = 0; // Madness arrows deal no direct damage
     arrow.sourceDefenderId = defender.id;

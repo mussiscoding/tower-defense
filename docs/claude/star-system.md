@@ -59,15 +59,21 @@ Returns next star position. Caps at 50 (Archon 5).
 | 50 | ~8.6 x 10^23 |
 
 ### `getStarUpgradeCost(progress)` — next star
+500 for the 2nd star, x3 a star through Initiate, then x4 a star from Apprentice on:
 ```
-floor(125 * 4^totalStars)
+totalStars < 5:  500 * 3^(totalStars - 1)
+totalStars >= 5: 13,500 * 4^(totalStars - 4)
 ```
-| Stars | Cost |
+| Stars | Cost of the next |
 |-------|------|
 | 1 | 500 |
-| 2 | 2,000 |
-| 5 | 128,000 |
-| 10 | ~131M |
+| 2 | 1,500 |
+| 3 | 4,500 |
+| 4 | 13,500 |
+| 5 | 54,000 |
+| 10 | ~55M |
+
+(Until Dec 2026 it was `125 * 4^totalStars` throughout, so every price from Apprentice on was 2.4x what it is now; balance checkpoints 1-3 were played on that.)
 
 ### `getHireMageCost(progress)` — hire the element's mage
 ```

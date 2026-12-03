@@ -3,6 +3,7 @@ import type { ElementType } from "../../data/elements";
 import { SKILL_BASE_VALUES } from "../../data/allSkills";
 import { createDamageNumber } from "./uiUtils";
 import { grantElementXP } from "./mutations";
+import { hurt } from "./damageLedger";
 
 /**
  * Process all active land mines: check enemy contact, apply damage, manage explosion animation.
@@ -56,7 +57,7 @@ export const processLandMines = (
 
           if (sdx * sdx + sdy * sdy <= splashRadiusSq) {
             const actualDamage = Math.min(mine.damage, target.health);
-            target.health = Math.max(0, target.health - mine.damage);
+            hurt(target, mine.damage, "earth_land_mines", currentTime);
             damageNumbers.push(
               createDamageNumber(
                 mine.damage,

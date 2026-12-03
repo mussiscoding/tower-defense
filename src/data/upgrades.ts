@@ -242,7 +242,7 @@ export const allUpgrades: UpgradeShopItem[] = [
   createUpgrade({
     id: "earth_splash_area_upgrade",
     name: "Splash Area",
-    upgradeAmount: 8, // radius 20 → 28px (doubles area: r × √2 ≈ 28)
+    upgradeAmount: 21, // radius 50 → 71px (doubles area: r × √2 ≈ 71)
     cost: 600000,
     prerequisiteSkill: "earth_splash",
     costScalingFactor: 1,
@@ -363,7 +363,7 @@ export const allUpgrades: UpgradeShopItem[] = [
     id: "air_critical_hit_damage_upgrade",
     name: "Critical Hit Damage",
     upgradeAmount: 0.5,
-    cost: 600000,
+    cost: 20000000, // 20M
     prerequisiteSkill: "air_critical_hit",
     costScalingFactor: 1024,
     unit: "x",
@@ -395,7 +395,7 @@ export const allUpgrades: UpgradeShopItem[] = [
     id: "vortex_pull_radius_upgrade",
     name: "Vortex Radius",
     description: "Double vortex pull radius",
-    upgradeAmount: 50, // 50→100px (doubles radius)
+    upgradeAmount: 120, // 120→240px (doubles radius)
     cost: 400000000, // 400M
     prerequisiteSkill: "air_vortex",
     costScalingFactor: 1,
@@ -405,7 +405,7 @@ export const allUpgrades: UpgradeShopItem[] = [
     id: "vortex_pull_strength_upgrade",
     name: "Vortex Strength",
     description: "Double vortex pull strength",
-    upgradeAmount: 0.6, // 0.6→1.2 (doubles strength)
+    upgradeAmount: 2, // 2→4 px per tick (doubles strength)
     cost: 5000000000000, // 5T
     prerequisiteSkill: "air_vortex",
     costScalingFactor: 1,

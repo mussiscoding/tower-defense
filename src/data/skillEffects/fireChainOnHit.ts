@@ -9,15 +9,14 @@ export const fireChainOnHit = (
   damage: number,
   context: SkillContext
 ) => {
-  // 50% chance to bounce
-  if (Math.random() >= 0.5) return;
+  if (Math.random() >= SKILL_BASE_VALUES.FIRE_CHAIN_CHANCE) return;
 
   // Enforce bounce limit: base 1 + upgrades
   const currentBounceCount = context.sourceArrowBounceCount || 0;
   const maxBounces = calculateSkillValue(SKILL_BASE_VALUES.FIRE_CHAIN_MAX_BOUNCES, "fire_chain_bounce_upgrade", context.purchases);
   if (currentBounceCount >= maxBounces) return;
 
-  bounce(enemy, damage, context, currentBounceCount);
+  bounce(enemy, Math.max(1, Math.floor(damage * SKILL_BASE_VALUES.FIRE_CHAIN_FALLOFF)), context, currentBounceCount);
 };
 
 const bounce = (enemy: Enemy, damage: number, context: SkillContext, currentBounceCount: number) => {
@@ -84,6 +83,7 @@ const bounce = (enemy: Enemy, damage: number, context: SkillContext, currentBoun
       t.id,
       onHitEffects
     );
+    arrow.source = "fire_chain";
     arrow.damageOverride = damage;
     arrow.bounceCount = currentBounceCount + 1;
     context.arrows.push(arrow);

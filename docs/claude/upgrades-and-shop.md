@@ -40,7 +40,7 @@ Computed by `getCurrentPrice()` in `shopItems.ts`.
 
 Upgrades aren't locked behind mage stars; price alone paces them. With x1024 scaling each purchase costs about what a whole tier of stars does, so the player chooses between the next star and the next upgrade rather than having it chosen for them. Price a new upgrade so each purchase costs at least what reaching the tier you'd expect it at costs (gold to buy that element's stars up to Apprentice 6, Journeyman 11, Adept 16...); otherwise it's affordable far too early.
 
-`maxPurchases` caps an upgrade; `isUpgradeMaxed(upgrade, purchases)` checks it, and maxed upgrades are hidden from the shop.
+`maxPurchases` caps an upgrade; `isUpgradeMaxed(upgrade, purchases)` checks it. Maxed upgrades stay in the shop, greyed out with no price and a "Maxed" tag, sorted to the bottom, so the player can see what they own and the shop doesn't empty out.
 
 ## How Upgrades Apply
 

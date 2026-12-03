@@ -1,6 +1,7 @@
 import type { Enemy, SkillContext } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { calculateSkillValue } from "../../utils/skills";
+import { hurt } from "../../utils/gameLogic/damageLedger";
 
 // Any fire hit, including chain bounces, can burst into a cone of flame.
 export const fireFlameBurstOnHit = (enemy: Enemy, damage: number, context: SkillContext) => {
@@ -12,6 +13,7 @@ export const fireFlameBurstOnHit = (enemy: Enemy, damage: number, context: Skill
     context.purchases,
   );
   const rangeSq = range * range;
+  const burst = Math.max(1, Math.floor(damage * SKILL_BASE_VALUES.FIRE_FLAME_BURST_DAMAGE_MULT));
   const halfCone = Math.PI / 6; // 30 degrees each side = 60 total
   const now = Date.now();
 
@@ -26,10 +28,10 @@ export const fireFlameBurstOnHit = (enemy: Enemy, damage: number, context: Skill
 
     const angle = Math.atan2(dy, dx);
     if (Math.abs(angle) <= halfCone) {
-      e.health = Math.max(0, e.health - damage);
+      hurt(e, burst, "fire_flame_burst");
 
       context.bonusDamage.push({
-        amount: damage,
+        amount: burst,
         x: e.x + (Math.random() - 0.5) * 20,
         y: e.y - 10,
         elementType: "fire",

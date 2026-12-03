@@ -46,7 +46,7 @@ The "fast" special role slides its sprite across level ranges: **Bat (L10-29) �
 
 ## Guardians
 
-Guardians spawn at tier-aligned milestones (defined in `GUARDIAN_MILESTONES` in `waveGenerator.ts`): **3, 7, 14, 21, 28, 35, 42, 49, 56**. Each guardian's sprite is the armor tier that joins the sliding window at that level, so beating the guardian previews the enemy about to appear in normal waves.
+Guardians spawn at level 3 and then every 7 levels up to 147 (`GUARDIAN_MILESTONES` in `waveGenerator.ts`). Up to 56 they're tier-aligned: each guardian's sprite is the armor tier that joins the sliding window at that level, so beating the guardian previews the enemy about to appear in normal waves.
 
 | Level | Tier that joins | Guardian sprite |
 |---|---|---|
@@ -60,7 +60,9 @@ Guardians spawn at tier-aligned milestones (defined in `GUARDIAN_MILESTONES` in 
 | 49 | Knight Templar | Knight Templar |
 | 56 | Axeman | Axeman |
 
-Guardian HP is `3 × wave_budget_at_that_level`. Rendered at 4× scale (via `scaleMap` in `Enemy.tsx`). No more guardians after level 56 since the window has locked.
+After 56 the window has locked, so guardians cycle through sprites that never appear in waves: archer, priest, wizard, werewolf, skeleton archer, werebear (`LATE_GUARDIAN_SPRITES`; the necromancer is kept back for its own enemy, see the jot). They stop at 147 for now; past 231 the numbers outrun `formatNumber`'s suffixes (D, 10³³), so extending beyond that needs more suffixes first. Each milestone has its own tiered achievement (`guardian_<level>`); past the hand-set rewards up to 56, the reward is 1.5× the wave's HP budget at that level (~3× its wave gold).
+
+Guardian HP is `3 × wave_budget_at_that_level`. Rendered at 4× scale (via `scaleMap` in `Enemy.tsx`). A guardian spawns when the difficulty crosses its milestone, so levels already passed don't spawn one retroactively.
 
 ## Debut Waves
 

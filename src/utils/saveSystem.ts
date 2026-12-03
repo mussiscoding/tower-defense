@@ -1,3 +1,4 @@
+import { BALANCE_RUN_KEY } from "./gameLogic/balanceLog";
 import type { GameState } from "../types/GameStateSlices";
 import type { MageProgress } from "../types/GameState";
 import type { ElementType } from "../data/elements";
@@ -183,6 +184,7 @@ export const loadGame = (): GameState | null => {
 export const clearSave = (): void => {
   try {
     localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(BALANCE_RUN_KEY);
   } catch (error) {
     console.error("Failed to clear save:", error);
   }

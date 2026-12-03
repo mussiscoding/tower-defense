@@ -6,6 +6,7 @@ import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 import { createDamageNumber } from "./uiUtils";
 import { grantElementXP } from "./mutations";
 import { isVerticalSweep, sweepFront, sweepLaneAt } from "./sweepFront";
+import { hurt } from "./damageLedger";
 
 // How long a shove lasts; the push distance is spread over it.
 export const SWEEP_PUSH_MS = 250;
@@ -63,7 +64,7 @@ export const processSweeps = (
         }
         continue;
       }
-      enemy.health = Math.max(0, enemy.health - sweep.damage);
+      hurt(enemy, sweep.damage, sweep.source, currentTime);
       if (sweep.pushDistance && !enemy.madness) {
         enemy.knockback = {
           until: currentTime + SWEEP_PUSH_MS,
@@ -99,7 +100,7 @@ export const processSweeps = (
     const cx = Math.min(enemy.x, GAME_DIMENSIONS.WIDTH - 30 - radius);
     enemy.x = Math.min(GAME_DIMENSIONS.WIDTH - 30, cx + Math.cos(angle) * radius * 0.8);
     enemy.y = Math.max(0, Math.min(GAME_DIMENSIONS.HEIGHT - 30, enemy.y + Math.sin(angle) * radius * 0.8));
-    enemy.health = Math.max(0, enemy.health - burstDamage);
+    hurt(enemy, burstDamage, "ice_snowball", currentTime);
     enemy.stunUntil = Math.max(enemy.stunUntil ?? 0, currentTime + stunMs);
     damageNumbers.push(createDamageNumber(burstDamage, enemy.x + 10, enemy.y - 10, "ice", currentTime));
     grantElementXP(elements, "ice", burstDamage, mageProgress?.ice);

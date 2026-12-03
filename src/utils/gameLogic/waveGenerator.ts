@@ -1,5 +1,5 @@
 import type { EnemyType } from "../../types/GameState";
-import { ARMOR_TIERS } from "../../data/enemySprites";
+import { ARMOR_TIERS, type EnemySpriteKey } from "../../data/enemySprites";
 
 export interface WaveEnemy {
   health: number;
@@ -90,16 +90,20 @@ export function getDebutWaveConfig(level: number): DebutWaveConfig | undefined {
   return DEBUT_WAVES[level];
 }
 
-// Guardians spawn at the moments when a new armor tier joins the window,
-// then continue every ARMOR_WINDOW_STEP levels until the window locks. The
-// guardian's sprite is that incoming tier — so beating the guardian previews
-// the enemy that will start appearing in normal waves afterward.
-export const GUARDIAN_MILESTONES: readonly number[] = [3, 7, 14, 21, 28, 35, 42, 49, 56];
+// Guardians spawn at level 3, then every 7 levels up to LAST_GUARDIAN. Up to 56
+// that's when a new armor tier joins the window, and the guardian's sprite is
+// that incoming tier, so beating it previews the enemy about to appear in
+// normal waves. After the window locks they cycle through sprites never seen
+// in waves, so each still feels like a new boss.
+const LAST_GUARDIAN = 147; // every 7 up to level 150 for now
+export const GUARDIAN_MILESTONES: readonly number[] = [3, ...Array.from({ length: LAST_GUARDIAN / 7 }, (_, i) => 7 * (i + 1))];
+const LATE_GUARDIAN_SPRITES: readonly EnemySpriteKey[] = ["archer", "priest", "wizard", "werewolf", "skeleton_archer", "werebear"];
 
-export function guardianTierSprite(milestone: number): EnemyType | undefined {
+export function guardianTierSprite(milestone: number): EnemySpriteKey | undefined {
   const idx = GUARDIAN_MILESTONES.indexOf(milestone);
   if (idx < 0) return undefined;
-  return ARMOR_TIERS[idx + 1];
+  if (idx + 1 < ARMOR_TIERS.length) return ARMOR_TIERS[idx + 1] as EnemySpriteKey;
+  return LATE_GUARDIAN_SPRITES[(idx + 1 - ARMOR_TIERS.length) % LATE_GUARDIAN_SPRITES.length];
 }
 
 function sampleHP(mean: number, stddev: number, min: number, max: number): number {

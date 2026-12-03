@@ -69,6 +69,7 @@ export const processIceLens = (
         damageOverride: arrow.damageOverride,
         bounceCount: arrow.bounceCount,
         projectile: arrow.projectile,
+        source: arrow.source,
         lensed: true,
       });
       predictedArrowDamage.set(target.id, (predictedArrowDamage.get(target.id) ?? 0) + damage);

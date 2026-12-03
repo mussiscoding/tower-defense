@@ -201,6 +201,12 @@ const SkillsRow: React.FC<SkillsRowProps> = ({
                           : skill.statValue}
                       </div>
                     )}
+                    {skill.cooldown && (
+                      <div className="skill-popup-stats">
+                        <strong>Cooldown:</strong>{" "}
+                        {+(calculateActualCooldown(skill.id, purchases) / 1000).toFixed(1)}s
+                      </div>
+                    )}
 
                     <div className="skill-popup-state">
                       {state === "purchaseable" && "Click to purchase!"}

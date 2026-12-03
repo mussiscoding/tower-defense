@@ -4,6 +4,7 @@ import type { ElementData, MageProgress } from "../../types/GameState";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 import { SKILL_BASE_VALUES } from "../../data/allSkills";
 import { flushAccumulatedDamage, type DamageFlushState } from "./damageFlush";
+import { hurt } from "./damageLedger";
 
 const GROW_DURATION = 1000; // 1s to extend from top to bottom
 const SHRINK_DURATION = 1000; // 1s to disappear from top to bottom
@@ -115,7 +116,7 @@ export const processSnowBanks = (
 
       enemy.slowEffect = Math.max(enemy.slowEffect || 0, bank.slowEffect);
       enemy.slowEndTime = Math.max(enemy.slowEndTime || 0, currentTime + 200);
-      enemy.health = Math.max(0, enemy.health - bank.damagePerTick);
+      hurt(enemy, bank.damagePerTick, "ice_snow_bank", currentTime);
       const accumulated = (tracking.accumulatedDamage.get(enemy.id) || 0) + bank.damagePerTick;
       tracking.accumulatedDamage.set(enemy.id, accumulated);
     }

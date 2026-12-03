@@ -1,5 +1,6 @@
 import type { SkillContext, TornadoData } from "../../types/GameState";
 import { SKILL_BASE_VALUES } from "../allSkills";
+import { pickWeightedCluster } from "../../utils/gameLogic/targeting";
 
 
 export const airTornadoGlobalCast = (
@@ -7,15 +8,14 @@ export const airTornadoGlobalCast = (
 ) => {
   const element = context.elements["air"];
   const baseDamage = element?.baseStats.damage || 5;
-  // Small damage per tick — total over 15s (300 ticks) should be meaningful
-  const damagePerTick = Math.max(1, Math.floor(baseDamage / 10));
+  const damagePerTick = Math.max(1, Math.floor(baseDamage * SKILL_BASE_VALUES.AIR_TORNADO_DAMAGE_MULT));
 
   const now = Date.now();
 
-  // Spawn on a random alive enemy
+  // Spawn on a cluster, likelier the bigger it is.
   const aliveEnemies = context.enemies.filter((e) => e.health > 0);
   if (aliveEnemies.length === 0) return;
-  const target = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
+  const target = pickWeightedCluster(aliveEnemies, SKILL_BASE_VALUES.AIR_TORNADO_RADIUS * 1.5)!;
   const startX = target.x + 10;
   const startY = target.y + 15;
   const angle = (Math.random() * Math.PI) - Math.PI / 2; // -90 to +90 degrees (always rightward)

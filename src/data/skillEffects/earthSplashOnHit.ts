@@ -2,6 +2,7 @@ import type { Enemy, SkillContext } from "../../types/GameState";
 import { createSkillVisual } from "../../utils/gameLogic/arrow";
 import { SKILL_BASE_VALUES } from "../allSkills";
 import { calculateSkillValue } from "../../utils/skills";
+import { hurt } from "../../utils/gameLogic/damageLedger";
 
 // Earth Splash onHit handler - applies splash damage to nearby enemies
 export const earthSplashOnHit = (
@@ -29,7 +30,7 @@ export const earthSplashOnHit = (
   // Apply splash damage to nearby enemies
   const splashDamage = Math.floor((damage * splashDamagePercent) / 100);
   nearbyEnemies.forEach((nearbyEnemy) => {
-    nearbyEnemy.health = Math.max(0, nearbyEnemy.health - splashDamage);
+    hurt(nearbyEnemy, splashDamage, "earth_splash");
   });
 
   // Track splash hit count for achievements

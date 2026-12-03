@@ -186,7 +186,8 @@ export const processArrowImpacts = (
         const damage = arrow.damageOverride ?? Math.floor((element?.baseStats.damage || 1) * dmgMult);
         const { enemy: damagedEnemy, isDead } = damageEnemy(
           targetEnemy,
-          damage
+          damage,
+          arrow.source ?? `${arrow.elementType}_arrow`
         );
 
         // Grant XP to elements based on damage dealt (with element-aware power-up multiplier)

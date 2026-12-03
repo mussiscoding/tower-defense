@@ -79,11 +79,15 @@ export function getStarDamageMultiplier(progress: MageProgress): number {
 }
 
 /**
- * Cost of the mage's next star: 125 * 4^totalStars.
- * Scales faster than damage (3^n) so each star takes progressively longer.
+ * Cost of the mage's next star: 500 for the 2nd, x3 a star through Initiate
+ * (500, 1,500, 4,500, 13,500), then x4 a star from Apprentice on. x4 scales
+ * faster than damage (3^n) so each star takes progressively longer; the gentler
+ * start keeps the opening quick.
  */
 export function getStarUpgradeCost(progress: MageProgress): number {
-  return Math.floor(125 * Math.pow(4, getTotalStars(progress)));
+  const total = getTotalStars(progress);
+  if (total < STARS_PER_TIER) return 500 * Math.pow(3, total - 1);
+  return 500 * Math.pow(3, STARS_PER_TIER - 2) * Math.pow(4, total - STARS_PER_TIER + 1);
 }
 
 /**

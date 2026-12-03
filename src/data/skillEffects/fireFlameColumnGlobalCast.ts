@@ -45,6 +45,7 @@ export const fireFlameColumnGlobalCast = (context: SkillContext) => {
       slowEffect: 0,
       damagePerTick: baseDamage,
       elementType: "fire",
+      source: "fire_flame_column",
     };
     context.aoeZones.push(zone);
   });

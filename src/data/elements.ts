@@ -74,18 +74,17 @@ export const getXPForNextLevel = (level: number): number => {
   return Math.floor(400 * Math.pow(1.5, level - 1));
 };
 
+export const MAX_LEVEL = 99;
+
 export const getLevelFromXP = (xp: number): number => {
-  if (xp <= 0) return 1;
-
   let level = 1;
-  let currentXP = 0;
-
-  while (currentXP < xp && level < 99) {
-    currentXP += getXPForNextLevel(level);
+  let needed = 0; // total XP to reach `level`
+  while (level < MAX_LEVEL) {
+    needed += getXPForNextLevel(level);
+    if (xp < needed) break;
     level++;
   }
-
-  return level - 1;
+  return level;
 };
 
 /**

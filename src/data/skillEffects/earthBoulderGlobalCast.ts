@@ -29,6 +29,7 @@ export const earthBoulderGlobalCast = (context: SkillContext) => {
   context.sweeps?.push({
     id: `boulder_${now}_${Math.random().toString(36).slice(2, 9)}`,
     element: "earth",
+    source: "earth_rolling_boulder",
     lane: { y, radius },
     startTime: now,
     duration,

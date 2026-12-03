@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import "./Mages.css";
 import type { ElementData, Defender, MageProgress, Skill } from "../types/GameState";
 import type { ElementType } from "../data/elements";
-import { getXPForLevel } from "../data/elements";
+import { getXPForLevel, MAX_LEVEL } from "../data/elements";
 import { allSkills } from "../data/allSkills";
 import { getCurrentPrice } from "../data/shopItems";
 import { formatNumber } from "../utils/formatNumber";
@@ -77,6 +77,7 @@ const Mages: React.FC<MagesProps> = ({
   }, [forceElement, forceKey]);
 
   const getXPProgress = (element: ElementData) => {
+    if (element.level >= MAX_LEVEL) return 100;
     const currentLevelXP = getXPForLevel(element.level);
     const nextLevelXP = getXPForLevel(element.level + 1);
     const currentXP = element.xp;
@@ -339,13 +340,13 @@ const Mages: React.FC<MagesProps> = ({
                 <div className="stat-item">
                   <span className="stat-label">Next Level At:</span>
                   <span className="stat-value">
-                    {formatNumber(getXPForLevel(elementData.level + 1))}
+                    {elementData.level >= MAX_LEVEL ? "Max level" : formatNumber(getXPForLevel(elementData.level + 1))}
                   </span>
                 </div>
                 <div className="stat-item">
                   <span className="stat-label">Remaining XP:</span>
                   <span className="stat-value">
-                    {formatNumber(getXPForLevel(elementData.level + 1) - elementData.xp)}
+                    {elementData.level >= MAX_LEVEL ? "—" : formatNumber(getXPForLevel(elementData.level + 1) - elementData.xp)}
                   </span>
                 </div>
               </div>
@@ -423,9 +424,21 @@ const Mages: React.FC<MagesProps> = ({
                   !item.prerequisiteSkill ||
                   (purchases[item.prerequisiteSkill] || 0) > 0;
 
-                return matchesElement && hasPrerequisite && !isUpgradeMaxed(item, purchases);
+                return matchesElement && hasPrerequisite;
               })
+              // Maxed upgrades stay, greyed and at the bottom, so you can see what you own.
+              .sort((a, b) => Number(isUpgradeMaxed(a, purchases)) - Number(isUpgradeMaxed(b, purchases)))
               .map((item) => {
+                if (isUpgradeMaxed(item, purchases)) {
+                  return (
+                    <div key={item.id} className="shop-item maxed">
+                      <h5 className="shop-item-name">
+                        {item.name} <span className="shop-item-maxed-tag">Maxed</span>
+                      </h5>
+                      <p className="shop-item-description">{item.description}</p>
+                    </div>
+                  );
+                }
                 const cost = getCurrentPrice(item, purchases);
                 const canAfford = currentGold >= cost;
                 return (

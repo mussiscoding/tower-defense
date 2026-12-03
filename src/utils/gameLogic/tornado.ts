@@ -3,6 +3,7 @@ import type { ElementType } from "../../data/elements";
 import type { ElementData, MageProgress } from "../../types/GameState";
 import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 import { flushAccumulatedDamage } from "./damageFlush";
+import { hurt } from "./damageLedger";
 
 const BOUNCE_MARGIN = 50; // Keep tornado away from top/bottom edges
 
@@ -46,7 +47,7 @@ export const processTornados = (
       const dx = enemy.x + 10 - tornado.x;
       const dy = enemy.y + 15 - tornado.y;
       if (dx * dx + dy * dy <= radiusSq) {
-        enemy.health = Math.max(0, enemy.health - tornado.damagePerTick);
+        hurt(enemy, tornado.damagePerTick, "air_tornado", currentTime);
         const accumulated = (tornado.accumulatedDamage.get(enemy.id) || 0) + tornado.damagePerTick;
         tornado.accumulatedDamage.set(enemy.id, accumulated);
       }

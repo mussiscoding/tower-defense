@@ -53,28 +53,29 @@ export const SKILL_BASE_VALUES = {
   FIRE_RING_OF_FIRE_COOLDOWN: 12000,
   FIRE_RING_OF_FIRE_RINGS: 3,
   FIRE_RING_OF_FIRE_WIDTH: 28, // px per ring
-  FIRE_RING_OF_FIRE_DAMAGE_MULT: 1, // x fire damage, per ring hit
+  FIRE_RING_OF_FIRE_DAMAGE_MULT: 0.75, // x fire damage, per ring hit
   FIRE_RING_OF_FIRE_WINDUP_MS: 350, // cast to the first ring's damage
   FIRE_RING_OF_FIRE_BEAT_MS: 180, // between rings
   FIRE_RING_OF_FIRE_RING_MS: 320, // how long each ring's flames linger
   FIRE_FLAME_BURST_RANGE: 80,
   FIRE_FLAME_BURST_MS: 550, // the burst of flame
   FIRE_FLAME_BURST_CHANCE: 0.25,
+  FIRE_FLAME_BURST_DAMAGE_MULT: 1.5, // x the hit that set it off (bounces fall off, so bursts from them do too)
   FIRE_LIGHTNING_BOLT_COOLDOWN: 10000,
   FIRE_LIGHTNING_CHARGE_FRACTION: 0.75, // of the bolt's duration spent charging; damage lands when it ends
   ICE_SLOW_EFFECT: 5,
-  EARTH_SPLASH_DAMAGE: 20,
-  EARTH_SPLASH_RADIUS: 20,
+  EARTH_SPLASH_DAMAGE: 25, // % of the hit
+  EARTH_SPLASH_RADIUS: 50, // px: reaches an enemy walking next to the target
   EARTH_SPLASH_VISUAL_MS: 450, // the rubble burst
   AIR_BURST_SHOTS: 2,
   AIR_BURST_COOLDOWN: 8000,
-  AIR_CRITICAL_HIT_MULTIPLIER: 1.5,
+  AIR_CRITICAL_HIT_MULTIPLIER: 2,
   AIR_CRITICAL_HIT_CHANCE: 10,
   SHATTER_RADIUS: 60,
   FREEZE_DURATION: 1000,
-  VORTEX_PULL_RADIUS: 50,
-  VORTEX_PULL_STRENGTH: 0.6,
-  VORTEX_DURATION: 1000,
+  VORTEX_PULL_RADIUS: 120,
+  VORTEX_PULL_STRENGTH: 2, // px per tick: 80px over the 2s
+  VORTEX_DURATION: 2000,
   VORTEX_COOLDOWN: 20000,
   EARTH_FISSURE_HITS: 10,
   EARTH_VINE_WHIP_MS: 750, // the lash out and back
@@ -87,12 +88,14 @@ export const SKILL_BASE_VALUES = {
   AIR_TORNADO_DURATION: 15000,
   AIR_TORNADO_SPEED: 5,
   AIR_TORNADO_RADIUS: 40,
+  AIR_TORNADO_DAMAGE_MULT: 0.25, // x air damage per tick to everything in it (5x a second)
   ICE_SNOW_BANK_COOLDOWN: 20000,
   ICE_SNOW_BANK_DURATION: 5000,
   ICE_SNOW_BANK_WIDTH: 40,
   ICE_SNOW_BANK_SLOW: 50,
   ICE_BLIZZARD_COOLDOWN: 25000,
   ICE_BLIZZARD_DURATION: 5000,
+  ICE_BLIZZARD_DAMAGE_MULT: 2, // x ice damage to an enemy that stays in it the whole time
   ICE_BLIZZARD_RADIUS: 80,
   ICE_BLIZZARD_SLOW: 40,
   FIRE_FIRESTORM_COOLDOWN: 25000,
@@ -117,6 +120,8 @@ export const SKILL_BASE_VALUES = {
   EARTH_MORTAR_COOLDOWN: 30000,
   FIRE_LIGHTNING_BOLT_MULTIPLIER: 5,
   FIRE_CHAIN_MAX_BOUNCES: 1,
+  FIRE_CHAIN_CHANCE: 0.5, // per fire hit, bounces included
+  FIRE_CHAIN_FALLOFF: 0.75, // each bounce does this much of the hit it came from: 75%, 56%, 42%...
   FIRE_CHAIN_SPLIT_TARGETS: 2,
   FIRE_FATAL_BONDS_COOLDOWN: 20000,
   FIRE_FATAL_BONDS_GROUP_SIZE: 5,
@@ -199,7 +204,7 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "fire_chain",
     name: "Flame Chain",
-    description: "50% chance fire arrows bounce to a nearby enemy",
+    description: "50% chance fire arrows bounce to a nearby enemy, each bounce at 75% of the last",
     cost: 1000,
     unlockRequirements: { fire: 5 },
     icon: "1",
@@ -226,7 +231,7 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "earth_splash",
     name: "Rubble",
-    description: "Earth attacks deal splash damage to nearby enemies",
+    description: "Earth attacks deal 25% splash damage to nearby enemies",
     cost: 1000,
     unlockRequirements: { earth: 5 },
     icon: "1",
@@ -257,7 +262,7 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "fire_ring_of_fire",
     name: "Ring of Fire",
-    description: "Rings of flame burst outwards from the thickest crowd, one after another, burning every enemy they pass",
+    description: "Rings of flame burst outwards from a crowd, one after another, burning every enemy they pass",
     cost: 30000,
     unlockRequirements: { fire: 10 },
     icon: "2",
@@ -559,23 +564,14 @@ export const allSkills: Skill[] = [
     onIdle: earthLandMinesOnIdle,
   }),
   createSkill({
-    id: "earth_smart_targeting",
-    name: "Smart Targeting",
-    description: "Target highest enemy density for maximum splash",
-    cost: 200000,
-    unlockRequirements: { earth: 15 },
-    icon: "3",
-    category: "attack_modifier",
-  }),
-  createSkill({
     id: "earth_fissure",
     name: "Vine Whip",
     description:
       "Every 10th attack lashes vines across the battlefield, damaging all enemies in a line",
-    cost: 4000000,
-    unlockRequirements: { earth: 25 },
+    cost: 200000,
+    unlockRequirements: { earth: 15 },
     prerequisiteSkill: "earth_splash",
-    icon: "4",
+    icon: "3",
     category: "active",
     statName: "Hits Required",
     baseValue: SKILL_BASE_VALUES.EARTH_FISSURE_HITS,
@@ -583,6 +579,15 @@ export const allSkills: Skill[] = [
     unit: " hits",
     onAttack: earthFissureOnAttack,
     canCast: earthFissureCanCast,
+  }),
+  createSkill({
+    id: "earth_smart_targeting",
+    name: "Smart Targeting",
+    description: "Target highest enemy density for maximum splash",
+    cost: 4000000,
+    unlockRequirements: { earth: 25 },
+    icon: "4",
+    category: "attack_modifier",
   }),
   createSkill({
     id: "earth_mortars",

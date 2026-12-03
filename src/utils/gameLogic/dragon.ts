@@ -5,6 +5,7 @@ import { GAME_DIMENSIONS } from "../../constants/gameDimensions";
 import { SKILL_BASE_VALUES } from "../../data/allSkills";
 import { createDamageNumber } from "./uiUtils";
 import { grantElementXP } from "./mutations";
+import { hurt } from "./damageLedger";
 
 const START_X = GAME_DIMENSIONS.CASTLE_WIDTH - 40;
 const END_X = GAME_DIMENSIONS.WIDTH + 80; // well into the trees, so it flies off
@@ -75,7 +76,7 @@ export const processDragons = (
       const isTarget = e.id === target.id;
       if (!isTarget && Math.hypot(e.x + 10 - d.breathX, e.y + 15 - d.breathY) > SKILL_BASE_VALUES.FIRE_DRAGON_BREATH_SPLASH) continue;
       const dmg = isTarget ? d.damage : Math.floor(d.damage / 2);
-      e.health = Math.max(0, e.health - dmg);
+      hurt(e, dmg, "fire_dragon", currentTime);
       damageNumbers.push(createDamageNumber(dmg, e.x + 10, e.y - 10, "fire", currentTime, isTarget));
       grantElementXP(elements, "fire", dmg, mageProgress?.fire);
     }
