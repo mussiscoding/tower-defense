@@ -1,10 +1,11 @@
 import { useState, useRef } from "react";
 import type { GameState } from "../types/GameStateSlices";
 import { formatNumber } from "../utils/formatNumber";
-import { WAVE_BASE_HP, WAVE_GROWTH_RATE, FINAL_LEVEL } from "../utils/gameLogic/waveGenerator";
+import { WAVE_BASE_HP, WAVE_GROWTH_RATE, FINAL_LEVEL, GUARDIAN_MILESTONES } from "../utils/gameLogic/waveGenerator";
 import "./GameHeader.css";
 import { GAME_DIMENSIONS } from "../constants/gameDimensions";
 import GoldIcon from "./GoldIcon";
+import { displayedGold } from "../utils/castleRebuild";
 import PixelIcon from "./PixelIcon";
 
 const getWaveStats = (level: number) => {
@@ -27,6 +28,11 @@ const GameHeader: React.FC<GameHeaderProps> = ({ stateRef, onDifficultyChange })
 
   const currentStats = getWaveStats(core.difficultyLevel);
   const atFinal = !core.finalWon && core.difficultyLevel >= FINAL_LEVEL;
+  // Whether going up to this level brings a guardian (one not yet beaten, or level 100's set).
+  const guardianAt = (level: number) =>
+    (GUARDIAN_MILESTONES.includes(level) && !core.guardianMilestonesDefeated.includes(level)) ||
+    (level === FINAL_LEVEL && !core.finalWon);
+  const guardianNext = !atFinal && guardianAt(core.difficultyLevel + 1);
 
   const handleMouseEnter = (delta: number, btn: HTMLButtonElement) => {
     const level = Math.max(1, Math.min(10000, core.difficultyLevel + delta));
@@ -38,7 +44,7 @@ const GameHeader: React.FC<GameHeaderProps> = ({ stateRef, onDifficultyChange })
     <header className="game-header" style={{ left: GAME_DIMENSIONS.CASTLE_WIDTH + 12 }}>
       <div className="header-stat">
         <span className="stat-icon"><GoldIcon /></span>
-        <span className="stat-value gold-value">{formatNumber(core.gold)}</span>
+        <span className="stat-value gold-value">{formatNumber(displayedGold(stateRef.current.entities.castleRebuild, core.gold, Date.now()))}</span>
       </div>
 
       <div className="header-stat">
@@ -69,6 +75,11 @@ const GameHeader: React.FC<GameHeaderProps> = ({ stateRef, onDifficultyChange })
         >
           +
         </button>
+        {guardianNext && (
+          <span className="guardian-warning" title={`A guardian arrives at level ${core.difficultyLevel + 1}`}>
+            <PixelIcon name="skull_crossbones" size={22} />
+          </span>
+        )}
         <span className="wave-info">
           <GoldIcon /> {formatNumber(currentStats.gold)} / <PixelIcon name="heart" size={22} inline /> {formatNumber(currentStats.hp)}
         </span>
@@ -78,6 +89,11 @@ const GameHeader: React.FC<GameHeaderProps> = ({ stateRef, onDifficultyChange })
             style={{ left: tooltipInfo.x, top: tooltipInfo.y }}
           >
             <div className="level-tooltip-title">Level {tooltipInfo.level}</div>
+            {tooltipInfo.level > core.difficultyLevel && guardianAt(tooltipInfo.level) && (
+              <div className="level-tooltip-stat guardian-line">
+                <PixelIcon name="skull_crossbones" size={22} inline /> {tooltipInfo.level === FINAL_LEVEL ? "Every guardian at once!" : "Guardian!"}
+              </div>
+            )}
             <div className="level-tooltip-stat"><GoldIcon /> {formatNumber(getWaveStats(tooltipInfo.level).gold)}</div>
             <div className="level-tooltip-stat"><PixelIcon name="heart" size={22} inline /> {formatNumber(getWaveStats(tooltipInfo.level).hp)}</div>
           </div>

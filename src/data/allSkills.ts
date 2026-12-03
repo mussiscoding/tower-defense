@@ -207,7 +207,7 @@ export const allSkills: Skill[] = [
   createSkill({
     id: "fire_chain",
     name: "Flame Chain",
-    description: "50% chance fire arrows bounce to a nearby enemy, each bounce at 75% of the last",
+    description: "50% chance fire arrows bounce to a nearby enemy, dealing slightly less damage",
     cost: 1000,
     unlockRequirements: { fire: 5 },
     icon: "1",

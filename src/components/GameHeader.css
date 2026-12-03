@@ -135,3 +135,19 @@
   opacity: 0.35;
   cursor: not-allowed;
 }
+
+/* Next level brings a guardian: a skull by the + button, gently pulsing. */
+.guardian-warning {
+  display: inline-flex;
+  align-items: center;
+  animation: guardian-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes guardian-pulse {
+  50% { opacity: 0.55; }
+}
+
+.guardian-line {
+  color: #ff7a5c;
+  font-weight: bold;
+}

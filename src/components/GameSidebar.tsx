@@ -220,6 +220,7 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
             purchases={core.purchases}
             defenders={entities.defenders}
             mageProgress={core.mageProgress}
+            killsByElement={core.killsByElement}
             maxCastleHealth={core.maxCastleHealth}
             onPurchaseMage={handlePurchaseMage}
             onPurchaseUpgrade={handlePurchase}

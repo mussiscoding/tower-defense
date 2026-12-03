@@ -49,6 +49,7 @@ export const createInitialCoreState = (): CoreState => ({
   mageProgress: createInitialMageProgress(),
   achievements: {},
   totalEnemiesKilled: 0,
+  killsByElement: { fire: 0, ice: 0, earth: 0, air: 0 },
   totalGoldSpent: 0,
   totalGoldEarned: 0,
   totalMerges: 0,

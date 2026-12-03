@@ -13,6 +13,7 @@ import type {
   DragonData,
   EchoState,
   IceLensState,
+  CastleRebuild,
   ThrallData,
   PhoenixData,
   AoeZoneData,
@@ -77,6 +78,7 @@ export interface CoreState {
   mageProgress: Record<ElementType, MageProgress>;
   achievements: Record<string, number>; // id -> unlock timestamp (0 = locked)
   totalEnemiesKilled: number;
+  killsByElement: Record<ElementType, number>; // credited to the element that landed the killing hit
   totalGoldSpent: number;
   totalGoldEarned: number;
   totalMerges: number;
@@ -109,7 +111,8 @@ export interface EntityState {
   echo: EchoState;
   iceLens: IceLensState;
   frozenDead: ThrallData[]; // Frozen Dead thralls (not saved)
-  finalWave: { ids: string[]; killed: string[] }; // level 100's guardians in play (not saved: a reload respawns them)
+  finalWave: { ids: string[]; killed: string[] };
+  castleRebuild?: CastleRebuild; // the castle has fallen and is being rebuilt (not saved) // level 100's guardians in play (not saved: a reload respawns them)
   phoenix: PhoenixData | null; // the Phoenix egg cycle, while Phoenix is owned
   aoeZones: AoeZoneData[];
   landMines: LandMineData[];

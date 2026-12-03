@@ -126,6 +126,10 @@ For tornados, AOE zones, snow banks that hit every tick:
 
 Fatal Bonds binds its group the moment the fire mage casts it (no projectile, so it never misses), and `fatalBonds.ts` shares 50% of what each bonded enemy took this tick with the rest of its group. What each one took is measured for the whole group before any of it is shared, so shared damage is never passed on again (it once cascaded round the group within a tick, which made Fatal Bonds a third of all damage). Its shared damage is batched the same way, per enemy rather than per zone: a bonded enemy shows at most one combined number per 250ms (or straight away when it dies), since the source can be in a zone that damages it every tick. Anything that deals damage every tick needs batching like this, or it sprays a number per tick.
 
+## Kills per mage
+
+`hurt()` and `damageEnemy()` tag the enemy with `lastHitBy`, the element of the damage source (`elementOfSource` in `damageLedger.ts`: skill ids and arrow sources start with the element; "shatter" is ice). When GameArea gathers each tick's kills it credits each to `core.killsByElement[lastHitBy]` (saved), shown as Kills on the mage panel. Last hit takes the kill: a Fatal Bonds share that finishes an enemy is fire's, a thrall's punch is ice's.
+
 ## Damage Reference Table (Fire Mage, base 9)
 
 Star scaling is the dominant force. **Consult this table when doing any damage math for skills, upgrades, or balancing.**

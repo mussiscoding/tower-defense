@@ -63,6 +63,7 @@ export interface Enemy {
   freezeUntil?: number;
   knockback?: { until: number; speed: number }; // pushed back towards spawn, `speed` px per tick
   stunUntil?: number; // stopped in place, stars circling (not a freeze: frozen-only effects ignore it)
+  lastHitBy?: ElementType; // the element whose hit landed last: it gets the kill (core.killsByElement)
   carried?: { sweepId: string; angle: number; z: number; radius: number; burstDamage: number; stunMs: number }; // rolled up in a Snowball: moves with it, stuck in at a point on the ball (`angle` round it, `z` towards the viewer)
   airborne?: { start: number; landAt: number; damage: number; cx: number; cy: number }; // lifted by Updraft, slams down at landAt
   permafrostCount?: number;
@@ -358,6 +359,13 @@ export interface ThrallData {
   targetId?: string; // the enemy it's holding and punching
   lastPunch: number;
   moving?: boolean; // walking (not holding an enemy or waiting at the forest edge)
+}
+
+/** The castle falling and being rebuilt with gold (castleRebuildRenderer). */
+export interface CastleRebuild {
+  start: number;
+  goldFrom: number; // the counter ticks down from this…
+  goldTo: number; // …to this (half), while the wall is rebuilt
 }
 
 export interface IceLensState {

@@ -3,6 +3,12 @@ const TICK_MS = 50; // Base game tick
 export const GAME_TIMING = {
   TICK_MS,
   LEVEL_UP_MS: 1500, // the level-up column and stars at a mage's feet
+  // The castle falling: the wall crumbles (the mages drop), gold pours down it
+  // and rebuilds it top to bottom while the gold counter ticks down to half,
+  // then the mages stand back up. The game holds still throughout.
+  CASTLE_CRUMBLE_MS: 900,
+  CASTLE_REBUILD_MS: 2200,
+  CASTLE_RISE_MS: 400,
   TICKS_PER_SECOND: 1000 / TICK_MS,
 
   // Frequencies (in ticks)

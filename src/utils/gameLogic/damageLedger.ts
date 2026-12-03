@@ -1,4 +1,5 @@
 import type { Enemy } from "../../types/GameState";
+import type { ElementType } from "../../data/elements";
 
 /**
  * Balance tracking: every bit of damage dealt to an enemy goes through `hurt`,
@@ -32,10 +33,20 @@ export const recordDamage = (source: string, dealt: number, now = Date.now()) =>
   sinceCheck += Math.max(0, dealt);
 };
 
+const ELEMENTS: ElementType[] = ["fire", "ice", "earth", "air"];
+
+/** Which mage a damage source belongs to: skill ids and arrow sources start with the element ("shatter" is ice's). */
+export const elementOfSource = (source: string): ElementType | undefined => {
+  if (source === "shatter") return "ice";
+  const prefix = source.split("_")[0] as ElementType;
+  return ELEMENTS.includes(prefix) ? prefix : undefined;
+};
+
 /** Damage an enemy and record it. Returns the HP it actually lost. */
 export const hurt = (enemy: Enemy, amount: number, source: string, now = Date.now()): number => {
   const dealt = Math.min(Math.max(0, amount), enemy.health);
   enemy.health -= dealt;
+  if (dealt > 0) enemy.lastHitBy = elementOfSource(source) ?? enemy.lastHitBy;
   recordDamage(source, dealt, now);
   return dealt;
 };

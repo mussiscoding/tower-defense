@@ -1,4 +1,4 @@
-import { recordDamage } from "./damageLedger";
+import { elementOfSource, recordDamage } from "./damageLedger";
 import { isFinalGuardian } from "./waveGenerator";
 import type { Enemy, EnemyType, GoldPopup, IceWallData } from "../../types/GameState";
 import { blockAtIceWalls } from "./iceWall";
@@ -105,7 +105,7 @@ export const damageEnemy = (
   const newHealth = Math.max(0, enemy.health - damage);
   recordDamage(source, enemy.health - newHealth);
   return {
-    enemy: { ...enemy, health: newHealth },
+    enemy: { ...enemy, health: newHealth, lastHitBy: elementOfSource(source) ?? enemy.lastHitBy },
     isDead: newHealth <= 0,
   };
 };

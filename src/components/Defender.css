@@ -72,3 +72,13 @@
     opacity: 0.25;
   }
 }
+
+/* Knocked down as the castle crumbles; they stand back up once it's rebuilt. */
+.defender {
+  transition: transform 0.35s ease-out;
+}
+
+.defender.defender-fallen {
+  transform: translate(3px, 12px) rotate(-16deg);
+  transition: transform 0.3s ease-in;
+}

@@ -45,6 +45,7 @@ interface MagesProps {
   purchases?: Record<string, number>;
   defenders?: Defender[];
   mageProgress?: Record<ElementType, MageProgress>;
+  killsByElement?: Record<ElementType, number>;
   maxCastleHealth?: number;
   forceElement?: ElementType | "general" | null;
   forceKey?: number;
@@ -53,6 +54,7 @@ interface MagesProps {
 
 const Mages: React.FC<MagesProps> = ({
   elements,
+  killsByElement,
   onPurchaseMage,
   onPurchaseUpgrade,
   onPurchaseSkill,
@@ -333,6 +335,10 @@ const Mages: React.FC<MagesProps> = ({
 
                 <div className="stat-separator"></div>
 
+                <div className="stat-item">
+                  <span className="stat-label">Kills:</span>
+                  <span className="stat-value">{formatNumber(killsByElement?.[selectedElement] ?? 0)}</span>
+                </div>
                 <div className="stat-item">
                   <span className="stat-label">Total XP:</span>
                   <span className="stat-value">{formatNumber(elementData.xp)}</span>

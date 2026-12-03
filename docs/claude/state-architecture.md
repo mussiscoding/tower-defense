@@ -40,6 +40,7 @@ dragons: DragonData[],         // Dragons making one pass across the field, brea
 echo: EchoState,               // Echo's window and the casts queued to repeat (not saved)
 iceLens: IceLensState,         // Ice Lens's window and its split glints (not saved)
 frozenDead: ThrallData[],      // Frozen Dead thralls (not saved)
+castleRebuild?: CastleRebuild, // the castle falling and being rebuilt; the game holds still meanwhile (not saved)
 phoenix: PhoenixData | null,   // the Phoenix egg cycle while Phoenix is owned (not saved)
 aoeZones: AoeZoneData[],
 landMines: LandMineData[],

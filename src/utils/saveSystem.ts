@@ -131,6 +131,7 @@ export const loadGame = (): GameState | null => {
         mageProgress,
         achievements: parsed.core?.achievements ?? defaultCore.achievements,
         totalEnemiesKilled: parsed.core?.totalEnemiesKilled ?? defaultCore.totalEnemiesKilled,
+        killsByElement: { ...defaultCore.killsByElement, ...parsed.core?.killsByElement },
         totalGoldSpent: parsed.core?.totalGoldSpent ?? defaultCore.totalGoldSpent,
         totalGoldEarned: parsed.core?.totalGoldEarned ?? defaultCore.totalGoldEarned,
         totalMerges: parsed.core?.totalMerges ?? defaultCore.totalMerges,

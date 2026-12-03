@@ -881,6 +881,21 @@ HEART = [  # enemy HP
     ".....R.....",
     "...........",
 ]
+SKULL_CROSSBONES = [  # a guardian is coming (by the level + button)
+    ".............",
+    "....WWWWW....",
+    "...WWWWWWW...",
+    "...WEEWEEW...",
+    "...WEEWEEW...",
+    "...gWWsWWg...",
+    "....gWWWg....",
+    "W...WsWsW...W",
+    "WWW.......WWW",
+    "..WWW...WWW..",
+    "....WWWWW....",
+    "..WWW...WWW..",
+    "WWW.......WWW",
+]
 PAUSE = [
     "...........",
     "...........",
@@ -948,6 +963,7 @@ UI_ICONS = {"coin": (COIN, None), "castle": (CASTLE, None)} | {
     "gift": (GIFT, None),
     "bolt": (ICONS["fire_lightning_bolt"], None),
     "skull": (ICONS["fire_fatal_bonds"], None),
+    "skull_crossbones": (SKULL_CROSSBONES, None),
     "flame": (ICONS["fire_firestorm"], None),
     "snowflake": (ICONS["ice_permafrost"], None),
     "speed": (ICONS["air_double_attack_speed"], None),

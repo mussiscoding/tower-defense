@@ -24,6 +24,7 @@ interface DefenderProps {
   fissureProgress?: { current: number; max: number };
   madnessProgress?: { current: number; max: number };
   mirror?: { until: number; fromY: number };
+  fallen?: boolean; // knocked down while the castle is rebuilt
 }
 
 const Defender: React.FC<DefenderProps> = ({
@@ -37,6 +38,7 @@ const Defender: React.FC<DefenderProps> = ({
   fissureProgress,
   madnessProgress,
   mirror,
+  fallen,
 }) => {
   const starIndicator = !mirror && mageProgress && mageProgress.stars > 0 && (
     <div className="defender-stars-arc" style={{ left: MAGE_BODY.x - 20 }}>
@@ -75,7 +77,7 @@ const Defender: React.FC<DefenderProps> = ({
 
   return (
     <div
-      className={`defender defender-${type}${mirror ? " defender-mirror" : ""}${mirror && mirror.until - Date.now() < 1000 ? " leaving" : ""}`}
+      className={`defender defender-${type}${mirror ? " defender-mirror" : ""}${mirror && mirror.until - Date.now() < 1000 ? " leaving" : ""}${fallen ? " defender-fallen" : ""}`}
       style={{
         left: `${x}px`,
         top: `${y}px`,

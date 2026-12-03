@@ -9,6 +9,8 @@ import type { ElementType } from "../data/elements";
 import { useEffect, useRef, useCallback } from "react";
 import Enemy from "./Enemy";
 import Castle from "./Castle";
+import CastleRebuildLayer from "./CastleRebuildLayer";
+import { isRebuilding, magesFallen } from "../utils/castleRebuild";
 import Defender from "./Defender";
 import ProjectileLayer from "./ProjectileLayer";
 import GoldPopup from "./GoldPopup";
@@ -115,6 +117,15 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       const state = stateRef.current;
       const meta = metaRef.current;
       const now = Date.now();
+
+      // The castle is falling and being rebuilt: everything holds still while it plays.
+      if (state.entities.castleRebuild) {
+        if (isRebuilding(state.entities.castleRebuild, now)) {
+          triggerRender();
+          return;
+        }
+        state.entities.castleRebuild = undefined;
+      }
 
       meta.tickCount++;
 
@@ -584,6 +595,12 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       // Phoenix: every kill this tick (arrows, which leave the list as they die, and
       // anything else that hit 0 HP) sends its soul to the egg; a hatch sweeps the field.
       const killsThisTick = [...killedEnemies.map((k) => k.enemy), ...enemiesAfterArrowImpacts.filter((e) => e.health <= 0)];
+      const credited = new Set<string>();
+      for (const e of killsThisTick) {
+        if (credited.has(e.id) || !e.lastHitBy) continue;
+        credited.add(e.id);
+        state.core.killsByElement[e.lastHitBy]++;
+      }
       trackBalance(state, enemiesAfterArrowImpacts, killsThisTick, now);
       const phoenixResult = processPhoenix(
         state.entities.phoenix,
@@ -613,7 +630,9 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
       if (castleDestroyed) {
         state.core.totalCastleDeaths += 1;
         state.core.castleHealth = state.core.maxCastleHealth;
+        const goldBefore = state.core.gold;
         state.core.gold = Math.floor(state.core.gold / 2);
+        state.entities.castleRebuild = { start: now, goldFrom: goldBefore, goldTo: state.core.gold };
         state.entities.enemies = [];
         state.entities.pendingEnemies = [];
         state.entities.arrows = [];
@@ -958,6 +977,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
     <div className={`game-area${hasEarthquake ? " game-area-shake" : ""}`} ref={gameAreaRef}>
       <div className="battlefield">
         <Castle />
+        {entities.castleRebuild && <CastleRebuildLayer rebuild={entities.castleRebuild} />}
 
         {entities.defenders.map((defender) => {
           let fissureProgress: { current: number; max: number } | undefined;
@@ -986,6 +1006,7 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
               onClick={onMageClick && (() => onMageClick(defender.type))}
               mageProgress={core.mageProgress[defender.type]}
               isSpeedBuffed={!!entities.attackSpeedBuff}
+              fallen={magesFallen(entities.castleRebuild, Date.now())}
               fissureProgress={fissureProgress}
               madnessProgress={madnessProgress}
             />
