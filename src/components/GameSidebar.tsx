@@ -31,6 +31,7 @@ interface GameSidebarProps {
   forceKey?: number; // bumps to re-apply forceElement (e.g. clicking the same mage again)
   activeTab: SidebarTab;
   onTabChange: (tab: SidebarTab) => void;
+  onReset: () => void;
 }
 
 const GameSidebar: React.FC<GameSidebarProps> = ({
@@ -40,6 +41,7 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
   forceKey = 0,
   activeTab,
   onTabChange: setActiveTab,
+  onReset,
 }) => {
   const getCooldownReadyAt = useCallback(
     (elementType: ElementType, skill: Skill): number | undefined => {
@@ -270,6 +272,15 @@ const GameSidebar: React.FC<GameSidebarProps> = ({
           <div className="stats-section">
             <AchievementGrid state={stateRef.current} />
           </div>
+
+          <button
+            className="reset-game-button"
+            onClick={() => {
+              if (window.confirm("Reset your game? This wipes all your progress and can't be undone.")) onReset();
+            }}
+          >
+            Reset my game
+          </button>
         </div>
       )}
     </div>

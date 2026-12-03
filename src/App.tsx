@@ -229,6 +229,7 @@ function App() {
             forceKey={forceKey}
             activeTab={sidebarTab}
             onTabChange={setSidebarTab}
+            onReset={resetGame}
           />
         </div>
       </div>

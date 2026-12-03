@@ -343,3 +343,22 @@
   padding: 20px 0;
   margin: 0;
 }
+
+/* At the bottom of the Stats tab, for everyone. */
+.reset-game-button {
+  display: block;
+  width: 100%;
+  margin: 16px 0 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #fff;
+  background: #a01818;
+  border: 2px solid #d83a1a;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.reset-game-button:hover {
+  background: #c02020;
+}
