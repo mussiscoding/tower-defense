@@ -1,4 +1,6 @@
+import type { ActivePowerUp } from "../types/GameStateSlices";
 import PixelIcon from "./PixelIcon";
+import ActiveBuffsHUD from "./ActiveBuffsHUD";
 import "./GameHeader.css";
 
 interface HudControlsProps {
@@ -7,11 +9,14 @@ interface HudControlsProps {
   onStats: () => void;
   onReset?: () => void;
   onDevBoost?: () => void;
+  activePowerUps: ActivePowerUp[];
 }
 
 // Less-used controls, riding on the shop drawer's left edge so they slide with it.
-const HudControls: React.FC<HudControlsProps> = ({ isPaused, onPauseToggle, onStats, onReset, onDevBoost }) => (
+// Active power-ups sit at the front of the row, so they're never under the buttons.
+const HudControls: React.FC<HudControlsProps> = ({ isPaused, onPauseToggle, onStats, onReset, onDevBoost, activePowerUps }) => (
   <div className="hud-controls">
+    <ActiveBuffsHUD activePowerUps={activePowerUps} />
     <button className="hud-button" onClick={onPauseToggle} aria-label={isPaused ? "Resume" : "Pause"}>
       <PixelIcon name={isPaused ? "play" : "pause"} size={22} />
     </button>

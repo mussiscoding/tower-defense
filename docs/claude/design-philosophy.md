@@ -53,9 +53,11 @@ Why: Early achievements (2, 5) reward players quickly. Then consistent milestone
 4. **Passive skills (attack_modifier) must proc often enough to notice**: A 1% chance proc is invisible to the player
 5. **Global skills are the spectacle**: These are the big moments players watch for
 6. **Effects need anticipation or duration**: If the impact is immediate, it must have a build-up first (e.g., Lightning Bolt charges up before firing, mages have a backswing before attacking). If the impact is over time, it can begin immediately (e.g., blizzard zone appears and persists). The reason: anticipation lets the player see the "before" state, so they feel satisfaction at the payoff. An instant kill with no build-up means the player never sees where the enemy was.
+7. **A damage skill is top five the moment it's bought, then it can fall.** It should feel impactful *and* be impactful: when a damaging skill is bought, it should land in the top five damage sources right away. It's fine for it to drop down the table as later skills arrive. Skills that drop low should have upgrades that bring them back up, so there's a rotation of powerful skills through the whole game rather than each one peaking once and fading. Check this with the damage tracker (the ` panel, or `scripts/balance-log.py` over a run; see balance-baselines.md).
 
 ## Upgrade Design Guidelines
 
 1. **Each upgrade purchase should be noticeable**: If +1 to a stat doesn't change gameplay feel, the upgrade is too granular
 2. **Price paces upgrades, not locks**: upgrades aren't gated on mage stars. Each purchase should cost about what reaching the next mage tier does, so buying it is a real choice against the next star (see upgrades-and-shop.md).
-3. **Core rule applies to upgrades too**: It is worse to have an upgrade that makes no noticeable impact than to have no upgrade at all. If the player can't feel the difference after purchasing, the upgrade needs to be stronger or removed.
+3. **Upgrades are how faded skills come back**: a skill that has dropped well down the damage table should have a later, pricier upgrade that pushes it back up (e.g. Rubble's second Splash Area at 5T). See skill guideline 7.
+4. **Core rule applies to upgrades too**: It is worse to have an upgrade that makes no noticeable impact than to have no upgrade at all. If the player can't feel the difference after purchasing, the upgrade needs to be stronger or removed.

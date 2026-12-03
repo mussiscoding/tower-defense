@@ -74,6 +74,7 @@ export interface Enemy {
   guardianMilestone?: number; // For guardian enemies: which difficulty milestone (5, 10, 15...) this guardian represents
   bondGroupId?: string; // Fatal Bonds: enemies with the same ID share damage
   bondFlashUntil?: number; // Timestamp until which bond lines flash bright (damage was shared)
+  bondedAt?: number; // when it was bound: a skull mark under it and its chain rising (fatalBondsRenderer)
   vortexEffect?: {
     vortexId: string;
     centerX: number; // pulled towards this each tick (enemy x/y coordinates)
@@ -204,7 +205,7 @@ export interface Arrow {
   onHitEffects?: Skill[]; // Skills that should trigger when this arrow hits
   damageOverride?: number; // Override damage (e.g. bounce arrows deal reduced damage)
   bounceCount?: number; // How many times this arrow has bounced (for chain limit)
-  projectile?: "madness" | "fatal_bonds"; // Special projectile look instead of the element's
+  projectile?: "madness"; // Special projectile look instead of the element's
   source?: string; // what to credit its damage to (balance tracking); default "<element>_arrow"
   lensed?: boolean; // already through the Ice Lens (or one of its shards), so it doesn't split again
 }
@@ -356,6 +357,7 @@ export interface ThrallData {
   until: number;
   targetId?: string; // the enemy it's holding and punching
   lastPunch: number;
+  moving?: boolean; // walking (not holding an enemy or waiting at the forest edge)
 }
 
 export interface IceLensState {

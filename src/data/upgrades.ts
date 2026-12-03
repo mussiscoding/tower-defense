@@ -242,13 +242,13 @@ export const allUpgrades: UpgradeShopItem[] = [
   createUpgrade({
     id: "earth_splash_area_upgrade",
     name: "Splash Area",
-    upgradeAmount: 21, // radius 50 → 71px (doubles area: r × √2 ≈ 71)
-    cost: 600000,
+    upgradeAmount: 25, // radius 50 → 75 → 100px, each about doubling the area
+    cost: 600000, // 600K, then 5T: a second chance for Rubble to matter later
     prerequisiteSkill: "earth_splash",
-    costScalingFactor: 1,
+    costScalingFactor: 8333333,
     unit: "px",
-    descriptionSuffix: " radius (2x area)",
-    maxPurchases: 1,
+    descriptionSuffix: " radius",
+    maxPurchases: 2,
   }),
   createUpgrade({
     id: "earth_land_mine_cap_upgrade",

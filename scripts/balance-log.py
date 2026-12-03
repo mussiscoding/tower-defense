@@ -80,6 +80,21 @@ def main():
         print(f"  {snap['played'] / 60:6.1f}m wave {snap['wave']:<4} {mages}  {fmt(snap['total']):>7}/s  "
               + ", ".join(f"{name(s, names)} {p:.0f}%" for s, p in top)
               + (f"  [unattributed {unatt}%]" if unatt else ""))
+    # What was bought between snapshots (snapshots from before this was logged have no "bought").
+    prev = None
+    buys = []
+    for snap in snaps:
+        if "bought" not in snap:
+            continue
+        if prev is not None:
+            new = [f"{name(k, names)}{'' if k in names else f' {v}'}" for k, v in snap["bought"].items() if prev.get(k, 0) < v]
+            if new:
+                buys.append(f"  {snap['played'] / 60:6.1f}m wave {snap['wave']:<4} " + ", ".join(new))
+        prev = snap["bought"]
+    if buys:
+        print("\nBought:")
+        print("\n".join(buys))
+
     last = snaps[-1]
     print(f"\nLatest (wave {last['wave']}, {fmt(last['total'])}/s):")
     for s, p in sorted(last["pct"].items(), key=lambda kv: -kv[1]):

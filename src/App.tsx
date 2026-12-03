@@ -215,6 +215,7 @@ function App() {
             // Testing tools: only in `npm run dev`, never in the deployed build.
             onReset={import.meta.env.DEV ? resetGame : undefined}
             onDevBoost={import.meta.env.DEV ? addDevBoost : undefined}
+            activePowerUps={stateRef.current.core.activePowerUps}
           />
           <button className="drawer-handle" onClick={() => setDrawerOpen(!drawerOpen)}>
             {drawerOpen ? "▸" : "◂"} Shop

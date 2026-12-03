@@ -80,7 +80,6 @@ import { hurt } from "../utils/gameLogic/damageLedger";
 import { trackBalance } from "../utils/gameLogic/balanceLog";
 import { getPowerUpDef, getGoldDropAmount, getXpDropAmount } from "../data/powerups";
 import SpawnedPowerUpComponent from "./SpawnedPowerUp";
-import ActiveBuffsHUD from "./ActiveBuffsHUD";
 import { generateWave, getDebutWaveConfig } from "../utils/gameLogic/waveGenerator";
 import {
   GAME_TIMING,
@@ -1013,7 +1012,6 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
           />
         )}
 
-        <ActiveBuffsHUD activePowerUps={core.activePowerUps} />
 
         {visuals.goldPopups.map((popup) => (
           <GoldPopup

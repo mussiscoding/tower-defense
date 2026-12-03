@@ -98,7 +98,7 @@ export function drawFrozenDead(ctx: CanvasRenderingContext2D, thralls: ThrallDat
     if (sheet && crumble < 0.6) {
       const rise = Math.min(1, age / riseMs);
       const shown = Math.max(1, Math.ceil(rh * rise)); // rows out of the ground so far
-      const frame = t.targetId ? 0 : Math.floor((now + seed * 1000) / FRAME_MS) % frameCount;
+      const frame = t.moving ? Math.floor((now + seed * 1000) / FRAME_MS) % frameCount : 0;
       ctx.globalAlpha = 0.92 * (1 - crumble / 0.6);
       ctx.drawImage(
         sheet,

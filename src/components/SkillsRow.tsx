@@ -208,12 +208,6 @@ const SkillsRow: React.FC<SkillsRowProps> = ({
                       </div>
                     )}
 
-                    <div className="skill-popup-state">
-                      {state === "purchaseable" && "Click to purchase!"}
-                      {state === "insufficient_gold" && "Need more gold"}
-                      {state === "locked" && "Level requirements not met"}
-                      {state === "purchased" && "Purchased ✓"}
-                    </div>
                   </div>
                 </div>
               )}

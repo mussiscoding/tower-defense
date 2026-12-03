@@ -103,8 +103,10 @@ export const SKILL_BASE_VALUES = {
   FIRE_FIRESTORM_RADIUS: 70,
   ICE_ABSOLUTE_ZERO_DURATION: 2000,
   EARTH_LAND_MINE_CAP: 5,
+  EARTH_LAND_MINE_DAMAGE_MULT: 3, // x earth damage to everything in the burst (doubled by the damage upgrade)
   LAND_MINE_CONTACT_RADIUS: 20,
   LAND_MINE_SPLASH_RADIUS: 50,
+  LAND_MINE_PLANT_BAND: 200, // px: traps go this far inside the edge of the mage's range, where the next wave arrives
   LAND_MINE_EXPLOSION_DURATION: 700, // how long a burst trap stays for its spore cloud (damage is instant)
   CORPSE_BLOOM_SPAWN_CHANCE: 0.35,
   CORPSE_BLOOM_MAX_LIVE: 12,
@@ -127,6 +129,7 @@ export const SKILL_BASE_VALUES = {
   FIRE_FATAL_BONDS_GROUP_SIZE: 5,
   FIRE_FATAL_BONDS_SHARE_PERCENT: 0.5,
   FIRE_FATAL_BONDS_FLASH_DURATION: 300,
+  FIRE_FATAL_BONDS_RISE_MS: 1400, // skull marks under the bound enemies, chains rising out of them
   ICE_SNOW_BANK_PERMAFROST_DURATION: 500, // 0.5s freeze on first contact
   AIR_MADNESS_STACKS: 12,
   AIR_GUST_COOLDOWN: 20000,
@@ -182,7 +185,7 @@ export const SKILL_BASE_VALUES = {
   AIR_MIRROR_COPIES: 1,
   ICE_FROZEN_DEAD_MAX: 5, // thralls up at once
   ICE_FROZEN_DEAD_LIFE_MS: 10000,
-  ICE_FROZEN_DEAD_DPS: 0.2, // of the max HP the thrall had as an enemy, per second
+  ICE_FROZEN_DEAD_DPS: 0.12, // of the max HP the thrall had as an enemy, per second
   ICE_FROZEN_DEAD_PUNCH_MS: 600, // damage lands in punches this far apart
   ICE_FROZEN_DEAD_SPEED: 40, // px/s, walking back towards the forest
   ICE_FROZEN_DEAD_RISE_MS: 500, // rising out of the frozen corpse

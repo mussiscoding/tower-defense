@@ -12,6 +12,7 @@ export interface BalanceSnapshot {
   mages: Record<ElementType, { level: number; stars: number }>;
   total: number; // damage per second over the last minute
   pct: Record<string, number>; // share of it by source, to 0.1%
+  bought: Record<string, number>; // skills and upgrades owned (core.purchases, without the zeros)
 }
 
 // In dev, snapshots are posted to the Vite dev server, which appends them to
@@ -70,6 +71,7 @@ export const trackBalance = (state: GameState, enemies: Enemy[], kills: Enemy[],
   for (const type of Object.keys(state.core.elements) as ElementType[]) {
     mages[type] = { level: state.core.elements[type].level, stars: getTotalStars(state.core.mageProgress[type]) };
   }
-  const snapshot: BalanceSnapshot = { at: now, played: state.core.timeSurvived, wave: state.core.difficultyLevel, mages, total, pct };
+  const bought = Object.fromEntries(Object.entries(state.core.purchases).filter(([, n]) => n > 0));
+  const snapshot: BalanceSnapshot = { at: now, played: state.core.timeSurvived, wave: state.core.difficultyLevel, mages, total, pct, bought };
   fetch(`/__balance-log?run=${runId()}`, { method: "POST", body: JSON.stringify(snapshot) }).catch(() => {});
 };

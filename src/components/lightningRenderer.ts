@@ -71,34 +71,50 @@ export function createLightningRenderer(bolt: LightningBoltData) {
     const t = now - bolt.startTime;
     ctx.clearRect(0, 0, BOLT_W, BOLT_H);
     if (t < 0 || t > bolt.duration) return;
-    const flick = Math.floor(t / 45); // how often the crackle re-forms
 
     if (t < chargeMs) {
-      // Charge: a ball of lightning growing at the staff, arcs spitting off it.
+      // Charge: an orb gathering at the staff, with a soft halo, a short arc or
+      // two crawling over it, and motes of light drawn into it. Brightens and
+      // pulses just before it strikes.
       const p = t / chargeMs;
-      const r = rand(flick * 31 + 7);
-      const radius = 1 + 2 * p;
-      const pulse = p > 0.85 && flick % 2 === 0;
+      const r = rand(Math.floor(t / 110) * 31 + 7);
+      const radius = 1.5 + 2 * p;
+      const pulse = p > 0.85 && Math.floor(t / 60) % 2 === 0;
+
+      ctx.globalAlpha = 0.35 + 0.25 * p;
+      ctx.fillStyle = GLOW;
+      for (let k = 0; k < 24; k++) {
+        const a = (k / 24) * Math.PI * 2;
+        ctx.fillRect(Math.round(sx + Math.cos(a) * (radius + 1.5)), Math.round(sy + Math.sin(a) * (radius + 1.5)), 1, 1);
+      }
+      ctx.globalAlpha = 1;
       for (let dy = -Math.ceil(radius); dy <= Math.ceil(radius); dy++) {
         for (let dx = -Math.ceil(radius); dx <= Math.ceil(radius); dx++) {
           const d = Math.hypot(dx, dy);
           if (d > radius) continue;
-          ctx.fillStyle = pulse || d < radius * 0.45 ? CORE : d < radius * 0.8 ? INNER : GLOW;
+          ctx.fillStyle = pulse || d < radius * 0.5 ? CORE : d < radius * 0.85 ? INNER : GLOW;
           ctx.fillRect(Math.round(sx + dx), Math.round(sy + dy), 1, 1);
         }
       }
-      const arcs = 1 + Math.floor(p * 4);
-      for (let i = 0; i < arcs; i++) {
+
+      // Short arcs hugging the orb: thin, and only a step or two past its edge.
+      ctx.fillStyle = INNER;
+      for (let i = 0; i < 1 + Math.floor(p * 2); i++) {
         const a = r() * Math.PI * 2;
-        const len = 2 + r() * (3 + 4 * p);
-        drawPath(ctx, jag([sx, sy], [sx + Math.cos(a) * len, sy + Math.sin(a) * len], 0.5, r, 2), false);
+        const pts = jag([sx + Math.cos(a) * radius * 0.6, sy + Math.sin(a) * radius * 0.6], [sx + Math.cos(a + 0.6) * (radius + 2), sy + Math.sin(a + 0.6) * (radius + 2)], 0.6, r, 2);
+        for (const [x, y] of pts) ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
       }
-      // Sparks orbiting faster as it charges.
-      for (let i = 0; i < 4; i++) {
-        const a = (t / 1000) * (4 + 10 * p) + (i / 4) * Math.PI * 2;
+
+      // Motes drifting in from around it.
+      for (let i = 0; i < 6; i++) {
+        const q = (t / 600 + i / 6) % 1;
+        const a = (i / 6) * Math.PI * 2 + i * 1.7;
+        const d = radius + 1 + (1 - q) * 9;
+        ctx.globalAlpha = q;
         ctx.fillStyle = i % 2 ? CORE : INNER;
-        ctx.fillRect(Math.round(sx + Math.cos(a) * (radius + 2)), Math.round(sy + Math.sin(a) * (radius + 2)), 1, 1);
+        ctx.fillRect(Math.round(sx + Math.cos(a) * d), Math.round(sy + Math.sin(a) * d), 1, 1);
       }
+      ctx.globalAlpha = 1;
       return;
     }
 
@@ -107,7 +123,7 @@ export function createLightningRenderer(bolt: LightningBoltData) {
     const visible = s < 70 || (s > 110 && s < strikeMs);
     if (!visible) return;
     ctx.globalAlpha = s < 220 ? 1 : Math.max(0, 1 - (s - 220) / (strikeMs - 220));
-    const r = rand(flick * 97 + 3);
+    const r = rand(Math.floor(t / 45) * 97 + 3); // the bolt re-forms every 45ms
     const main = jag([sx, sy], [tx, ty], 0.3, r, 6, 0.08);
     // A couple of forks breaking off the main bolt.
     for (let i = 0; i < 3; i++) {

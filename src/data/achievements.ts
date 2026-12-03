@@ -193,7 +193,7 @@ export const achievements: AchievementDef[] = [
     name: "Master Mage",
     description: "Reach Mage rank on any element",
     icon: "medal",
-    reward: 100000,
+    reward: 50_000_000_000_000, // 50T
     category: "progression",
     hidden: false,
     tieredGroup: "rank",

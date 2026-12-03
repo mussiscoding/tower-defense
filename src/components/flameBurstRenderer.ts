@@ -1,8 +1,10 @@
 import type { ConeEffect } from "../types/GameState";
 
 // Pixel-art Flame Burst: a jet of fire out of the hit enemy, filling the cone,
-// then cooling and guttering out. Drawn at 2 screen px per art pixel on a
-// square canvas centred on the cone's origin.
+// then cooling and guttering out. Built like Ring of Fire: a smooth heat
+// gradient (hottest at the source and down the middle) with fine per-pixel
+// flicker and small tongues licking upwards, rather than chunky streaks. Drawn
+// at 2 screen px per art pixel on a square canvas centred on the cone's origin.
 export const FLAME_PX = 2;
 const PAD = 8; // art px of room for tongues and embers past the cone's edge
 
@@ -61,18 +63,33 @@ export function createFlameBurstRenderer(effect: ConeEffect) {
         const v = px * sin + py * cos;
         const r = Math.hypot(u, v);
         if (r < 0.5 || u <= 0) continue;
-        const ang = Math.abs(Math.atan2(v, u));
-        if (ang > half * 1.15) continue;
-        // Tongues: each thin band across the cone reaches its own distance, and
-        // the heat noise is stretched along the burst so it streaks outward.
-        const band = Math.floor(v / 1.5);
-        const reach = front * (0.75 + 0.4 * hash(0, band, tick)) * (1 - 0.5 * Math.max(0, ang / half - 0.75));
+        const ang = Math.abs(Math.atan2(v, u)) / half; // 0 down the middle, 1 at the cone's edge
+        if (ang > 1.1) continue;
+        // A ragged front: each sliver of the cone reaches a little further or shorter.
+        const reach = front * (0.82 + 0.25 * hash(Math.round(Math.atan2(v, u) * 14), 0, tick)) * (1 - 0.35 * Math.max(0, ang - 0.6));
         if (r > reach) continue;
-        const streak = hash(Math.floor(u / 5), band, tick) - 0.5;
-        const heat = 1 - r / reach + streak * 0.3 + (hash(x, y, tick) - 0.5) * 0.08 - cool * 1.3;
-        if (heat < 0.05) continue;
-        ctx.fillStyle = RAMP[Math.min(RAMP.length - 1, Math.floor(heat * RAMP.length))];
+        const heat =
+          (1 - r / reach) * 0.95 + (1 - ang) * 0.35 - 0.1
+          + (hash(x, y, tick) - 0.5) * 0.35
+          + (t < 60 ? 0.2 : 0)
+          - cool * 1.3;
+        if (heat < 0.13) continue;
+        ctx.fillStyle = RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.floor(heat * 4.2)))];
         ctx.fillRect(x, y, 1, 1);
+      }
+    }
+
+    // Flame tongues licking up off the burst, shrinking as it cools.
+    const tongues = 6 + Math.round(range / 6);
+    for (let k = 0; k < tongues; k++) {
+      const along = (0.15 + 0.75 * hash(k, 1, 0)) * front;
+      const across = (hash(k, 2, 0) - 0.5) * 2 * Math.tan(half) * along * 0.8;
+      const x = Math.round(c + along * cos + across * sin);
+      const y = Math.round(c - along * sin + across * cos);
+      const h = Math.round((1 + hash(k, tick, 3) * 3) * (1 - Math.min(1, cool * 2)));
+      for (let j = 0; j < h; j++) {
+        ctx.fillStyle = RAMP[Math.max(1, 3 - Math.floor((j / Math.max(1, h)) * 2))];
+        ctx.fillRect(x, y - j - 1, 1, 1);
       }
     }
 

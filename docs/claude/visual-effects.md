@@ -81,7 +81,7 @@ For skills that need damage-over-time or slow inside a circle (blizzard, firesto
 
 ## Lightning Bolt
 
-`LightningBoltEffect.tsx` draws each bolt with `lightningRenderer.ts` on a field-sized canvas (2 screen px per art pixel). For the first `FIRE_LIGHTNING_CHARGE_FRACTION` (75%) of the duration a crackling ball gathers at the fire mage's staff head (`sourceX/Y` in `fireLightningBoltGlobalCast.ts`); then a jagged, forked bolt (midpoint displacement, re-formed every 45ms) strikes the target with a double flicker and an impact flash. Damage is delayed to that same moment: the bolt carries `pendingDamage: { targetId, amount, elementType }`, which GameArea's loop applies once the charge fraction has passed. Tune on `sprite-demo/lightning.html`.
+`LightningBoltEffect.tsx` draws each bolt with `lightningRenderer.ts` on a field-sized canvas (2 screen px per art pixel). For the first `FIRE_LIGHTNING_CHARGE_FRACTION` (75%) of the duration an orb gathers at the fire mage's staff (a soft halo, one or two short arcs hugging it, motes of light drifting in, and a pulse just before it fires) head (`sourceX/Y` in `fireLightningBoltGlobalCast.ts`); then a jagged, forked bolt (midpoint displacement, re-formed every 45ms) strikes the target with a double flicker and an impact flash. Damage is delayed to that same moment: the bolt carries `pendingDamage: { targetId, amount, elementType }`, which GameArea's loop applies once the charge fraction has passed. Tune on `sprite-demo/lightning.html`.
 
 ## Timings: the skill owns them, the renderer fits inside
 
@@ -95,11 +95,11 @@ Effects below mention pages in `sprite-demo/` for tuning them on a loop (served 
 
 ## Projectiles
 
-All arrows are drawn by `ProjectileLayer.tsx` on one canvas over the field, via `projectileRenderer.ts` (2 screen px per art pixel, like the other pixel effects). Each element has its own sprite and trail — fireball, ice shard, tumbling rock, wind blade — and `Arrow.projectile` swaps in a special look (`"madness"` orb, `"fatal_bonds"` skull). When an arrow disappears from the list it gets a small burst in its colours. Tune on `sprite-demo/projectiles.html` (dev only; `?at=500` freezes a moment).
+All arrows are drawn by `ProjectileLayer.tsx` on one canvas over the field, via `projectileRenderer.ts` (2 screen px per art pixel, like the other pixel effects). Each element has its own sprite and trail — fireball, ice shard, tumbling rock, wind blade — and `Arrow.projectile` swaps in a special look (the `"madness"` orb). When an arrow disappears from the list it gets a small burst in its colours. Tune on `sprite-demo/projectiles.html` (dev only; `?at=500` freezes a moment).
 
 ## Flame Burst
 
-`ConeEffect.tsx` draws each cone effect with `flameBurstRenderer.ts` (2 screen px per art pixel, canvas centred on the cone origin): a fire jet whose front races out to `range`, streaky tongues from noise stretched along the burst, then cooling and guttering out with embers and smoke. The cone's `duration` is `FIRE_FLAME_BURST_MS`. Tune on `sprite-demo/flameburst.html`.
+`ConeEffect.tsx` draws each cone effect with `flameBurstRenderer.ts` (2 screen px per art pixel, canvas centred on the cone origin): a fire jet whose front races out to `range`, then cooling and guttering out with embers and smoke. Built like Ring of Fire: a smooth heat gradient (hottest at the source and down the middle of the cone) with fine per-pixel flicker, a ragged front, and short tongues licking upwards. (It used to streak in wide noise bands, which looked chunky.) The cone's `duration` is `FIRE_FLAME_BURST_MS`. Tune on `sprite-demo/flameburst.html`.
 
 ## Rockfall & Rubble
 
@@ -113,7 +113,7 @@ All arrows are drawn by `ProjectileLayer.tsx` on one canvas over the field, via 
 ## Level-up & Fatal Bonds
 
 - **Level-up** (`LevelUpAnimation.tsx` → `levelUpRenderer.ts`): a light column and orbiting four-point stars at the mage's feet (`x/y` = defender.x + 14, defender.y + 33), plus the "Level up!" `FloatingText`, which uses `ELEMENT_BRIGHT_COLORS` and a hard pixel outline.
-- **Fatal Bonds** (`FatalBondsEffect.tsx` → `fatalBondsRenderer.ts`): one field canvas drawing each bond group as sagging pixel chains along a minimum spanning tree (n−1 chains, not every pair). Links flare gold with a running glint while `bondFlashUntil` is set.
+- **Fatal Bonds** (`FatalBondsEffect.tsx` → `fatalBondsRenderer.ts`): one field canvas drawing each bond group as sagging pixel chains along a minimum spanning tree (n−1 chains, not every pair). Links flare gold with a running glint while `bondFlashUntil` is set. Binding has no projectile: the cast bonds its group at once and sets `bondedAt`, and for `FIRE_FATAL_BONDS_RISE_MS` a skull mark glows on the ground under each enemy with a red ring, a chain climbs out of it to the enemy, and the group's links fade in once the chains are up. Tune on `sprite-demo/fatalbonds.html`.
 - Both tune on `sprite-demo/levelup-bonds.html`.
 
 ## Ice Block & Vortex

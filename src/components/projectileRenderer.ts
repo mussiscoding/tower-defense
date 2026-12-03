@@ -7,7 +7,7 @@ export const PROJ_PX = 2;
 export const PROJ_W = GAME_DIMENSIONS.WIDTH / PROJ_PX;
 export const PROJ_H = GAME_DIMENSIONS.HEIGHT / PROJ_PX;
 
-type Kind = "fire" | "ice" | "earth" | "air" | "madness" | "fatal_bonds";
+type Kind = "fire" | "ice" | "earth" | "air" | "madness";
 type Pix = [s: number, n: number, color: string];
 
 interface Bit {
@@ -47,7 +47,6 @@ const AIR_BLADE: Pix[] = (() => {
 })();
 
 const ROCK_MASK = ["..XXX..", ".XXXXX.", "XXXXXXX", "XXXXXXX", "XXXXXX.", ".XXXX..", "..XX..."];
-const SKULL = [".WWWWg.", "WWWWWWg", "WEEWEEg", "WEEWEEg", "WWWgWWg", ".WWWWg.", ".W.W.g."];
 
 const FIRE_TAIL = ["#ffcc00", "#ff8a1a", "#ff8a1a", "#d83a1a", "#d83a1a", "#5a120c"];
 
@@ -87,7 +86,6 @@ const BURST: Record<Kind, string[]> = {
   earth: ["#a0a4b0", "#6a4020", "#4a4e58"],
   air: ["#f4f4f8", "#c8ccd8"],
   madness: ["#a355c9", "#7c2ea3", "#f4f4f8"],
-  fatal_bonds: ["#f4f4f8", "#c00020", "#5a120c"],
 };
 
 export function createProjectileRenderer() {
@@ -136,12 +134,6 @@ export function createProjectileRenderer() {
 
       const pixels: [number, number, string][] = [];
       const along = (s: number, n: number): [number, number] => [Math.round(x + dx * s - dy * n), Math.round(y + dy * s + dx * n)];
-      const grid = (rows: string[], colors: Record<string, string>) =>
-        rows.forEach((row, j) =>
-          [...row].forEach((ch, i) => {
-            if (colors[ch]) pixels.push([Math.round(x) + i - 3, Math.round(y) + j - 3, colors[ch]]);
-          }),
-        );
 
       // Trail particles, emitted per arrow at a steady rate.
       const rate = kind === "air" ? 0 : kind === "fire" ? 40 : 18;
@@ -152,7 +144,6 @@ export function createProjectileRenderer() {
         else if (kind === "ice") spawn({ x: x - dx * 3 + r(-1, 1), y: y - dy * 3 + r(-1, 1), vx: r(-3, 3), vy: r(2, 6), g: 0, life: r(0.3, 0.5), color: pick(["#f4f4f8", "#bfe0ff"]) });
         else if (kind === "earth") spawn({ x: x + r(-1, 1), y: y + 2, vx: -dx * 6 + r(-3, 3), vy: r(-4, 0), g: 60, life: r(0.3, 0.5), color: pick(["#6a4020", "#8a6030", "#4a4e58"]) });
         else if (kind === "madness") spawn({ x: x - dx * 2 + r(-1, 1), y: y - dy * 2 + r(-1, 1), vx: r(-4, 4), vy: r(-4, 4), g: 0, life: r(0.3, 0.5), color: pick(["#a355c9", "#7c2ea3", "#f4f4f8"]) });
-        else if (kind === "fatal_bonds") spawn({ x: x - dx * 3 + r(-1, 1), y: y - dy * 3 + r(-1, 1), vx: -dx * 6, vy: r(-6, -2), g: 0, life: r(0.3, 0.6), color: pick(["#5a120c", "#c00020"]) });
       }
       carry.set(a.id, c);
 
@@ -198,10 +189,8 @@ export function createProjectileRenderer() {
             pixels.push([Math.round(x) + ri - 3, Math.round(y) + rj - 3, lit < 4 ? "#c8ccd8" : lit < 8 ? "#a0a4b0" : "#4a4e58"]);
           }),
         );
-      } else if (kind === "madness") {
-        pixels.push(...madnessOrbPixels(Math.round(x), Math.round(y), 3.2, now));
       } else {
-        grid(SKULL, { W: "#f4f4f8", g: "#c8ccd8", E: "#c00020" });
+        pixels.push(...madnessOrbPixels(Math.round(x), Math.round(y), 3.2, now));
       }
 
       drawOutlined(ctx, pixels, kind === "ice" ? "#22306a" : kind === "air" ? "#5a6878" : OUTLINE);

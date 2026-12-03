@@ -208,14 +208,9 @@
   text-align: center;
 }
 
-.skill-popup-state {
-  font-size: 12px;
-  font-weight: bold;
-  text-align: center;
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+/* No status line at the bottom any more, so the last block needs no gap under it. */
+.skill-popup-content > :last-child {
+  margin-bottom: 0;
 }
 
 /* Responsive adjustments */

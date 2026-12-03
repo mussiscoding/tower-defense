@@ -124,7 +124,7 @@ For tornados, AOE zones, snow banks that hit every tick:
 - Creates single batched damage number (prevents visual spam)
 - Grants XP in batches
 
-Fatal Bonds (`fatalBonds.ts`) shares 50% of what each bonded enemy took this tick with the rest of its group. What each one took is measured for the whole group before any of it is shared, so shared damage is never passed on again (it once cascaded round the group within a tick, which made Fatal Bonds a third of all damage). Its shared damage is batched the same way, per enemy rather than per zone: a bonded enemy shows at most one combined number per 250ms (or straight away when it dies), since the source can be in a zone that damages it every tick. Anything that deals damage every tick needs batching like this, or it sprays a number per tick.
+Fatal Bonds binds its group the moment the fire mage casts it (no projectile, so it never misses), and `fatalBonds.ts` shares 50% of what each bonded enemy took this tick with the rest of its group. What each one took is measured for the whole group before any of it is shared, so shared damage is never passed on again (it once cascaded round the group within a tick, which made Fatal Bonds a third of all damage). Its shared damage is batched the same way, per enemy rather than per zone: a bonded enemy shows at most one combined number per 250ms (or straight away when it dies), since the source can be in a zone that damages it every tick. Anything that deals damage every tick needs batching like this, or it sprays a number per tick.
 
 ## Damage Reference Table (Fire Mage, base 9)
 

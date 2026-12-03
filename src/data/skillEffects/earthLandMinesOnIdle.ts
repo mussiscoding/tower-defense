@@ -23,13 +23,14 @@ export const earthLandMinesOnIdle = (
   }
 
   const element = context.elements[defender.type];
-  const baseDamage = element?.baseStats.damage || 15;
+  const baseDamage = (element?.baseStats.damage || 15) * SKILL_BASE_VALUES.EARTH_LAND_MINE_DAMAGE_MULT;
   const hasDamageUpgrade = (context.purchases["earth_land_mine_damage_upgrade"] || 0) > 0;
   const damage = hasDamageUpgrade ? baseDamage * 2 : baseDamage;
 
-  // Random position well inside the walkable area
-  const minX = GAME_DIMENSIONS.CASTLE_WIDTH + 100;
-  const maxX = GAME_DIMENSIONS.WIDTH - 100;
+  // It only plants when nothing is in range, so put traps near the edge of its
+  // range, where the next enemies will walk in, not by the castle.
+  const maxX = Math.min(GAME_DIMENSIONS.CASTLE_WIDTH + defender.range, GAME_DIMENSIONS.WIDTH - 40);
+  const minX = Math.max(GAME_DIMENSIONS.CASTLE_WIDTH + 100, maxX - SKILL_BASE_VALUES.LAND_MINE_PLANT_BAND);
   const minY = 100;
   const maxY = GAME_DIMENSIONS.HEIGHT - 100;
 
