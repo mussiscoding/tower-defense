@@ -11,7 +11,8 @@ import { useGameStateRef } from "./hooks/useGameStateRef";
 import { createInitialGameState } from "./utils/initialState";
 import { loadGame, clearSave } from "./utils/saveSystem";
 import { createEnemy } from "./utils/gameLogic/enemy";
-import { WAVE_BASE_HP, WAVE_GROWTH_RATE, GUARDIAN_MILESTONES } from "./utils/gameLogic/waveGenerator";
+import { WAVE_BASE_HP, WAVE_GROWTH_RATE, GUARDIAN_MILESTONES, FINAL_LEVEL } from "./utils/gameLogic/waveGenerator";
+import VictoryScreen from "./components/VictoryScreen";
 import { GAME_DIMENSIONS } from "./constants/gameDimensions";
 import { tryUnlockAchievement } from "./utils/achievementUtils";
 import { getNextTooltip, getElementReadyForFirstUpgrade, type IntroTooltip as TooltipDef } from "./data/tooltips";
@@ -77,7 +78,8 @@ function App() {
   const handleDifficultyChange = (delta: number) => {
     const state = stateRef.current;
     const oldDifficulty = state.core.difficultyLevel;
-    const newDifficulty = Math.max(1, Math.min(10000, oldDifficulty + delta));
+    // Level 100 is the final level: no higher until its guardians are beaten.
+    const newDifficulty = Math.max(1, Math.min(state.core.finalWon ? 10000 : FINAL_LEVEL, oldDifficulty + delta));
     state.core.difficultyLevel = newDifficulty;
     if (newDifficulty !== oldDifficulty) {
       state.core.sameLevelSince = state.core.timeSurvived;
@@ -230,6 +232,16 @@ function App() {
           />
         </div>
       </div>
+      {stateRef.current.visuals.victory && (
+        <VictoryScreen
+          secondsPlayed={stateRef.current.core.timeSurvived}
+          onKeepPlaying={() => {
+            stateRef.current.visuals.victory = false;
+            stateRef.current.core.isPaused = false;
+            triggerRender();
+          }}
+        />
+      )}
       {activeTooltip && (
         <IntroTooltip
           key={activeTooltip.id}

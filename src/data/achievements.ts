@@ -1103,6 +1103,18 @@ export const achievements: AchievementDef[] = [
     checkType: "event",
     check: () => true,
   },
+  {
+    id: "level_100",
+    name: "Completed level 100",
+    description: "Defeat every guardian of level 100 in one go",
+    icon: "crown",
+    // About what all fourteen guardians would pay as ordinary guardian kills.
+    reward: Math.floor(14 * 1.5 * WAVE_BASE_HP * Math.pow(WAVE_GROWTH_RATE, 99)),
+    category: "combat",
+    hidden: false,
+    checkType: "event",
+    check: () => true,
+  },
   // Guardian kills (one per milestone). Rewards anchor on ~3× the wave-gold
   // at that level (1.5× the wave's HP budget), with L3/L7 boosted for
   // early-game generosity; past the hand-set ones, the formula.

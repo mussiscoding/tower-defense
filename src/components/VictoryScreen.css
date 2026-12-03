@@ -1,0 +1,64 @@
+.victory-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.victory-card {
+  max-width: 360px;
+  margin: 16px;
+  padding: 24px 28px;
+  text-align: center;
+  color: #f4e4bc;
+  background: linear-gradient(135deg, #2a1a0a 0%, #3d2815 100%);
+  border: 2px solid #ffd700;
+  border-radius: 12px;
+  box-shadow: 0 0 32px rgba(255, 215, 0, 0.35);
+}
+
+.victory-crown {
+  font-size: 40px;
+}
+
+.victory-card h2 {
+  margin: 8px 0;
+  color: #ffd700;
+  font-size: 22px;
+}
+
+.victory-card p {
+  margin: 6px 0;
+}
+
+.victory-time {
+  color: #c8a060;
+  font-size: 14px;
+}
+
+.victory-achievement {
+  margin: 14px 0 18px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 215, 0, 0.4);
+  border-radius: 6px;
+  background: rgba(255, 215, 0, 0.1);
+  font-size: 14px;
+}
+
+.victory-button {
+  padding: 8px 22px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #2a1a0a;
+  background: #ffd700;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.victory-button:hover {
+  background: #ffe55c;
+}

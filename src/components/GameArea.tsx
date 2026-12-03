@@ -78,6 +78,7 @@ import {
 } from "../utils/gameLogic";
 import { hurt } from "../utils/gameLogic/damageLedger";
 import { trackBalance } from "../utils/gameLogic/balanceLog";
+import { processFinalLevel } from "../utils/gameLogic/finalLevel";
 import { getPowerUpDef, getGoldDropAmount, getXpDropAmount } from "../data/powerups";
 import SpawnedPowerUpComponent from "./SpawnedPowerUp";
 import { generateWave, getDebutWaveConfig } from "../utils/gameLogic/waveGenerator";
@@ -191,6 +192,9 @@ const GameArea: React.FC<GameAreaProps> = ({ stateRef, triggerRender, onMageClic
           (e) => !e.spawnTime || now < e.spawnTime
         );
       }
+
+      // 3b. LEVEL 100: the final set of guardians (spawns, respawns on a leak, detects the win)
+      processFinalLevel(state, now);
 
       // 4. UPDATE VORTEX EFFECTS (clean up expired ones)
       const enemiesWithUpdatedVortexes = updateVortexEffectsInGameLoop(

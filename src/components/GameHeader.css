@@ -39,6 +39,7 @@
   top: 8px;
   right: calc(100% + 10px);
   display: flex;
+  align-items: flex-start; /* a power-up's timer under its icon mustn't stretch the buttons */
   gap: 8px;
 }
 
@@ -128,4 +129,9 @@
   color: #ccc;
   font-size: 0.8em;
   line-height: 1.4;
+}
+
+.level-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }

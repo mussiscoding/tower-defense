@@ -1,6 +1,6 @@
 import type { EnemyType } from "../types/GameState";
 import { ENEMY_SPRITES, type EnemySpriteKey } from "../data/enemySprites";
-import { guardianTierSprite } from "./gameLogic/waveGenerator";
+import { guardianTierSprite, isFinalGuardian } from "./gameLogic/waveGenerator";
 
 // Map every EnemyType to a sprite key. Slime children reuse the slime sprite
 // (they render smaller via Enemy.tsx's scaleMap). Guardians use the sprite of
@@ -26,6 +26,7 @@ const SCALE: Partial<Record<EnemyType, number>> = { slime_child: 0.7, guardian: 
 /** On-screen size of an enemy's sprite in px, including Enemy.tsx's scaleMap. */
 export function enemySpriteSize(enemyType: EnemyType | undefined, guardianMilestone: number | undefined) {
   const { srcRect, displayHeight } = ENEMY_SPRITES[spriteKeyFor(enemyType, guardianMilestone)];
-  const scale = SCALE[enemyType ?? "skeleton"] ?? 1;
+  // Level 100's fourteen guardians are smaller than the usual ones so they fit on the field.
+  const scale = isFinalGuardian(guardianMilestone) ? 2.5 : SCALE[enemyType ?? "skeleton"] ?? 1;
   return { w: (srcRect[2] / srcRect[3]) * displayHeight, h: displayHeight, scale };
 }

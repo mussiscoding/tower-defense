@@ -99,7 +99,17 @@ const LAST_GUARDIAN = 147; // every 7 up to level 150 for now
 export const GUARDIAN_MILESTONES: readonly number[] = [3, ...Array.from({ length: LAST_GUARDIAN / 7 }, (_, i) => 7 * (i + 1))];
 const LATE_GUARDIAN_SPRITES: readonly EnemySpriteKey[] = ["archer", "priest", "wizard", "werewolf", "skeleton_archer", "werebear"];
 
+// Level 100's guardians: one of every enemy type. Each carries a guardian
+// number of FINAL_GUARDIAN_BASE + its index here, which picks its sprite.
+export const FINAL_LEVEL = 100;
+export const FINAL_GUARDIAN_BASE = 10000;
+export const FINAL_GUARDIAN_SPRITES: readonly EnemySpriteKey[] = [
+  ...(ARMOR_TIERS as readonly EnemySpriteKey[]), "bat", "slime", "mounted_orc", "mounted_human",
+];
+export const isFinalGuardian = (milestone: number | undefined) => milestone !== undefined && milestone >= FINAL_GUARDIAN_BASE;
+
 export function guardianTierSprite(milestone: number): EnemySpriteKey | undefined {
+  if (isFinalGuardian(milestone)) return FINAL_GUARDIAN_SPRITES[milestone - FINAL_GUARDIAN_BASE];
   const idx = GUARDIAN_MILESTONES.indexOf(milestone);
   if (idx < 0) return undefined;
   if (idx + 1 < ARMOR_TIERS.length) return ARMOR_TIERS[idx + 1] as EnemySpriteKey;

@@ -70,7 +70,7 @@ export const allUpgrades: UpgradeShopItem[] = [
     id: "fire_ring_of_fire_rings_upgrade",
     name: "Ring of Fire Rings",
     upgradeAmount: 1,
-    cost: 800000,
+    cost: 50000000, // 50M, 51B, 52T, 54Q: each ring widens the area a lot, so they come slowly
     prerequisiteSkill: "fire_ring_of_fire",
     costScalingFactor: 1024,
     unit: "",

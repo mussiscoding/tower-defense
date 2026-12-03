@@ -86,6 +86,7 @@ export interface CoreState {
   collectedPowerUpTypes: string[];
   activePowerUps: ActivePowerUp[];
   guardianMilestonesDefeated: number[];
+  finalWon: boolean; // beat level 100's guardians: levels past 100 open up
   shownTooltips: string[];
   sameLevelSince: number;
   debutWavesTriggered: Record<number, number>; // level -> times fired
@@ -108,6 +109,7 @@ export interface EntityState {
   echo: EchoState;
   iceLens: IceLensState;
   frozenDead: ThrallData[]; // Frozen Dead thralls (not saved)
+  finalWave: { ids: string[]; killed: string[] }; // level 100's guardians in play (not saved: a reload respawns them)
   phoenix: PhoenixData | null; // the Phoenix egg cycle, while Phoenix is owned
   aoeZones: AoeZoneData[];
   landMines: LandMineData[];
@@ -135,6 +137,7 @@ export interface VisualEffects {
   mergeAnimations: MergeAnimation[];
   lightningBolts: LightningBoltData[];
   achievementQueue: string[]; // achievement IDs waiting to show popup
+  victory?: boolean; // the "you win" screen is up
 }
 
 // Combined game state (what gets passed around)

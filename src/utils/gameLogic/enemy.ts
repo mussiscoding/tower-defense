@@ -1,4 +1,5 @@
 import { recordDamage } from "./damageLedger";
+import { isFinalGuardian } from "./waveGenerator";
 import type { Enemy, EnemyType, GoldPopup, IceWallData } from "../../types/GameState";
 import { blockAtIceWalls } from "./iceWall";
 import type { GameState } from "../../types/GameStateSlices";
@@ -162,6 +163,10 @@ export const checkEnemyKillAchievements = (enemy: Enemy, state: GameState): void
 
 export const processGuardianKill = (enemy: Enemy, state: GameState): void => {
   if (enemy.enemyType !== "guardian" || !enemy.guardianMilestone) return;
+  if (isFinalGuardian(enemy.guardianMilestone)) {
+    if (!state.entities.finalWave.killed.includes(enemy.id)) state.entities.finalWave.killed.push(enemy.id);
+    return;
+  }
   if (!state.core.guardianMilestonesDefeated.includes(enemy.guardianMilestone)) {
     state.core.guardianMilestonesDefeated.push(enemy.guardianMilestone);
   }

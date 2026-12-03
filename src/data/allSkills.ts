@@ -378,7 +378,7 @@ export const allSkills: Skill[] = [
     id: "fire_dragon",
     name: "Dragon",
     description: "A dragon flies once across the field, breathing fire on the enemies below",
-    cost: 100000000000000, // 100T
+    cost: 5_000_000_000_000_000, // 5,000T
     unlockRequirements: { fire: 75 },
     icon: "9",
     category: "spell",
@@ -520,7 +520,7 @@ export const allSkills: Skill[] = [
     id: "ice_lens",
     name: "Ice Lens",
     description: "A crystal lens splits every projectile that passes through it into shards",
-    cost: 100000000000000, // 100T
+    cost: 5_000_000_000_000_000, // 5,000T
     unlockRequirements: { ice: 75 },
     icon: "9",
     category: "spell",
@@ -662,7 +662,7 @@ export const allSkills: Skill[] = [
     name: "Corpse Bloom",
     description:
       "35% chance on enemy death: a flower sprouts at the corpse and fires earth-damage thorns at nearby enemies before wilting.",
-    cost: 10_000_000_000_000,
+    cost: 5_000_000_000_000_000, // 5,000T
     unlockRequirements: { earth: 75 },
     icon: "9",
     category: "attack_modifier",
@@ -804,7 +804,7 @@ export const allSkills: Skill[] = [
     id: "air_mirror_image",
     name: "Mirror Image",
     description: "The air mage splits: copies line the wall for 30s, attacking and using every skill the air mage has",
-    cost: 100000000000000,
+    cost: 5_000_000_000_000_000, // 5,000T
     unlockRequirements: { air: 75 },
     icon: "9",
     category: "spell",

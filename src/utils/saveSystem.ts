@@ -142,6 +142,7 @@ export const loadGame = (): GameState | null => {
           (p: { startTime: number; duration: number }) => Date.now() < p.startTime + p.duration
         ),
         guardianMilestonesDefeated: parsed.core?.guardianMilestonesDefeated ?? defaultCore.guardianMilestonesDefeated,
+        finalWon: parsed.core?.finalWon ?? false,
         shownTooltips: parsed.core?.shownTooltips ?? defaultCore.shownTooltips,
         sameLevelSince: parsed.core?.sameLevelSince ?? defaultCore.sameLevelSince,
         debutWavesTriggered: parsed.core?.debutWavesTriggered ?? defaultCore.debutWavesTriggered,
@@ -161,6 +162,7 @@ export const loadGame = (): GameState | null => {
         echo: { from: 0, until: 0, queue: [] },
         iceLens: { from: 0, until: 0, flashes: [] },
         frozenDead: [],
+        finalWave: { ids: [], killed: [] },
         phoenix: null,
         aoeZones: [], // Always start fresh - AOE zones are transient
         landMines: [], // Always start fresh - land mines are transient

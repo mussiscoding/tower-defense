@@ -64,6 +64,10 @@ After 56 the window has locked, so guardians cycle through sprites that never ap
 
 Guardian HP is `3 × wave_budget_at_that_level`. Rendered at 4× scale (via `scaleMap` in `Enemy.tsx`). A guardian spawns when the difficulty crosses its milestone, so levels already passed don't spawn one retroactively.
 
+## Level 100: the final level
+
+Level 100 is the end of the game (`finalLevel.ts`, run every tick). One guardian of every enemy type (the 10 armor tiers plus bat, slime and both cavalry: `FINAL_GUARDIAN_SPRITES`) marches in, 500ms apart and spread across the field, each with 3× the level-100 wave budget and drawn at 2.5× (smaller than other guardians, so fourteen fit). Normal waves keep coming. They must all die: if any gets through, or the castle falls, the whole set respawns at full health. `entities.finalWave` tracks the set's ids and which have been killed (`processGuardianKill` records final guardians there instead of in `guardianMilestonesDefeated`); it isn't saved, so a reload respawns the set. Final guardians are marked by a guardian number of `FINAL_GUARDIAN_BASE` (10000) + their index, which is how `guardianTierSprite` picks their sprite. Killing the last one sets `core.finalWon` (saved), unlocks the "Completed level 100" achievement, pauses the game and shows `VictoryScreen` ("Keep Playing" unpauses). Until then the level can't go past 100 (the + button is disabled at 100).
+
 ## Debut Waves
 
 At specific levels the normal wave is replaced with a **fixed-count, all-of-one-type wave** to introduce a new special enemy. Total HP delivered is **1.3× the standard wave budget** (via `DEBUT_WAVE_HP_MULTIPLIER`) — a bit harder than a normal wave to make the moment feel like an event. Each debut fires twice consecutively per savefile, tracked in `core.debutWavesTriggered`.

@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import type { GameState } from "../types/GameStateSlices";
 import { formatNumber } from "../utils/formatNumber";
-import { WAVE_BASE_HP, WAVE_GROWTH_RATE } from "../utils/gameLogic/waveGenerator";
+import { WAVE_BASE_HP, WAVE_GROWTH_RATE, FINAL_LEVEL } from "../utils/gameLogic/waveGenerator";
 import "./GameHeader.css";
 import { GAME_DIMENSIONS } from "../constants/gameDimensions";
 import GoldIcon from "./GoldIcon";
@@ -26,6 +26,7 @@ const GameHeader: React.FC<GameHeaderProps> = ({ stateRef, onDifficultyChange })
   const btnRef = useRef<{ minus: HTMLButtonElement | null; plus: HTMLButtonElement | null }>({ minus: null, plus: null });
 
   const currentStats = getWaveStats(core.difficultyLevel);
+  const atFinal = !core.finalWon && core.difficultyLevel >= FINAL_LEVEL;
 
   const handleMouseEnter = (delta: number, btn: HTMLButtonElement) => {
     const level = Math.max(1, Math.min(10000, core.difficultyLevel + delta));
@@ -60,8 +61,10 @@ const GameHeader: React.FC<GameHeaderProps> = ({ stateRef, onDifficultyChange })
         <button
           className="level-btn"
           ref={(el) => { btnRef.current.plus = el; }}
+          disabled={atFinal}
+          title={atFinal ? "Beat level 100's guardians to go higher" : undefined}
           onClick={(e) => { onDifficultyChange(1); handleMouseEnter(1, e.currentTarget); }}
-          onMouseEnter={(e) => handleMouseEnter(1, e.currentTarget)}
+          onMouseEnter={(e) => !atFinal && handleMouseEnter(1, e.currentTarget)}
           onMouseLeave={() => setTooltipInfo(null)}
         >
           +
